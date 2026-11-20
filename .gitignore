@@ -1,0 +1,32 @@
+# Secrets / credentials — never commit these
+*.pem
+*.key
+id_rsa*
+.env
+.env.*
+**/secrets/
+**/credentials/
+
+# Local app data (conversations, goal logs, attachments, knowledge base index)
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# VM / provisioning state specific to one machine
+*.vmdk
+*.vhdx
+*.qcow2
+vm/local-config.*
+
+# Build artifacts & deps
+node_modules/
+dist/
+build/
+*.log
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
