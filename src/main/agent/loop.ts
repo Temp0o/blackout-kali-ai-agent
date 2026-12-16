@@ -102,6 +102,14 @@ export async function runAgent(opts: RunAgentOptions): Promise<string> {
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
   const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(tools) }, ...opts.history];
 
+  // Fail-loop detector: MAX_STEPS alone treats a genuinely stuck run (same
+  // action, same error, over and over) the same as a long-but-productive
+  // one. Tracking consecutive failures of the *exact same* action lets a
+  // stuck run be cut short well before the step budget runs out, with a
+  // clear reason, instead of silently burning through it.
+  let lastFailedKey: string | null = null;
+  let consecutiveFailures = 0;
+
   const emit = (event: Omit<AgentStepEvent, "runId" | "timestamp">) =>
     opts.onStep?.({ runId: opts.runId, timestamp: Date.now(), ...event });
 
@@ -174,14 +182,25 @@ export async function runAgent(opts: RunAgentOptions): Promise<string> {
     }
 
     emit({ kind: "tool-call", summary: `${tool.name} ${directive.args}`.trim() });
+    const actionKey = `${tool.name}::${directive.args}`;
     try {
       const result = await tool.run(directive.args, { exec: opts.exec });
       emit({ kind: "tool-result", summary: `${tool.name} result`, detail: result });
       messages.push({ role: "tool", content: result });
+      lastFailedKey = null;
+      consecutiveFailures = 0;
     } catch (err) {
       const errorMsg = `Tool "${tool.name}" failed: ${err instanceof Error ? err.message : String(err)}`;
       emit({ kind: "error", summary: errorMsg });
       messages.push({ role: "tool", content: errorMsg });
+
+      consecutiveFailures = actionKey === lastFailedKey ? consecutiveFailures + 1 : 1;
+      lastFailedKey = actionKey;
+      if (consecutiveFailures >= 3) {
+        const stuckMsg = `Stopped: "${tool.name} ${directive.args}" failed the same way ${consecutiveFailures} times in a row. Try a different command or approach rather than repeating it.`;
+        emit({ kind: "error", summary: stuckMsg });
+        return stuckMsg;
+      }
     }
   }
 
