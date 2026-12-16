@@ -43,4 +43,10 @@ export const IPC = {
   skillsList: "skills:list",
   skillsRead: "skills:read",
   skillsWrite: "skills:write",
+
+  recommendModel: "advisor:recommend-model",
+  scanTools: "kali:scan-tools",
+  installTools: "kali:install-tools",
+  updateAllTools: "kali:update-all",
+  listWifiAdapters: "wifi:list-adapters",
 } as const;

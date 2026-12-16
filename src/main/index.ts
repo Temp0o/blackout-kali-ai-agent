@@ -12,6 +12,9 @@ import { runAgent } from "./agent/loop.js";
 import { LocalExecutionBackend } from "./exec/localExec.js";
 import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
 import { listSkills, readSkill, writeSkill } from "./skills/index.js";
+import { recommendModel } from "./modelAdvisor.js";
+import { scanInstalledTools, installTools, updateAllTools } from "./kaliTools.js";
+import { listWifiAdapters } from "./wifiAdapters.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -94,6 +97,17 @@ ipcMain.handle(IPC.targetsDelete, (_e, id: string) => deleteTarget(id));
 ipcMain.handle(IPC.skillsList, () => listSkills());
 ipcMain.handle(IPC.skillsRead, (_e, id: string) => readSkill(id));
 ipcMain.handle(IPC.skillsWrite, (_e, id: string, instructions: string) => writeSkill(id, instructions));
+
+ipcMain.handle(IPC.recommendModel, async () => {
+  const totalMemGB = Math.round(os.totalmem() / 1024 / 1024 / 1024);
+  const cpuCores = os.cpus().length;
+  return recommendModel({ totalMemGB, cpuCores });
+});
+
+ipcMain.handle(IPC.scanTools, () => scanInstalledTools(execBackend));
+ipcMain.handle(IPC.installTools, (_e, packageNames: string[]) => installTools(execBackend, packageNames));
+ipcMain.handle(IPC.updateAllTools, () => updateAllTools(execBackend));
+ipcMain.handle(IPC.listWifiAdapters, () => listWifiAdapters(execBackend));
 
 app.whenReady().then(createWindow);
 

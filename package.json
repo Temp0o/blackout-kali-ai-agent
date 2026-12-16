@@ -2,7 +2,7 @@
   "name": "blackout",
   "version": "0.1.0",
   "private": true,
-  "description": "A local-first AI agent for authorized security testing on Kali Linux.",
+  "description": "A standalone desktop AI agent for authorized security testing, Windows-first with native Kali Linux support.",
   "main": "dist-electron/main/index.js",
   "type": "module",
   "scripts": {
@@ -10,7 +10,19 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "electron:dev": "vite build --watch --config vite.config.ts & electron ."
+    "electron:dev": "vite build --watch --config vite.config.ts & electron .",
+    "package:win": "npm run build && electron-builder --win",
+    "package:linux": "npm run build && electron-builder --linux"
+  },
+  "author": "Blackout project",
+  "build": {
+    "appId": "dev.blackout.app",
+    "productName": "Blackout",
+    "npmRebuild": false,
+    "directories": { "output": "release" },
+    "files": ["dist/**", "dist-electron/**", "rag/**", "skills/**"],
+    "win": { "target": ["nsis", "portable"] },
+    "linux": { "target": ["AppImage", "deb"], "category": "Security" }
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -24,6 +36,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "vite-plugin-electron": "^0.29.0"

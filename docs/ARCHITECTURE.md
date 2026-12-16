@@ -15,6 +15,12 @@ not a policy engine.
 
 Core properties:
 
+- **A real standalone desktop app, not a browser page.** Built on Electron: its own native window,
+  taskbar presence, and app lifecycle — never something opened in Chrome or packaged as a plain
+  website in a frame. **Windows is the primary development target** (built, packaged, and tested
+  there first); Kali Linux support is architected in from the start (§5's execution-backend
+  abstraction is what makes this possible) and brought to full parity once the Windows app is
+  solid. See §10.
 - **Offline-first, online-capable.** Works fully air-gapped once set up. Internet is used only for
   the initial setup scan, model downloads/updates, and tool installs/updates — never required for
   day-to-day use.
@@ -149,12 +155,19 @@ Build strategy:
 
 ## 10. Platform support
 
-- **Native Kali Linux**: primary target, full feature set, direct process + native terminal access.
-- **Windows (virtualization)**: Electron app runs on Windows, drives a Kali instance via WSL2 (or a
-  VM) over the same SSH/PTY execution backend used for any remote Kali box. Detected and guided
-  through setup at first run (§2).
+- **Windows: primary development target.** Blackout ships as a standalone installed/portable
+  desktop app on Windows (electron-builder → NSIS installer + portable .exe), built and smoke-
+  tested there first in this project's day-to-day development. On Windows, the agent's
+  `execute_command` tool runs against whatever execution backend is configured — a remote Kali
+  box/VM over SSH, or (once set up) a local WSL2 Kali instance reachable the same way over
+  SSH-on-localhost. The point of the execution-backend abstraction (§5) is exactly this: Windows
+  support never means a different code path through the agent, just a different backend instance.
+- **Kali Linux: native target, brought to parity afterward.** Once running directly on Kali, the
+  `LocalExecutionBackend` is used instead of SSH, tool scanning/installing runs against the real
+  system (`apt`), and the same packaging pipeline (electron-builder → AppImage/.deb) ships it as
+  a native desktop app there too.
 - OS/environment detection re-runs on every launch, not just install, so moving the app or the
-  Kali target doesn't leave it in a stale state.
+  Kali target doesn't leave it in a stale state (§2).
 
 ## 11. Build phases
 
@@ -176,3 +189,5 @@ Build strategy:
 
 Phases are sequential but not strictly blocking — foundation and the RAG base (phases 1–2) can and
 should run in parallel, since RAG collection doesn't depend on the app shell being finished.
+Windows packaging (part of phase 1, via electron-builder) and the Windows side of phase 7 are
+pulled forward and treated as first-class throughout, not deferred to the end — see §10.

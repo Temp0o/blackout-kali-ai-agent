@@ -2,6 +2,9 @@ import { contextBridge, ipcRenderer } from "electron";
 import { IPC, type SystemInfo, type ModelProviderConfig } from "../shared/ipc.js";
 import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
+import type { ModelRecommendation } from "../main/modelAdvisor.js";
+import type { ToolInstallStatus } from "../main/kaliTools.js";
+import type { WifiAdapter } from "../main/wifiAdapters.js";
 
 const api = {
   getSystemInfo: (): Promise<SystemInfo> => ipcRenderer.invoke(IPC.getSystemInfo),
@@ -31,6 +34,12 @@ const api = {
   readSkill: (id: string): Promise<Skill | null> => ipcRenderer.invoke(IPC.skillsRead, id),
   writeSkill: (id: string, instructions: string): Promise<void> =>
     ipcRenderer.invoke(IPC.skillsWrite, id, instructions),
+
+  recommendModel: (): Promise<ModelRecommendation> => ipcRenderer.invoke(IPC.recommendModel),
+  scanTools: (): Promise<ToolInstallStatus[]> => ipcRenderer.invoke(IPC.scanTools),
+  installTools: (packageNames: string[]): Promise<string> => ipcRenderer.invoke(IPC.installTools, packageNames),
+  updateAllTools: (): Promise<string> => ipcRenderer.invoke(IPC.updateAllTools),
+  listWifiAdapters: (): Promise<WifiAdapter[]> => ipcRenderer.invoke(IPC.listWifiAdapters),
 };
 
 export type BlackoutApi = typeof api;

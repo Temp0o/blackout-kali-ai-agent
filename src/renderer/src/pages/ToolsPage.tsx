@@ -1,14 +1,43 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ToolRecord } from "../../../shared/types";
+import type { ToolInstallStatus } from "../../../main/kaliTools";
 
 export function ToolsPage() {
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ToolRecord | null>(null);
+  const [scan, setScan] = useState<ToolInstallStatus[] | null>(null);
+  const [scanStatus, setScanStatus] = useState("");
 
   useEffect(() => {
     window.blackout?.ragSearch("").then(setTools).catch(() => setTools([]));
   }, []);
+
+  async function runScan() {
+    setScanStatus("Scanning installed tools on the configured target…");
+    try {
+      const result = await window.blackout.scanTools();
+      setScan(result);
+      const missing = result.filter((r) => !r.installed).length;
+      setScanStatus(missing ? `${missing} tool(s) missing.` : "All known tools are installed.");
+    } catch (err) {
+      setScanStatus(`Scan failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function installMissing() {
+    if (!scan) return;
+    const missing = scan.filter((r) => !r.installed).map((r) => r.name);
+    if (missing.length === 0) return;
+    setScanStatus(`Installing ${missing.length} tool(s)…`);
+    try {
+      await window.blackout.installTools(missing);
+      setScanStatus("Install finished — re-scanning…");
+      await runScan();
+    } catch (err) {
+      setScanStatus(`Install failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
 
   const byCategory = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,6 +103,19 @@ export function ToolsPage() {
       <p style={{ color: "var(--text-1)", margin: "0 0 14px" }}>
         {tools.length} tools across {byCategory.length} categories, from the RAG knowledge base (§6/§7).
       </p>
+
+      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
+        <button onClick={runScan} style={scanButtonStyle}>
+          Scan installed tools
+        </button>
+        {scan && scan.some((r) => !r.installed) && (
+          <button onClick={installMissing} style={{ ...scanButtonStyle, background: "var(--accent)", color: "#fff" }}>
+            Install missing ({scan.filter((r) => !r.installed).length})
+          </button>
+        )}
+        {scanStatus && <span style={{ fontSize: 12, color: "var(--text-2)" }}>{scanStatus}</span>}
+      </div>
+
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -97,14 +139,24 @@ export function ToolsPage() {
             {category.replace(/-/g, " ")} <span style={{ color: "var(--text-2)" }}>({items.length})</span>
           </h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
-            {items.map((t) => (
-              <button key={t.name} onClick={() => setSelected(t)} style={toolCardStyle}>
-                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{t.name}</div>
-                <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>
-                  {t.summary.length > 90 ? t.summary.slice(0, 90) + "…" : t.summary}
-                </div>
-              </button>
-            ))}
+            {items.map((t) => {
+              const status = scan?.find((s) => s.name === t.name);
+              return (
+                <button key={t.name} onClick={() => setSelected(t)} style={toolCardStyle}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                    <div style={{ fontWeight: 600, fontSize: 13.5 }}>{t.name}</div>
+                    {status && (
+                      <span style={{ fontSize: 10.5, color: status.installed ? "var(--ok)" : "var(--text-2)" }}>
+                        {status.installed ? "installed" : "missing"}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>
+                    {t.summary.length > 90 ? t.summary.slice(0, 90) + "…" : t.summary}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
       ))}
@@ -127,6 +179,16 @@ const toolCardStyle: React.CSSProperties = {
   padding: 12,
   cursor: "pointer",
   color: "var(--text-0)",
+};
+
+const scanButtonStyle: React.CSSProperties = {
+  padding: "7px 12px",
+  background: "var(--bg-3)",
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+  color: "var(--text-0)",
+  fontSize: 12.5,
+  cursor: "pointer",
 };
 
 const backButtonStyle: React.CSSProperties = {

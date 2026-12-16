@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SystemInfo, ModelProviderConfig, ModelBackendKind } from "../../../shared/ipc";
+import type { ModelRecommendation } from "../../../main/modelAdvisor";
 
 const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: string }[] = [
   { kind: "ollama", label: "Ollama (local)", defaultUrl: "http://127.0.0.1:11434" },
@@ -13,6 +14,7 @@ export function SettingsPage() {
   const [provider, setProvider] = useState<ModelProviderConfig | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [status, setStatus] = useState<string>("");
+  const [advice, setAdvice] = useState<ModelRecommendation | null>(null);
 
   useEffect(() => {
     window.blackout?.getSystemInfo().then(setInfo).catch(() => setInfo(null));
@@ -20,6 +22,7 @@ export function SettingsPage() {
       ?.getSettings()
       .then((s) => setProvider(s.provider))
       .catch(() => {});
+    window.blackout?.recommendModel().then(setAdvice).catch(() => setAdvice(null));
   }, []);
 
   async function refreshModels() {
@@ -117,6 +120,26 @@ export function SettingsPage() {
             )}
           </div>
           {status && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{status}</div>}
+        </div>
+      )}
+
+      {advice && (
+        <div
+          style={{
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius)",
+            background: "var(--bg-1)",
+            padding: 16,
+            marginBottom: 16,
+            fontSize: 13,
+          }}
+        >
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Hardware-based model recommendation</div>
+          <div style={{ color: "var(--text-1)" }}>
+            Tier: <strong>{advice.tier}</strong>
+          </div>
+          <div style={{ color: "var(--text-2)", fontSize: 12, margin: "4px 0 8px" }}>{advice.reasoning}</div>
+          <div style={{ fontSize: 12 }}>Suggested: {advice.suggestedModels.join(", ")}</div>
         </div>
       )}
 
