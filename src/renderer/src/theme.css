@@ -1,0 +1,53 @@
+/* Graphite theme: dark neutral grays, one sparse accent, no gradients/skeuomorphism. (§9) */
+:root {
+  --bg-0: #19191b;
+  --bg-1: #202023;
+  --bg-2: #28282c;
+  --bg-3: #323237;
+  --border: #38383e;
+  --text-0: #eceef0;
+  --text-1: #a9abb3;
+  --text-2: #717279;
+  --accent: #5b8cff;
+  --accent-dim: #3a4f8a;
+  --danger: #e5484d;
+  --ok: #4cae6b;
+  --radius: 8px;
+  --font: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: var(--font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
