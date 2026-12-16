@@ -38,10 +38,10 @@ WSL2/VM instance.
   Windows installer/portable exe and a Linux AppImage/.deb.
 - **Model-agnostic, switchable anytime.** Ollama, llama.cpp, LM Studio, or any OpenAI-compatible
   remote API — pick one and change it from Settings with no restart.
-- **A real Kali tool knowledge base.** 130+ tools documented across 13 categories (recon/scanning,
+- **A real Kali tool knowledge base.** 144 tools documented across 14 categories (recon/scanning,
   wireless, web application, password attacks, vulnerability analysis, database assessment,
   sniffing/spoofing, post-exploitation, forensics/reversing, cloud security, mobile security,
-  social engineering, reporting) — what each tool is for, its real flags, and runnable examples.
+  social engineering, reporting, and exploitation-framework navigation) — what each tool is for, its real flags, and runnable examples.
   Browsable in a dedicated Tools tab, and used by the agent as retrieval context.
 - **An actual agent loop**, not a chatbot: think → act (run a command / query the knowledge base) →
   observe → continue, with a live, expandable activity trace.
