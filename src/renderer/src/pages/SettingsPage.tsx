@@ -21,6 +21,7 @@ export function SettingsPage() {
   const [indexBusy, setIndexBusy] = useState(false);
   const [pullStatus, setPullStatus] = useState<Record<string, string>>({});
   const [pullBusy, setPullBusy] = useState<string | null>(null);
+  const [requireApproval, setRequireApprovalState] = useState(true);
 
   function refreshAdvisor() {
     window.blackout?.advisorRecommend().then(setAdvice).catch(() => setAdvice(null));
@@ -40,10 +41,16 @@ export function SettingsPage() {
       .then((s) => {
         setProvider(s.provider);
         setEmbedding(s.embedding);
+        setRequireApprovalState(s.requireApproval);
       })
       .catch(() => {});
     refreshAdvisor();
   }, []);
+
+  async function toggleRequireApproval(next: boolean) {
+    setRequireApprovalState(next);
+    await window.blackout?.setRequireApproval(next);
+  }
 
   async function pullModel(tag: string) {
     setPullBusy(tag);
@@ -113,6 +120,31 @@ export function SettingsPage() {
       <p style={{ color: "var(--text-1)", marginBottom: 20 }}>
         Pick a model backend and switch models any time (§3) — no restart required.
       </p>
+
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+          background: "var(--bg-1)",
+          padding: 14,
+          marginBottom: 20,
+          cursor: "pointer",
+          fontSize: 13,
+        }}
+      >
+        <input type="checkbox" checked={requireApproval} onChange={(e) => toggleRequireApproval(e.target.checked)} />
+        <span>
+          <strong>Require approval before each command</strong>
+          <div style={{ color: "var(--text-2)", fontSize: 12 }}>
+            When on (default), the agent pauses and waits for you to approve or deny every command
+            it wants to run on the target before it runs (§6). Turn this off only for a fully
+            unattended, already-scoped lab run.
+          </div>
+        </span>
+      </label>
 
       {provider && (
         <div

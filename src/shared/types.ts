@@ -49,10 +49,12 @@ export interface ChatMessage {
 
 export interface AgentStepEvent {
   runId: string;
-  kind: "thinking" | "tool-call" | "tool-result" | "question" | "final" | "error";
+  kind: "thinking" | "tool-call" | "tool-result" | "question" | "final" | "error" | "approval-request";
   summary: string;
   detail?: string;
   timestamp: number;
+  /** Set only on "approval-request": the id to echo back via respondToApproval(). */
+  requestId?: string;
 }
 
 export interface TargetSshConfig {

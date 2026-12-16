@@ -13,7 +13,22 @@ export function AgentActivityPanel() {
   }, []);
 
   const iconFor = (kind: AgentStepEvent["kind"]) =>
-    ({ thinking: "💭", "tool-call": "⚙", "tool-result": "✓", question: "❓", final: "✅", error: "⚠" })[kind];
+    ({
+      thinking: "💭",
+      "tool-call": "⚙",
+      "tool-result": "✓",
+      question: "❓",
+      final: "✅",
+      error: "⚠",
+      "approval-request": "🛑",
+    })[kind];
+
+  function respond(requestId: string, approved: boolean) {
+    window.blackout?.respondToApproval(requestId, approved);
+    setSteps((prev) =>
+      prev.map((s) => (s.requestId === requestId ? { ...s, kind: "tool-call", summary: `${approved ? "Approved" : "Denied"}: ${s.summary}` } : s)),
+    );
+  }
 
   return (
     <aside
@@ -63,6 +78,22 @@ export function AgentActivityPanel() {
             >
               <span style={{ marginRight: 6 }}>{iconFor(s.kind)}</span>
               {s.summary}
+              {s.kind === "approval-request" && s.requestId && (
+                <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                  <button
+                    onClick={() => respond(s.requestId!, true)}
+                    style={{ flex: 1, padding: "5px 0", borderRadius: 6, border: "none", background: "var(--accent, #3b82f6)", color: "#fff", cursor: "pointer", fontSize: 12 }}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => respond(s.requestId!, false)}
+                    style={{ flex: 1, padding: "5px 0", borderRadius: 6, border: "1px solid var(--border)", background: "transparent", color: "var(--text-1)", cursor: "pointer", fontSize: 12 }}
+                  >
+                    Deny
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

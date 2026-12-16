@@ -82,6 +82,7 @@ export const IPC = {
   getSystemInfo: "system:get-info",
   getSettings: "settings:get",
   setProviderConfig: "settings:set-provider",
+  setRequireApproval: "settings:set-require-approval",
   listBackendModels: "model:list",
 
   ragSearch: "rag:search",
@@ -89,6 +90,7 @@ export const IPC = {
 
   sendAgentMessage: "agent:send-message",
   agentStepEvent: "agent:step-event", // main -> renderer push
+  agentRespondApproval: "agent:respond-approval", // renderer -> main, for an "approval-request" step event
 
   targetsList: "targets:list",
   targetsUpsert: "targets:upsert",

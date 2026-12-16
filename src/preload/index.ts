@@ -22,6 +22,8 @@ const api = {
   getSettings: (): Promise<AppSettings> => ipcRenderer.invoke(IPC.getSettings),
   setProviderConfig: (config: ModelProviderConfig): Promise<AppSettings> =>
     ipcRenderer.invoke(IPC.setProviderConfig, config),
+  setRequireApproval: (requireApproval: boolean): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC.setRequireApproval, requireApproval),
   listBackendModels: (): Promise<string[]> => ipcRenderer.invoke(IPC.listBackendModels),
 
   ragSearch: (query: string): Promise<ToolRecord[]> => ipcRenderer.invoke(IPC.ragSearch, query),
@@ -34,6 +36,8 @@ const api = {
     ipcRenderer.on(IPC.agentStepEvent, listener);
     return () => ipcRenderer.removeListener(IPC.agentStepEvent, listener);
   },
+  respondToApproval: (requestId: string, approved: boolean): Promise<boolean> =>
+    ipcRenderer.invoke(IPC.agentRespondApproval, requestId, approved),
 
   listTargets: (): Promise<Target[]> => ipcRenderer.invoke(IPC.targetsList),
   upsertTarget: (t: Partial<Target> & { name: string; scope: string; notes: string }): Promise<Target> =>

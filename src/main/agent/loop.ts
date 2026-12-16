@@ -5,6 +5,32 @@ import { defaultTools, type AgentTool } from "./tools.js";
 
 const MAX_STEPS = 8;
 
+/**
+ * Human-approval gate (§6): a consequential action (running a real command
+ * on the target's execution backend) pauses here until the renderer calls
+ * resolveApproval() with the matching requestId, rather than the agent
+ * loop deciding for itself what's "safe enough" to run unattended. This is
+ * deliberately a human-in-the-loop *workflow*, not a content/keyword
+ * filter — the project's design keeps judging *what* to run to the model
+ * and the user, not a hardcoded danger list (see tools.ts's own note on
+ * execute_command); this only adds the checkpoint before it runs.
+ */
+const pendingApprovals = new Map<string, (approved: boolean) => void>();
+
+export function resolveApproval(requestId: string, approved: boolean): boolean {
+  const resolve = pendingApprovals.get(requestId);
+  if (!resolve) return false;
+  pendingApprovals.delete(requestId);
+  resolve(approved);
+  return true;
+}
+
+function requestApproval(runId: string, summary: string, emit: (e: Omit<AgentStepEvent, "runId" | "timestamp">) => void): Promise<boolean> {
+  const requestId = `${runId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  emit({ kind: "approval-request", summary, requestId });
+  return new Promise<boolean>((resolve) => pendingApprovals.set(requestId, resolve));
+}
+
 function systemPrompt(tools: AgentTool[]): string {
   const toolList = tools.map((t) => `- ${t.name}: ${t.description}`).join("\n");
   return `You are Blackout, an agent that helps a penetration tester work through \
@@ -61,6 +87,8 @@ export interface RunAgentOptions {
   exec: ExecutionBackend;
   tools?: AgentTool[];
   onStep?: (event: AgentStepEvent) => void;
+  /** Gate execute_command behind a human approval step (default true — §6). */
+  requireApproval?: boolean;
 }
 
 /**
@@ -133,6 +161,16 @@ export async function runAgent(opts: RunAgentOptions): Promise<string> {
       emit({ kind: "error", summary: errorMsg });
       messages.push({ role: "tool", content: errorMsg });
       continue;
+    }
+
+    if ((opts.requireApproval ?? true) && tool.name === "execute_command") {
+      const approved = await requestApproval(opts.runId, `${tool.name} ${directive.args}`.trim(), emit);
+      if (!approved) {
+        const deniedMsg = "The user denied this command. Do not retry the same command; ask for guidance or try a different approach.";
+        emit({ kind: "error", summary: `Denied: ${tool.name} ${directive.args}`.trim() });
+        messages.push({ role: "tool", content: deniedMsg });
+        continue;
+      }
     }
 
     emit({ kind: "tool-call", summary: `${tool.name} ${directive.args}`.trim() });

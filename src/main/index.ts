@@ -12,7 +12,7 @@ import { createEmbeddingProvider } from "./rag/embeddings/registry.js";
 import { sharedVectorStore } from "./rag/sharedStore.js";
 import { buildIndex } from "./rag/indexer.js";
 import { hybridSearch } from "./rag/hybridSearch.js";
-import { runAgent } from "./agent/loop.js";
+import { runAgent, resolveApproval } from "./agent/loop.js";
 import { LocalExecutionBackend } from "./exec/localExec.js";
 import { SshExecutionBackend } from "./exec/sshExec.js";
 import type { ExecutionBackend } from "./exec/types.js";
@@ -89,6 +89,13 @@ ipcMain.handle(IPC.setProviderConfig, async (_e, config: ModelProviderConfig) =>
   return settings;
 });
 
+ipcMain.handle(IPC.setRequireApproval, async (_e, requireApproval: boolean) => {
+  const settings = await readSettings();
+  settings.requireApproval = requireApproval;
+  await writeSettings(settings);
+  return settings;
+});
+
 ipcMain.handle(IPC.listBackendModels, async () => {
   const settings = await readSettings();
   const provider = createProvider(settings.provider);
@@ -110,9 +117,12 @@ ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId
     provider,
     model,
     exec,
+    requireApproval: settings.requireApproval,
     onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
   });
 });
+
+ipcMain.handle(IPC.agentRespondApproval, (_e, requestId: string, approved: boolean) => resolveApproval(requestId, approved));
 
 ipcMain.handle(IPC.targetsList, () => listTargets());
 ipcMain.handle(IPC.targetsUpsert, (_e, target) => upsertTarget(target));

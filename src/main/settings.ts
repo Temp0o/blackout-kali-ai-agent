@@ -9,6 +9,8 @@ export interface AppSettings {
   /** §6: which local model embeds RAG content. Never auto-pulled — the user
    * picks a model they already have, or is told to `ollama pull` it. */
   embedding: EmbeddingConfig;
+  /** §6: pause before every execute_command for a human approve/deny step. Default true. */
+  requireApproval: boolean;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -25,6 +27,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     // buildIndex() surfaces a clear error if it isn't pulled yet.
     model: "nomic-embed-text",
   },
+  requireApproval: true,
 };
 
 function settingsPath(): string {
