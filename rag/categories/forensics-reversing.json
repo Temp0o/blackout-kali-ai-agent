@@ -261,7 +261,10 @@
       "radare2",
       "gdb",
       "rabin2"
-    ]
+    ],
+    "interfaceType": "gui-with-automation-interface",
+    "headlessNotes": "Ships with analyzeHeadless (in Ghidra's support/ directory) for fully headless batch analysis; the normal ghidraRun launcher is GUI-only.",
+    "confidence": "unverified"
   },
   {
     "name": "gdb",
@@ -596,7 +599,9 @@
     ],
     "lastVerified": "2026-12-16",
     "confidence": "unverified",
-    "version": "1.6.6"
+    "version": "1.6.6",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Java GUI decompiler with no bundled CLI mode; requires a graphical session to view decompiled output."
   },
   {
     "name": "ollydbg",
@@ -629,7 +634,9 @@
     "lastVerified": "2026-12-16",
     "confidence": "unverified",
     "version": "1.10",
-    "prerequisites": "Runs under Wine on Kali. Kali's launcher message says to run: dpkg --add-architecture i386 && apt update && apt -y install wine32"
+    "prerequisites": "Runs under Wine on Kali. Kali's launcher message says to run: dpkg --add-architecture i386 && apt update && apt -y install wine32",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Windows GUI debugger (run under Wine on Kali); no headless/CLI mode."
   },
   {
     "name": "rizin",
@@ -750,7 +757,9 @@
     ],
     "lastVerified": "2026-12-16",
     "confidence": "verified",
-    "version": "1.3.0"
+    "version": "1.3.0",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Qt-based GUI debugger; no documented headless mode."
   },
   {
     "name": "javasnoop",
@@ -824,7 +833,9 @@
     ],
     "lastVerified": "2026-12-16",
     "confidence": "unverified",
-    "version": "2.13.2"
+    "version": "2.13.2",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Java GUI decompiler/bytecode viewer; no CLI mode."
   },
   {
     "name": "gef",
@@ -1082,7 +1093,9 @@
     "version": "0.8.13",
     "lastVerified": "2026-12-16",
     "confidence": "verified",
-    "prerequisites": "Requires root to read block devices. Image a write-blocked source; GUI-driven, so CLI flags are limited to the usage line shown."
+    "prerequisites": "Requires root to read block devices. Image a write-blocked source; GUI-driven, so CLI flags are limited to the usage line shown.",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Purpose-built as a GUI forensic imaging tool; no CLI mode (use dd/dc3dd for headless imaging instead)."
   },
   {
     "name": "scalpel",
@@ -1568,7 +1581,9 @@
     "version": "1.2.2",
     "lastVerified": "2026-12-16",
     "confidence": "verified",
-    "prerequisites": "Real-time mode captures live traffic and needs root."
+    "prerequisites": "Real-time mode captures live traffic and needs root.",
+    "interfaceType": "gui-with-automation-interface",
+    "headlessNotes": "Packet decoding runs as a headless daemon; results are reviewed through its web UI over HTTP, not a local GUI."
   },
   {
     "name": "extundelete",

@@ -37,7 +37,10 @@
       "tcpdump",
       "ngrep",
       "bettercap"
-    ]
+    ],
+    "interfaceType": "gui-with-cli-alternative",
+    "cliAlternative": "tshark",
+    "headlessNotes": "Use tshark for headless capture/analysis; wireshark itself needs a graphical session."
   },
   {
     "name": "tcpdump",
@@ -516,7 +519,9 @@
     ],
     "version": "1.5.0",
     "lastVerified": "2026-12-16",
-    "confidence": "unverified"
+    "confidence": "unverified",
+    "interfaceType": "gui-only",
+    "headlessNotes": "Displays captured images in a pop-up window; needs an X11 display to view results."
   },
   {
     "name": "darkstat",
@@ -559,7 +564,9 @@
     ],
     "version": "3.0.722",
     "lastVerified": "2026-12-16",
-    "confidence": "unverified"
+    "confidence": "unverified",
+    "interfaceType": "gui-with-automation-interface",
+    "headlessNotes": "Runs as a headless daemon; traffic stats are viewed through its built-in web UI over HTTP."
   },
   {
     "name": "hexinject",

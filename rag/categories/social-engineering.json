@@ -68,7 +68,9 @@
       "setoolkit",
       "swaks",
       "maltego"
-    ]
+    ],
+    "interfaceType": "gui-with-automation-interface",
+    "headlessNotes": "Server process itself is fully headless; the phishing-campaign admin UI is a web interface reached over HTTP(S), not a local GUI, so it works fine on a headless Kali box."
   },
   {
     "name": "maltego",
@@ -96,7 +98,9 @@
       "theharvester",
       "dnstwist",
       "setoolkit"
-    ]
+    ],
+    "interfaceType": "gui-only",
+    "headlessNotes": "Java GUI link-analysis tool; transforms can run server-side but the client itself requires a graphical session."
   },
   {
     "name": "theharvester",

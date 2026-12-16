@@ -34,6 +34,12 @@ export interface ToolRecord {
   version?: string;
   lastVerified?: string;
   confidence?: "verified" | "unverified";
+  /** Headless-Kali classification (rag/SCHEMA.md); omitted means "cli" — fully usable with no display. */
+  interfaceType?: "cli" | "gui-with-cli-alternative" | "gui-with-automation-interface" | "gui-only";
+  /** Set when interfaceType is "gui-with-cli-alternative": the CLI tool to use instead over a headless backend. */
+  cliAlternative?: string;
+  /** Set for any non-"cli" interfaceType: the actual headless flag/endpoint, or why there isn't one. */
+  headlessNotes?: string;
 }
 
 export interface ChatMessage {

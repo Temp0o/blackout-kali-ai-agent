@@ -101,6 +101,18 @@ Re-run OS/tool detection on every subsequent launch (cheap check, not the full i
   - Native: direct process execution on the local Kali host.
   - Remote: SSH bridge (key or password) to a Kali VM/box, with an interactive PTY channel for
     tools that need a live terminal (not just one-shot command + output).
+- **Headless Kali is the primary target, by design, not by omission.** Both backends are plain
+  command execution (`runCommand`/SSH `exec`) with no dependency on a display server, desktop
+  session, or Kali's "Everything" metapackage — a minimal headless Kali install with the relevant
+  category's tools is the intended setup; install more as specific tasks need them. Every RAG tool
+  record carries an `interfaceType` (`rag/SCHEMA.md`) so the agent and the UI both know, per tool,
+  whether it's headless-usable: `cli` (the default — most of the 267-tool knowledge base), a GUI
+  tool with a CLI alternative to use instead (`wireshark` → `tshark`), a GUI tool that still
+  exposes a headless/network-reachable mode (`gophish`'s admin web UI, `ghidra`'s
+  `analyzeHeadless`), or genuinely `gui-only` (kept in the knowledge base so the agent can explain
+  the tool and the limitation, rather than silently dropping it). This is a classification of
+  *how the agent can drive the tool*, independent of whether it's actually installed on the
+  connected box — see the Tools tab / tool-scan status for that.
 - **Terminal access**: the agent can open and drive a real terminal session natively; the user can
   also open their own terminal pane and take over/observe at any time.
 - **Targets**: a dedicated "Targets" tab to track hosts/networks/scope items the user is working

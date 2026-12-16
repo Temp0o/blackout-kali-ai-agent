@@ -19,6 +19,13 @@ function sourceLine(tool: ToolRecord): string {
   if (tool.version) parts.push(`v${tool.version}`);
   if (tool.lastVerified) parts.push(`verified ${tool.lastVerified}`);
   if (tool.sourceUrls?.length) parts.push(`source: ${tool.sourceUrls[0]}`);
+  if (tool.interfaceType === "gui-with-cli-alternative" && tool.cliAlternative) {
+    parts.push(`headless: use ${tool.cliAlternative} instead`);
+  } else if (tool.interfaceType === "gui-only") {
+    parts.push("headless: not possible, needs a display");
+  } else if (tool.interfaceType === "gui-with-automation-interface") {
+    parts.push("headless: has a non-GUI mode, see notes");
+  }
   return parts.length ? `\n[${parts.join(" · ")}]` : "";
 }
 

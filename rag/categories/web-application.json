@@ -32,7 +32,10 @@
       "sqlmap",
       "ffuf",
       "wfuzz"
-    ]
+    ],
+    "interfaceType": "gui-only",
+    "headlessNotes": "Community edition (the one shipped on Kali) is GUI-only; Burp's --headless flag and REST API for CI-style scanning exist only in Professional/Enterprise.",
+    "confidence": "unverified"
   },
   {
     "name": "owasp-zap",
@@ -72,7 +75,10 @@
       "nikto",
       "nuclei",
       "wpscan"
-    ]
+    ],
+    "interfaceType": "gui-with-automation-interface",
+    "headlessNotes": "Supports a headless daemon mode (zap.sh -daemon) and a REST API for driving scans without the desktop GUI.",
+    "confidence": "unverified"
   },
   {
     "name": "sqlmap",

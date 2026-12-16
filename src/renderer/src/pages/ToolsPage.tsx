@@ -74,8 +74,29 @@ export function ToolsPage() {
           {selected.version && <span style={badgeStyle(false)}>v{selected.version}</span>}
           {selected.lastVerified && <span style={badgeStyle(false)}>checked {selected.lastVerified}</span>}
           {selected.installation?.preinstalledOnKali && <span style={badgeStyle(true)}>default install</span>}
+          {selected.interfaceType && selected.interfaceType !== "cli" && (
+            <span style={badgeStyle(false)}>{interfaceTypeLabel(selected.interfaceType)}</span>
+          )}
         </div>
         <p style={{ color: "var(--text-1)" }}>{selected.summary}</p>
+
+        {selected.interfaceType && selected.interfaceType !== "cli" && (
+          <div
+            style={{
+              fontSize: 12.5,
+              color: "var(--text-2)",
+              background: "var(--surface-2)",
+              borderRadius: 6,
+              padding: "8px 10px",
+              margin: "4px 0 12px",
+            }}
+          >
+            {selected.interfaceType === "gui-with-cli-alternative" && selected.cliAlternative && (
+              <>On a headless Kali backend, use <strong>{selected.cliAlternative}</strong> instead. </>
+            )}
+            {selected.headlessNotes}
+          </div>
+        )}
 
         {selected.prerequisites && (
           <>
@@ -219,6 +240,19 @@ export function ToolsPage() {
       ))}
     </div>
   );
+}
+
+function interfaceTypeLabel(t: NonNullable<ToolRecord["interfaceType"]>): string {
+  switch (t) {
+    case "gui-with-cli-alternative":
+      return "GUI — CLI alternative available";
+    case "gui-with-automation-interface":
+      return "GUI — headless mode available";
+    case "gui-only":
+      return "GUI only — needs a display";
+    default:
+      return t;
+  }
 }
 
 const cardStyle: React.CSSProperties = {

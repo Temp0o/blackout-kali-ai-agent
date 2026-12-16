@@ -35,6 +35,11 @@ export function chunkToolRecords(records: ToolRecord[]): Chunk[] {
     if (r.troubleshooting?.length) {
       overviewParts.push(`Troubleshooting: ${r.troubleshooting.map((t) => `${t.issue} -> ${t.fix}`).join("; ")}`);
     }
+    if (r.interfaceType && r.interfaceType !== "cli") {
+      overviewParts.push(
+        `Headless/CLI availability: ${r.interfaceType}${r.cliAlternative ? ` (use ${r.cliAlternative} instead on a headless backend)` : ""}.${r.headlessNotes ? ` ${r.headlessNotes}` : ""}`,
+      );
+    }
     const overviewText = overviewParts.join("\n");
     chunks.push({
       id: `${r.name}::overview`,
