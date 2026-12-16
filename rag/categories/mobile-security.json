@@ -1,0 +1,299 @@
+[
+  {
+    "name": "apktool",
+    "category": "mobile-security",
+    "summary": "Command-line tool for decoding Android APKs into smali, resources, and the manifest, and for rebuilding and re-signing modified packages. Core tool for static analysis and repackaging during an authorized Android assessment.",
+    "useCases": [
+      "Decode an APK to read the AndroidManifest and resources",
+      "Inspect exported components and permissions in the manifest",
+      "Rebuild a modified APK for dynamic testing",
+      "Install framework resources for apps with custom framework dependencies"
+    ],
+    "commands": [
+      {
+        "cmd": "apktool d <apk> -o <outdir>",
+        "explanation": "Decodes the APK into smali files, resources, and AndroidManifest.xml. This is the starting point for any static review of an app's configuration.",
+        "example": "apktool d target-app.apk -o target-app-decoded"
+      },
+      {
+        "cmd": "apktool d -s <apk> -o <outdir>",
+        "explanation": "Decodes resources but skips smali disassembly (--no-src). Faster when you only need the manifest, strings, and layout files.",
+        "example": "apktool d -s target-app.apk -o target-app-res"
+      },
+      {
+        "cmd": "apktool b <dir> -o <apk>",
+        "explanation": "Rebuilds a decoded directory into an APK. Use after editing smali or manifest values (for example, adding a debuggable flag or a network security config) to test the effect at runtime.",
+        "example": "apktool b target-app-decoded -o target-app-modified.apk"
+      },
+      {
+        "cmd": "apktool if <framework-res.apk>",
+        "explanation": "Installs a framework APK so apktool can decode apps that reference vendor framework resources (such as Samsung or other OEM frameworks) that would otherwise fail to build.",
+        "example": "apktool if framework-res.apk"
+      }
+    ],
+    "related": ["jadx", "apksigner", "objection", "adb"]
+  },
+  {
+    "name": "jadx",
+    "category": "mobile-security",
+    "summary": "Decompiler that converts DEX and APK bytecode into readable Java source, with a GUI (jadx-gui) and a CLI. Used to read app logic, find hardcoded secrets, and trace authentication and crypto code paths.",
+    "useCases": [
+      "Decompile an APK to Java source for code review",
+      "Search decompiled code for hardcoded keys, endpoints, and tokens",
+      "Trace authentication, crypto, and root-detection logic",
+      "Deobfuscate simple renamed identifiers during analysis"
+    ],
+    "commands": [
+      {
+        "cmd": "jadx -d <outdir> <apk>",
+        "explanation": "Decompiles the APK into Java source under the output directory. Run this once, then grep the output for secrets and API endpoints.",
+        "example": "jadx -d target-app-java target-app.apk"
+      },
+      {
+        "cmd": "jadx -d <outdir> --deobf <apk>",
+        "explanation": "Enables the deobfuscator to rename short, obfuscated identifiers such as a, b, and c where the names are not meaningful. Helps when ProGuard or R8 has minified the code.",
+        "example": "jadx -d target-app-deobf --deobf target-app.apk"
+      },
+      {
+        "cmd": "jadx -d <outdir> -r <apk>",
+        "explanation": "Decompiles code but skips resource decoding (--no-res). Useful for a fast pass when you only need the Java source.",
+        "example": "jadx -d target-app-src -r target-app.apk"
+      },
+      {
+        "cmd": "jadx-gui <apk>",
+        "explanation": "Opens the APK in the graphical browser, which supports cross-references, full-text search, and jumping from a finding to its callers. Preferred for interactive tracing of a specific code path.",
+        "example": "jadx-gui target-app.apk"
+      }
+    ],
+    "related": ["apktool", "apksigner", "mobsf", "frida"]
+  },
+  {
+    "name": "mobsf",
+    "category": "mobile-security",
+    "summary": "Mobile Security Framework: an automated platform for static and dynamic analysis of Android and iOS apps, with a web UI and REST API. Produces a consolidated report covering manifest issues, code findings, certificates, and binary protections.",
+    "useCases": [
+      "Run automated static analysis on an APK or IPA",
+      "Triage manifest misconfigurations such as exported components and cleartext traffic",
+      "Drive scans from scripts through the REST API",
+      "Produce a consolidated report for an assessment write-up"
+    ],
+    "commands": [
+      {
+        "cmd": "docker run -it -p 8000:8000 opensecurity/mobile-security-framework-mobsf",
+        "explanation": "Starts a local MobSF instance in Docker, serving the web UI and API on port 8000. Keep it bound to localhost for assessments.",
+        "example": "docker run -it -p 8000:8000 opensecurity/mobile-security-framework-mobsf"
+      },
+      {
+        "cmd": "curl -X POST http://127.0.0.1:8000/api/v1/upload -H \"Authorization: $MOBSF_API_KEY\" -F \"file=@<apk>\"",
+        "explanation": "Uploads an APK to the local MobSF instance through the REST API. The response includes the hash needed for the scan step. The API key is read from the environment so it is not stored in the command.",
+        "example": "curl -X POST http://127.0.0.1:8000/api/v1/upload -H \"Authorization: $MOBSF_API_KEY\" -F \"file=@target-app.apk\""
+      },
+      {
+        "cmd": "curl -X POST http://127.0.0.1:8000/api/v1/scan -H \"Authorization: $MOBSF_API_KEY\" -d \"hash=<hash>&scan_type=apk\"",
+        "explanation": "Starts static analysis on a previously uploaded APK, identified by the hash returned from upload. Run the report endpoint afterwards to retrieve JSON results.",
+        "example": "curl -X POST http://127.0.0.1:8000/api/v1/scan -H \"Authorization: $MOBSF_API_KEY\" -d \"hash=3f5a9c1e0b7d4a2f8e6c9b1d0a3f5e7c&scan_type=apk\""
+      },
+      {
+        "cmd": "curl -X POST http://127.0.0.1:8000/api/v1/report_json -H \"Authorization: $MOBSF_API_KEY\" -d \"hash=<hash>\"",
+        "explanation": "Retrieves the completed static analysis report as JSON for the given hash, suitable for diffing between builds or feeding into a findings tracker.",
+        "example": "curl -X POST http://127.0.0.1:8000/api/v1/report_json -H \"Authorization: $MOBSF_API_KEY\" -d \"hash=3f5a9c1e0b7d4a2f8e6c9b1d0a3f5e7c\""
+      }
+    ],
+    "related": ["jadx", "apktool", "frida", "apksigner"]
+  },
+  {
+    "name": "frida",
+    "category": "mobile-security",
+    "summary": "Dynamic instrumentation toolkit that injects JavaScript into running processes to hook functions, inspect arguments and return values, and bypass runtime checks. The core tool for runtime analysis of Android and iOS apps.",
+    "useCases": [
+      "Hook Java and native methods at runtime to observe behavior",
+      "Bypass SSL pinning and root or emulator detection checks",
+      "Trace calls to filesystem, network, and crypto APIs",
+      "Enumerate running processes and installed apps on a device"
+    ],
+    "commands": [
+      {
+        "cmd": "frida-ps -Ua",
+        "explanation": "Lists installed applications on the USB-connected device with their identifiers. Use this to find the package name and confirm the Frida server is running.",
+        "example": "frida-ps -Ua"
+      },
+      {
+        "cmd": "frida -U -f <package> -l <script.js>",
+        "explanation": "Spawns the app suspended, loads a hook script, and resumes it. Spawning lets hooks install before the app's startup checks run, which is essential for pinning and root-detection bypasses.",
+        "example": "frida -U -f com.example.app -l ssl-bypass.js"
+      },
+      {
+        "cmd": "frida -U -n <process> -l <script.js>",
+        "explanation": "Attaches to an already-running process by name. Use this when the app is already in the state you want to observe and spawning would reset it.",
+        "example": "frida -U -n com.example.app -l trace-crypto.js"
+      },
+      {
+        "cmd": "frida-trace -U -i \"open*\" -f <package>",
+        "explanation": "Automatically generates hooks for functions matching a name pattern and logs their calls. Good for a quick view of which file or network APIs an app touches.",
+        "example": "frida-trace -U -i \"open*\" -f com.example.app"
+      },
+      {
+        "cmd": "frida -H <host>:27042 -f <package> -l <script.js>",
+        "explanation": "Connects to a Frida server over the network instead of USB, for example to an emulator or a rooted device on a lab network. The default server port is 27042.",
+        "example": "frida -H 192.168.1.50:27042 -f com.example.app -l ssl-bypass.js"
+      }
+    ],
+    "related": ["objection", "jadx", "adb", "drozer"]
+  },
+  {
+    "name": "objection",
+    "category": "mobile-security",
+    "summary": "Runtime mobile exploration toolkit built on Frida that provides a REPL with ready-made commands for Android and iOS: SSL pinning bypass, keystore and storage inspection, and class hooking. Also patches APKs to embed the Frida gadget for non-rooted devices.",
+    "useCases": [
+      "Explore an app's runtime state without writing Frida scripts",
+      "Disable SSL pinning and root detection with one command",
+      "Inspect the Android keystore, shared preferences, and app storage",
+      "Patch an APK with the Frida gadget for non-rooted devices"
+    ],
+    "commands": [
+      {
+        "cmd": "objection -g <package> explore",
+        "explanation": "Attaches to the app through Frida and opens the objection REPL. Run this to start an interactive session before issuing any other command.",
+        "example": "objection -g com.example.app explore"
+      },
+      {
+        "cmd": "objection -g <package> explore -s \"android sslpinning disable\"",
+        "explanation": "Attaches and runs a single REPL command non-interactively. Here it disables common SSL pinning implementations so traffic can be inspected through an interception proxy.",
+        "example": "objection -g com.example.app explore -s \"android sslpinning disable\""
+      },
+      {
+        "cmd": "objection -g <package> explore -s \"android hooking list activities\"",
+        "explanation": "Lists the activities registered in the app, including exported ones. Pair with a manifest review to find components that other apps can launch.",
+        "example": "objection -g com.example.app explore -s \"android hooking list activities\""
+      },
+      {
+        "cmd": "objection -g <package> explore -s \"android keystore list\"",
+        "explanation": "Lists entries in the Android Keystore visible to the app, which helps check whether sensitive keys are stored in hardware-backed or exportable form.",
+        "example": "objection -g com.example.app explore -s \"android keystore list\""
+      },
+      {
+        "cmd": "objection patchapk --source <apk>",
+        "explanation": "Repackages the APK with the Frida gadget injected and re-signs it, so the app can be instrumented on a non-rooted device. The patched APK must be reinstalled with adb.",
+        "example": "objection patchapk --source target-app.apk"
+      }
+    ],
+    "related": ["frida", "apktool", "adb", "jadx"]
+  },
+  {
+    "name": "drozer",
+    "category": "mobile-security",
+    "summary": "Android security assessment framework that acts as an agent-based console for testing an app's attack surface from another app's perspective. Enumerates exported activities, services, broadcast receivers, and content providers, and tests them for injection and data exposure.",
+    "useCases": [
+      "Enumerate the attack surface of an installed app",
+      "Find exported components reachable by other apps",
+      "Test content providers for SQL injection and path traversal",
+      "Identify WebView and debuggable configurations"
+    ],
+    "commands": [
+      {
+        "cmd": "drozer console connect",
+        "explanation": "Opens the drozer console on the default local endpoint, connected to the drozer agent running on the device. Start the agent in the Drozer app first.",
+        "example": "drozer console connect"
+      },
+      {
+        "cmd": "adb forward tcp:31415 tcp:31415 && drozer console connect --server 127.0.0.1:31415",
+        "explanation": "Forwards the agent's port over USB with adb and connects the console through that tunnel. Use this when the device is not reachable on the network.",
+        "example": "adb forward tcp:31415 tcp:31415 && drozer console connect --server 127.0.0.1:31415"
+      },
+      {
+        "cmd": "run app.package.attacksurface <package>",
+        "explanation": "Summarizes the attack surface of a package: exported activities, broadcast receivers, content providers, services, and whether the app is debuggable. Start here for every assessment.",
+        "example": "run app.package.attacksurface com.example.app"
+      },
+      {
+        "cmd": "run app.activity.info -a <package>",
+        "explanation": "Lists activities for the package with their export status and intent filters, so you can see which screens other apps can invoke directly.",
+        "example": "run app.activity.info -a com.example.app"
+      },
+      {
+        "cmd": "run app.provider.query <uri> --vertical",
+        "explanation": "Queries an exported content provider and prints the rows. Used to confirm that provider data is readable without permission, or to test a query for injection.",
+        "example": "run app.provider.query content://com.example.app.provider/users --vertical"
+      },
+      {
+        "cmd": "run scanner.provider.injection -a <package>",
+        "explanation": "Probes exported content providers for SQL injection in projection and selection parameters. Reports which providers accept injected input.",
+        "example": "run scanner.provider.injection -a com.example.app"
+      }
+    ],
+    "related": ["adb", "frida", "objection", "mobsf"]
+  },
+  {
+    "name": "adb",
+    "category": "mobile-security",
+    "summary": "Android Debug Bridge: the command-line control channel to Android devices and emulators. In an assessment it is used to install test builds, open a shell, move files, inspect package and component configuration, and drive other tools such as Frida and drozer.",
+    "useCases": [
+      "Install and reinstall test APKs on a device or emulator",
+      "Open a shell on the device to inspect app data directories",
+      "List installed packages and dump package permissions",
+      "Forward ports for Frida, drozer, and proxy traffic"
+    ],
+    "commands": [
+      {
+        "cmd": "adb devices",
+        "explanation": "Lists connected devices and emulators with their serials. Confirm the target is listed and authorized before running any other command.",
+        "example": "adb devices"
+      },
+      {
+        "cmd": "adb install -r <apk>",
+        "explanation": "Installs or reinstalls an APK, keeping its data (-r). Use this to deploy a patched or rebuilt APK without losing the app's state.",
+        "example": "adb install -r target-app-modified.apk"
+      },
+      {
+        "cmd": "adb shell pm list packages -3",
+        "explanation": "Lists third-party packages installed on the device. Use the package names as input to drozer, Frida, and objection.",
+        "example": "adb shell pm list packages -3"
+      },
+      {
+        "cmd": "adb shell dumpsys package <package>",
+        "explanation": "Dumps package metadata including requested and granted permissions, the install path, and the debuggable flag, without needing the APK file.",
+        "example": "adb shell dumpsys package com.example.app"
+      },
+      {
+        "cmd": "adb shell run-as <package> ls /data/data/<package>/databases",
+        "explanation": "Runs a command as the app's own UID on a debuggable build, which allows reading its private databases and shared preferences. Only works where the app is debuggable.",
+        "example": "adb shell run-as com.example.app ls /data/data/com.example.app/databases"
+      },
+      {
+        "cmd": "adb forward tcp:27042 tcp:27042",
+        "explanation": "Forwards a local port to a port on the device, used to reach the Frida server or drozer agent over USB.",
+        "example": "adb forward tcp:27042 tcp:27042"
+      }
+    ],
+    "related": ["frida", "drozer", "objection", "apktool"]
+  },
+  {
+    "name": "apksigner",
+    "category": "mobile-security",
+    "summary": "Android SDK build tool for signing APKs and verifying their signature schemes. Used in an assessment to confirm how an app is signed, and to re-sign a repackaged APK so it can be installed on a device.",
+    "useCases": [
+      "Verify an APK's signature scheme and certificate",
+      "Check whether an app is signed with a debug certificate",
+      "Re-sign a rebuilt or patched APK before installation",
+      "Confirm that a patched APK still validates after modification"
+    ],
+    "commands": [
+      {
+        "cmd": "apksigner verify --print-certs <apk>",
+        "explanation": "Verifies the APK's signature and prints the signing certificate details, including the subject and digest. Compare against the vendor's expected certificate to spot a re-signed or debug-signed build.",
+        "example": "apksigner verify --print-certs target-app.apk"
+      },
+      {
+        "cmd": "apksigner verify --verbose <apk>",
+        "explanation": "Reports which signature schemes (v1, v2, v3) the APK carries and whether each one validates. Useful when a patched APK fails installation because of a scheme mismatch.",
+        "example": "apksigner verify --verbose target-app-modified.apk"
+      },
+      {
+        "cmd": "apksigner sign --ks <keystore> --out <signed.apk> <apk>",
+        "explanation": "Signs an APK with a keystore and writes the result to a new file. Use a test keystore you generated for the assessment, not any vendor key.",
+        "example": "apksigner sign --ks test-debug.keystore --out target-app-signed.apk target-app-modified.apk"
+      }
+    ],
+    "related": ["apktool", "objection", "adb", "jadx"]
+  }
+]

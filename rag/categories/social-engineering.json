@@ -1,0 +1,181 @@
+[
+  {
+    "name": "setoolkit",
+    "category": "social-engineering",
+    "summary": "The Social-Engineer Toolkit (SET), an open-source Python framework for simulating social-engineering attacks such as spear-phishing campaigns and credential-capture pages, used in authorized assessments against a client's own staff.",
+    "useCases": [
+      "Authorized phishing simulation against in-scope staff",
+      "Building pretext-based spear-phishing templates for a signed scope",
+      "Validating user awareness and reporting workflows",
+      "Demonstrating social-engineering risk to a client in a written engagement report"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo setoolkit",
+        "explanation": "Launches SET's interactive menu. Only run inside an engagement with written client authorization and a defined target list; the menu covers spear-phishing and website attack vectors.",
+        "example": "sudo setoolkit"
+      },
+      {
+        "cmd": "sudo nano /etc/setoolkit/set.config",
+        "explanation": "Edits SET's global configuration (for example the listener address, sending-account settings and webserver port) before a scoped campaign. Keep the config limited to the engagement's infrastructure and restore defaults afterward.",
+        "example": "sudo nano /etc/setoolkit/set.config"
+      },
+      {
+        "cmd": "sudo systemctl status apache2",
+        "explanation": "Checks whether the local webserver that SET uses for hosted simulation pages is running, which is useful when troubleshooting a scoped demo page on a test host.",
+        "example": "sudo systemctl status apache2"
+      }
+    ],
+    "related": ["gophish", "theharvester", "maltego"]
+  },
+  {
+    "name": "gophish",
+    "category": "social-engineering",
+    "summary": "An open-source phishing-simulation framework with a web admin console for building campaigns, managing target groups, sending templated emails and tracking opens, clicks and submitted-data events for authorized awareness testing.",
+    "useCases": [
+      "Running scoped phishing-awareness campaigns against client staff",
+      "Managing target groups and recipient lists for an engagement",
+      "Tracking click and report rates for a client's training program",
+      "Producing campaign results for the final assessment report"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo apt install gophish",
+        "explanation": "Installs Gophish from the Kali repositories so the admin console and phishing server can be run locally for an authorized engagement.",
+        "example": "sudo apt install gophish"
+      },
+      {
+        "cmd": "sudo ./gophish",
+        "explanation": "Starts the Gophish server from its install directory. On first run it prints a generated admin password; change it immediately in the admin console. Binding the phishing server to port 80 requires root.",
+        "example": "sudo ./gophish"
+      },
+      {
+        "cmd": "cat config.json",
+        "explanation": "Shows the admin and phishing listener addresses. The admin console should stay bound to localhost or a management network, not a public interface.",
+        "example": "cat config.json"
+      },
+      {
+        "cmd": "docker run --rm -p 127.0.0.1:3333:3333 gophish/gophish",
+        "explanation": "Runs the official container image with the admin console exposed only on the loopback interface, which keeps the management UI off the network during an engagement.",
+        "example": "docker run --rm -p 127.0.0.1:3333:3333 gophish/gophish"
+      }
+    ],
+    "related": ["setoolkit", "swaks", "maltego"]
+  },
+  {
+    "name": "maltego",
+    "category": "social-engineering",
+    "summary": "A graphical link-analysis and OSINT platform that maps relationships between people, domains, email addresses and organizations via transforms, used during authorized assessments to build in-scope pretext research and attack-surface context.",
+    "useCases": [
+      "Mapping an in-scope organization's public staff and role structure",
+      "Identifying email-address formats and naming conventions for scoped testing",
+      "Visualizing domain, host and infrastructure relationships before an engagement",
+      "Documenting OSINT exposure for the client's risk report"
+    ],
+    "commands": [
+      {
+        "cmd": "maltego",
+        "explanation": "Launches the Maltego GUI. Create a graph from in-scope seeds (the client's domain or named organization) and run transforms only against sources the engagement permits.",
+        "example": "maltego"
+      },
+      {
+        "cmd": "maltego --help",
+        "explanation": "Lists command-line options for the launcher, such as starting with a specific user directory or profile, useful when keeping per-engagement workspaces separate.",
+        "example": "maltego --help"
+      }
+    ],
+    "related": ["theharvester", "dnstwist", "setoolkit"]
+  },
+  {
+    "name": "theharvester",
+    "category": "social-engineering",
+    "summary": "A command-line OSINT collector that gathers emails, subdomains, hosts and names for a domain from public search engines and data sources, used to scope the human attack surface of an authorized assessment.",
+    "useCases": [
+      "Collecting in-scope email addresses for an authorized awareness campaign",
+      "Enumerating subdomains and hosts visible in public sources",
+      "Building the target list for a scoped social-engineering test",
+      "Confirming the client's publicly exposed email footprint"
+    ],
+    "commands": [
+      {
+        "cmd": "theHarvester -d example.com -b duckduckgo -l 200",
+        "explanation": "Queries one search source for the in-scope domain and caps results at 200. Starting with a single source keeps request volume low and makes results easier to verify.",
+        "example": "theHarvester -d example.com -b duckduckgo -l 200"
+      },
+      {
+        "cmd": "theHarvester -d example.com -b crtsh,hackertarget",
+        "explanation": "Pulls subdomain and host data from certificate-transparency and DNS sources, useful for mapping which hosts the client publicly exposes.",
+        "example": "theHarvester -d example.com -b crtsh,hackertarget"
+      },
+      {
+        "cmd": "theHarvester -d example.com -b all -f engagement-osint",
+        "explanation": "Runs every configured source and writes an HTML and XML report with the given basename. Use only where the scope permits broad passive collection; the output file should be stored with the engagement evidence.",
+        "example": "theHarvester -d example.com -b all -f engagement-osint"
+      }
+    ],
+    "related": ["maltego", "dnstwist", "gophish"]
+  },
+  {
+    "name": "dnstwist",
+    "category": "social-engineering",
+    "summary": "A domain-permutation tool that generates lookalike and typosquatted variants of a domain and checks which ones resolve or have mail servers, used to assess brand-impersonation exposure ahead of an authorized phishing simulation.",
+    "useCases": [
+      "Finding registered lookalike domains that could be used for impersonation",
+      "Checking whether a client's typosquat variants have MX records",
+      "Preparing a defensive takedown or monitoring list for the client",
+      "Scoping domains to exclude from a simulation so real third parties are not involved"
+    ],
+    "commands": [
+      {
+        "cmd": "dnstwist example.com",
+        "explanation": "Generates permutations of the domain and reports them, without network resolution, so you can review the candidate list before any lookups.",
+        "example": "dnstwist example.com"
+      },
+      {
+        "cmd": "dnstwist -r example.com",
+        "explanation": "Resolves each permutation and shows only those that are registered, so the output reflects real lookalike domains that exist in DNS.",
+        "example": "dnstwist -r example.com"
+      },
+      {
+        "cmd": "dnstwist -r -m example.com",
+        "explanation": "Adds an MX check to registered permutations. Domains with mail servers are the higher-risk impersonation candidates for an email-based assessment.",
+        "example": "dnstwist -r -m example.com"
+      },
+      {
+        "cmd": "dnstwist -f json example.com",
+        "explanation": "Emits results as JSON so they can be merged into engagement tracking or a takedown list.",
+        "example": "dnstwist -f json example.com"
+      }
+    ],
+    "related": ["theharvester", "maltego", "gophish"]
+  },
+  {
+    "name": "swaks",
+    "category": "social-engineering",
+    "summary": "Swiss Army Knife for SMTP, a command-line client for crafting and sending test messages to a mail server, used in authorized assessments to verify mail-relay behavior, filtering and SPF/DKIM/DMARC handling for an approved sending setup.",
+    "useCases": [
+      "Verifying whether a client's mail gateway accepts or filters test messages",
+      "Checking a sending domain's authentication headers during a scoped test",
+      "Testing TLS support and STARTTLS negotiation on a client's mail server",
+      "Confirming that simulation mail is delivered to the in-scope mailboxes only"
+    ],
+    "commands": [
+      {
+        "cmd": "swaks --to user@example.com --from it-test@example.com --server 192.0.2.25",
+        "explanation": "Sends a plain test message to a single in-scope mailbox through the named server. Useful for confirming basic relay and delivery before any simulation goes out.",
+        "example": "swaks --to user@example.com --from it-test@example.com --server 192.0.2.25"
+      },
+      {
+        "cmd": "swaks --to user@example.com --server 192.0.2.25 --tls",
+        "explanation": "Forces a TLS-protected session to check the server's TLS support and certificate behavior.",
+        "example": "swaks --to user@example.com --server 192.0.2.25 --tls"
+      },
+      {
+        "cmd": "swaks --to user@example.com --from it-test@example.com --server 192.0.2.25 --header \"Subject: Authorized test\" --body \"Scoped assessment message\"",
+        "explanation": "Sends a message with a custom header and body so the gateway's filtering and logging behavior can be checked against a known, labeled test message.",
+        "example": "swaks --to user@example.com --from it-test@example.com --server 192.0.2.25 --header \"Subject: Authorized test\" --body \"Scoped assessment message\""
+      }
+    ],
+    "related": ["gophish", "dnstwist", "setoolkit"]
+  }
+]

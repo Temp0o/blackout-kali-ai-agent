@@ -1,0 +1,362 @@
+[
+  {
+    "name": "scoutsuite",
+    "category": "cloud-security",
+    "summary": "ScoutSuite is a multi-cloud security auditing tool that uses read-only API calls to collect configuration data from AWS, Azure, GCP, and other providers, then generates an HTML report flagging risky settings.",
+    "useCases": [
+      "Baseline configuration audit of an AWS account during an authorized assessment",
+      "Multi-cloud posture review across AWS, Azure, and GCP",
+      "Identifying overly permissive IAM policies, open security groups, and public storage",
+      "Generating a shareable HTML report for client findings"
+    ],
+    "commands": [
+      {
+        "cmd": "scout aws --profile <profile> --report-dir <dir>",
+        "explanation": "Runs a full AWS audit using a named CLI profile and writes the HTML report to the chosen directory. Use the read-only audit profile you were given for the engagement.",
+        "example": "scout aws --profile audit-client --report-dir ./scout-report"
+      },
+      {
+        "cmd": "scout aws --profile <profile> --services s3 iam",
+        "explanation": "Limits the audit to specific services, which is faster and produces a focused report when you only need storage or identity findings.",
+        "example": "scout aws --profile audit-client --services s3 iam"
+      },
+      {
+        "cmd": "scout azure --cli",
+        "explanation": "Audits an Azure subscription using the credentials already established by the Azure CLI (az login), so no separate secrets need to be supplied.",
+        "example": "scout azure --cli"
+      },
+      {
+        "cmd": "scout gcp --user-account",
+        "explanation": "Audits a Google Cloud project using the user account authenticated through gcloud, a common setup for consultant access during a review.",
+        "example": "scout gcp --user-account"
+      }
+    ],
+    "related": ["prowler", "cloudmapper", "pacu"]
+  },
+  {
+    "name": "prowler",
+    "category": "cloud-security",
+    "summary": "Prowler is an open-source command-line tool for AWS, Azure, GCP, and Kubernetes security assessment. It runs hundreds of checks mapped to CIS, NIST, PCI DSS, and other frameworks and outputs findings in multiple formats.",
+    "useCases": [
+      "Running CIS Benchmark or compliance-framework checks against an AWS account",
+      "Auditing a Kubernetes cluster against security best practices",
+      "Targeting specific services or individual checks during focused testing",
+      "Producing HTML, JSON, or CSV evidence for a client report"
+    ],
+    "commands": [
+      {
+        "cmd": "prowler aws -p <profile> -M html json -o <dir>",
+        "explanation": "Runs the default AWS check suite with the given profile and writes both HTML and JSON output to the chosen output directory.",
+        "example": "prowler aws -p audit-client -M html json -o ./prowler-out"
+      },
+      {
+        "cmd": "prowler aws -s s3 iam",
+        "explanation": "Restricts the run to selected AWS services, useful when a scope or time window limits how much you can assess.",
+        "example": "prowler aws -s s3 iam -M csv -o ./prowler-out"
+      },
+      {
+        "cmd": "prowler aws -c <check_name>",
+        "explanation": "Runs a single named check, which is handy for verifying one finding or re-testing after a remediation.",
+        "example": "prowler aws -c s3_bucket_public_access"
+      },
+      {
+        "cmd": "prowler aws --compliance <framework>",
+        "explanation": "Evaluates the account against a specific compliance framework and reports pass or fail status per control.",
+        "example": "prowler aws --compliance cis_2.0_aws"
+      },
+      {
+        "cmd": "prowler azure --az-cli-auth",
+        "explanation": "Runs the Azure check suite using the existing Azure CLI session for authentication.",
+        "example": "prowler azure --az-cli-auth"
+      }
+    ],
+    "related": ["scoutsuite", "cloudmapper", "kubescape"]
+  },
+  {
+    "name": "pacu",
+    "category": "cloud-security",
+    "summary": "Pacu is an AWS exploitation framework written in Python with a modular, interactive shell. It enumerates services, tests privilege escalation paths, and demonstrates attack impact under explicit authorization.",
+    "useCases": [
+      "Enumerating IAM users, roles, and permissions after obtaining authorized credentials",
+      "Validating privilege escalation paths identified during an IAM review",
+      "Testing which AWS services a compromised or leaked key can reach",
+      "Demonstrating impact of misconfigured permissions in a client report"
+    ],
+    "commands": [
+      {
+        "cmd": "pacu",
+        "explanation": "Launches the interactive Pacu shell. Work within a session, and load the credentials you have been authorized to test before running modules.",
+        "example": "pacu"
+      },
+      {
+        "cmd": "set_keys",
+        "explanation": "Inside the Pacu shell, registers an access key pair under a session alias so modules can authenticate as that identity.",
+        "example": "set_keys"
+      },
+      {
+        "cmd": "whoami",
+        "explanation": "Shows the identity and permissions Pacu currently holds, which confirms which account you are testing before running anything else.",
+        "example": "whoami"
+      },
+      {
+        "cmd": "run iam__enum_permissions",
+        "explanation": "Runs the module that enumerates the permissions attached to the current identity, a common first step in privilege-escalation review.",
+        "example": "run iam__enum_permissions"
+      },
+      {
+        "cmd": "run ec2__enum --regions <region>",
+        "explanation": "Enumerates EC2 resources such as instances, security groups, and network config in the specified region.",
+        "example": "run ec2__enum --regions us-east-1"
+      }
+    ],
+    "related": ["cloudmapper", "scoutsuite", "prowler"]
+  },
+  {
+    "name": "cloudmapper",
+    "category": "cloud-security",
+    "summary": "CloudMapper, from Duo Labs, collects AWS account data, builds a visual network map of resources and their connections, and runs audits for common misconfigurations. It is useful for understanding the attack surface of an account.",
+    "useCases": [
+      "Visualizing internet-exposed resources and network reachability in an AWS account",
+      "Auditing security groups and public-facing services",
+      "Documenting an account's architecture during an engagement",
+      "Reviewing cross-account trust and reachable resources"
+    ],
+    "commands": [
+      {
+        "cmd": "python3 cloudmapper.py collect --account <name>",
+        "explanation": "Pulls the resource and configuration data for an account defined in config.json. This step must run before the other CloudMapper commands.",
+        "example": "python3 cloudmapper.py collect --account audit-client"
+      },
+      {
+        "cmd": "python3 cloudmapper.py prepare --account <name>",
+        "explanation": "Processes the collected data into the graph structure used for the network map and audits.",
+        "example": "python3 cloudmapper.py prepare --account audit-client"
+      },
+      {
+        "cmd": "python3 cloudmapper.py audit --account <name>",
+        "explanation": "Runs the built-in audit rules against the collected data and reports findings such as overly permissive or public resources.",
+        "example": "python3 cloudmapper.py audit --account audit-client"
+      },
+      {
+        "cmd": "python3 cloudmapper.py webserver",
+        "explanation": "Starts a local web server that displays the interactive network map generated from the prepared data.",
+        "example": "python3 cloudmapper.py webserver"
+      }
+    ],
+    "related": ["prowler", "scoutsuite", "pacu"]
+  },
+  {
+    "name": "s3scanner",
+    "category": "cloud-security",
+    "summary": "s3scanner is a tool for discovering Amazon S3 buckets and checking whether they are publicly accessible. It accepts single bucket names or large lists and reports each bucket's existence and permissions.",
+    "useCases": [
+      "Checking whether a client's named S3 buckets exist and are publicly readable",
+      "Validating bucket names generated from an approved naming scheme",
+      "Confirming that a bucket remediation actually closed public access",
+      "Triaging large lists of bucket names collected during reconnaissance"
+    ],
+    "commands": [
+      {
+        "cmd": "s3scanner scan --bucket <name>",
+        "explanation": "Checks one bucket and reports whether it exists and what access is open to anonymous users.",
+        "example": "s3scanner scan --bucket example-bucket"
+      },
+      {
+        "cmd": "s3scanner scan --bucket-file <file>",
+        "explanation": "Scans every bucket name listed in a file, one per line, which is the usual approach for a batch of candidate names.",
+        "example": "s3scanner scan --bucket-file buckets.txt"
+      },
+      {
+        "cmd": "s3scanner scan --bucket-file <file> --threads <n>",
+        "explanation": "Runs the batch scan with more concurrent workers to finish large lists faster. Keep the thread count reasonable to avoid rate limiting.",
+        "example": "s3scanner scan --bucket-file buckets.txt --threads 8"
+      }
+    ],
+    "related": ["cloud_enum", "trufflehog", "prowler"]
+  },
+  {
+    "name": "trufflehog",
+    "category": "cloud-security",
+    "summary": "TruffleHog is a secrets-scanning tool that searches git history, filesystems, cloud storage, and container images for credentials and API keys. It can verify whether discovered secrets are still live.",
+    "useCases": [
+      "Finding hardcoded API keys and passwords in a client's git repositories",
+      "Scanning git history for secrets that were committed and later removed",
+      "Checking whether discovered credentials are still active",
+      "Reviewing container images or cloud buckets for leaked secrets"
+    ],
+    "commands": [
+      {
+        "cmd": "trufflehog git file://<repo_path> --only-verified",
+        "explanation": "Scans the full git history of a local repository and reports only secrets that TruffleHog could confirm are live, which reduces false positives.",
+        "example": "trufflehog git file:///home/kali/work/client-app --only-verified"
+      },
+      {
+        "cmd": "trufflehog filesystem <path>",
+        "explanation": "Scans a directory of files, such as an extracted source archive, for secrets in their current contents.",
+        "example": "trufflehog filesystem ./client-app/src"
+      },
+      {
+        "cmd": "trufflehog s3 --bucket=<name>",
+        "explanation": "Scans the objects in an S3 bucket for secrets, for use when bucket access has been authorized as part of the engagement.",
+        "example": "trufflehog s3 --bucket=example-bucket"
+      },
+      {
+        "cmd": "trufflehog docker --image <image>",
+        "explanation": "Scans the layers of a container image for embedded credentials, which often persist even after files are deleted in later layers.",
+        "example": "trufflehog docker --image example/app:latest"
+      },
+      {
+        "cmd": "trufflehog git file://<repo_path> --json",
+        "explanation": "Outputs findings as JSON, which is convenient for piping into triage scripts or attaching raw evidence to a report.",
+        "example": "trufflehog git file:///home/kali/work/client-app --json"
+      }
+    ],
+    "related": ["gitleaks", "s3scanner", "cloud_enum"]
+  },
+  {
+    "name": "kube-hunter",
+    "category": "cloud-security",
+    "summary": "kube-hunter is an open-source tool from Aqua Security that hunts for security weaknesses in Kubernetes clusters. It can run passively to map exposures or actively probe for exploitable issues in authorized clusters.",
+    "useCases": [
+      "Discovering exposed Kubernetes API servers, kubelets, and dashboards",
+      "Mapping weaknesses in a cluster from an outside or inside vantage point",
+      "Running active checks against a test cluster during an authorized assessment",
+      "Running from within a pod to evaluate lateral movement risk"
+    ],
+    "commands": [
+      {
+        "cmd": "kube-hunter --remote <ip>",
+        "explanation": "Runs passive hunting against a single remote host, looking for exposed Kubernetes components without sending exploit payloads.",
+        "example": "kube-hunter --remote 10.0.0.5"
+      },
+      {
+        "cmd": "kube-hunter --cidr <range>",
+        "explanation": "Scans a CIDR range for Kubernetes components, useful for sweeping an authorized network segment.",
+        "example": "kube-hunter --cidr 192.168.1.0/24"
+      },
+      {
+        "cmd": "kube-hunter --interface",
+        "explanation": "Discovers the local network interfaces and hunts the subnets they are attached to, which is useful when running from a host inside the cluster network.",
+        "example": "kube-hunter --interface"
+      },
+      {
+        "cmd": "kube-hunter --pod",
+        "explanation": "Runs from inside a pod to assess what an attacker with pod-level access could reach, including the API server and other pods.",
+        "example": "kube-hunter --pod"
+      },
+      {
+        "cmd": "kube-hunter --remote <ip> --active",
+        "explanation": "Enables active hunting, which sends exploit attempts to confirm weaknesses. Use only on clusters you are explicitly authorized to test, and never on production unless the scope allows it.",
+        "example": "kube-hunter --remote 10.0.0.5 --active"
+      }
+    ],
+    "related": ["kubescape", "prowler", "pacu"]
+  },
+  {
+    "name": "kubescape",
+    "category": "cloud-security",
+    "summary": "Kubescape is a Kubernetes security scanner from the CNCF ecosystem. It checks cluster configuration and manifests against frameworks such as the NSA-CISA hardening guide, MITRE ATT&CK, and CIS benchmarks.",
+    "useCases": [
+      "Scoring a running cluster against the NSA-CISA hardening guide",
+      "Mapping cluster misconfigurations to MITRE ATT&CK techniques",
+      "Scanning Kubernetes YAML manifests before deployment",
+      "Re-checking a single control after remediation"
+    ],
+    "commands": [
+      {
+        "cmd": "kubescape scan",
+        "explanation": "Runs the default control set against the cluster currently selected in your kubeconfig and prints a summary of failed and passed controls.",
+        "example": "kubescape scan"
+      },
+      {
+        "cmd": "kubescape scan framework <framework>",
+        "explanation": "Evaluates the cluster against a named framework, such as nsa or mitre, and reports the score for that framework.",
+        "example": "kubescape scan framework nsa"
+      },
+      {
+        "cmd": "kubescape scan control <control_id>",
+        "explanation": "Runs a single control, such as C-0017 for immutable container filesystems, to verify one finding in isolation.",
+        "example": "kubescape scan control C-0017"
+      },
+      {
+        "cmd": "kubescape scan <manifest_path>",
+        "explanation": "Scans local Kubernetes manifests or Helm chart output before they reach a cluster, which catches misconfigurations at review time.",
+        "example": "kubescape scan ./deploy/manifests"
+      },
+      {
+        "cmd": "kubescape scan --format html --output <file>",
+        "explanation": "Writes the scan results as an HTML report for inclusion in client deliverables.",
+        "example": "kubescape scan framework nsa --format html --output nsa-report.html"
+      }
+    ],
+    "related": ["kube-hunter", "prowler", "trufflehog"]
+  },
+  {
+    "name": "gitleaks",
+    "category": "cloud-security",
+    "summary": "Gitleaks is a fast secrets-detection tool that scans git repositories, directories, and staged changes using regex rules and entropy checks to find hardcoded credentials and tokens.",
+    "useCases": [
+      "Fast pre-engagement secrets sweep of a client's source repositories",
+      "Scanning git history for credentials that were committed and later removed",
+      "Generating a JSON or SARIF report of leaked secrets for triage",
+      "Checking a working tree or staged changes before a commit"
+    ],
+    "commands": [
+      {
+        "cmd": "gitleaks detect --source <repo_path> -v",
+        "explanation": "Scans the full git history of a repository and prints each detected secret with its file, line, and commit, in verbose mode.",
+        "example": "gitleaks detect --source ./client-app -v"
+      },
+      {
+        "cmd": "gitleaks dir <path>",
+        "explanation": "Scans a plain directory of files without git history, which suits extracted archives or unpacked backups.",
+        "example": "gitleaks dir ./client-app/config"
+      },
+      {
+        "cmd": "gitleaks detect --source <repo_path> --report-format json --report-path <file>",
+        "explanation": "Writes the findings to a JSON report file that can be parsed or attached to evidence.",
+        "example": "gitleaks detect --source ./client-app --report-format json --report-path leaks.json"
+      },
+      {
+        "cmd": "gitleaks protect --staged",
+        "explanation": "Checks only staged changes in the current repository, which is useful as a pre-commit guard on your own tooling.",
+        "example": "gitleaks protect --staged"
+      }
+    ],
+    "related": ["trufflehog", "cloud_enum", "s3scanner"]
+  },
+  {
+    "name": "cloud_enum",
+    "category": "cloud-security",
+    "summary": "cloud_enum is a multi-cloud OSINT tool that enumerates public resources belonging to a target keyword across AWS S3 and Google Cloud Storage, Azure Blob, Azure App Services, and related services. It discovers resources by name without authenticating.",
+    "useCases": [
+      "Discovering public cloud storage and app endpoints tied to a client's name",
+      "Building a list of candidate resources for follow-up with S3scanner or similar tools",
+      "Mutating keyword-based names to find common naming patterns",
+      "Documenting external cloud exposure during reconnaissance"
+    ],
+    "commands": [
+      {
+        "cmd": "cloud_enum -k <keyword>",
+        "explanation": "Enumerates resources across supported clouds using a keyword, typically the client's name or product name, and prints any that exist.",
+        "example": "cloud_enum -k examplecorp"
+      },
+      {
+        "cmd": "cloud_enum -k <keyword> -l <file>",
+        "explanation": "Saves the discovered resources to a log file so results can be reviewed or passed to other tools.",
+        "example": "cloud_enum -k examplecorp -l results.txt"
+      },
+      {
+        "cmd": "cloud_enum -k <keyword> -m <mutations_file>",
+        "explanation": "Applies a custom mutation list, such as common prefixes and suffixes, to widen name coverage.",
+        "example": "cloud_enum -k examplecorp -m mutations.txt"
+      },
+      {
+        "cmd": "cloud_enum -k <keyword> -t <n>",
+        "explanation": "Sets the number of concurrent threads for the enumeration run.",
+        "example": "cloud_enum -k examplecorp -t 8"
+      }
+    ],
+    "related": ["s3scanner", "trufflehog", "gitleaks"]
+  }
+]

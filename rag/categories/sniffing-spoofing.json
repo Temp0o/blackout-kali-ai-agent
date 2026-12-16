@@ -1,0 +1,350 @@
+[
+  {
+    "name": "wireshark",
+    "category": "sniffing-spoofing",
+    "summary": "Graphical packet capture and protocol analyzer. Used to inspect live traffic or saved captures down to individual fields, streams, and protocol decodes.",
+    "useCases": ["Live traffic inspection", "Reviewing pcap captures", "Following TCP/HTTP streams", "Extracting credentials from cleartext protocols", "Diagnosing protocol behavior"],
+    "commands": [
+      {
+        "cmd": "wireshark -k -i <interface> -f \"<capture filter>\"",
+        "explanation": "Starts a live capture immediately on the interface using a BPF capture filter so only the relevant traffic is recorded.",
+        "example": "wireshark -k -i eth0 -f \"host 10.0.0.5 and tcp port 80\""
+      },
+      {
+        "cmd": "wireshark -r <capture.pcapng>",
+        "explanation": "Opens a saved capture file for offline analysis. Use display filters in the GUI to narrow results.",
+        "example": "wireshark -r /home/kali/captures/lab-session.pcapng"
+      },
+      {
+        "cmd": "wireshark -k -i <interface> -w <out.pcapng>",
+        "explanation": "Captures live traffic to a file while showing it in the GUI, so the data can be reviewed or shared later.",
+        "example": "wireshark -k -i eth0 -w /home/kali/captures/arp-test.pcapng"
+      },
+      {
+        "cmd": "Display filter: <protocol or field expression>",
+        "explanation": "Filters a loaded capture in the display filter bar. Useful expressions include http.request, dns.qry.name contains, and ftp.request.command.",
+        "example": "http.request.method == \"POST\" && ip.addr == 10.0.0.5"
+      }
+    ],
+    "related": ["tshark", "tcpdump", "ngrep", "bettercap"]
+  },
+  {
+    "name": "tshark",
+    "category": "sniffing-spoofing",
+    "summary": "Command-line version of Wireshark. Captures and dissects traffic and prints selected fields, making it suitable for scripting and remote or headless sniffing.",
+    "useCases": ["Headless packet capture", "Field extraction from pcaps", "Scripted protocol statistics", "Ring-buffer captures on long sessions"],
+    "commands": [
+      {
+        "cmd": "tshark -i <interface> -f \"<capture filter>\"",
+        "explanation": "Captures live packets on an interface using a BPF capture filter and prints a one-line summary per packet.",
+        "example": "tshark -i eth0 -f \"host 10.0.0.5\""
+      },
+      {
+        "cmd": "tshark -r <capture.pcap> -Y \"<display filter>\" -T fields -e <field> -e <field>",
+        "explanation": "Reads a capture, applies a display filter, and prints the chosen fields one row per packet. Good for quickly pulling hosts, DNS names, or HTTP hosts.",
+        "example": "tshark -r lab.pcap -Y \"dns.flags.response == 1\" -T fields -e ip.dst -e dns.qry.name"
+      },
+      {
+        "cmd": "tshark -i <interface> -w <out.pcap> -b filesize:<KB> -b files:<count>",
+        "explanation": "Writes a rotating ring buffer of capture files, capping each file's size and the total number kept. Useful for long unattended captures.",
+        "example": "tshark -i eth0 -w /home/kali/captures/ring.pcap -b filesize:51200 -b files:10"
+      },
+      {
+        "cmd": "tshark -r <capture.pcap> -q -z <statistic>",
+        "explanation": "Prints a summary statistic instead of packets, such as conversations, endpoints, or protocol hierarchy.",
+        "example": "tshark -r lab.pcap -q -z conv,tcp"
+      }
+    ],
+    "related": ["wireshark", "tcpdump", "ngrep"]
+  },
+  {
+    "name": "tcpdump",
+    "category": "sniffing-spoofing",
+    "summary": "Lightweight command-line packet capture tool. Standard for quick captures on servers and minimal systems, using BPF filters to select traffic.",
+    "useCases": ["Quick capture on a host", "Writing captures for later analysis in Wireshark", "Filtering noisy networks with BPF", "Checking whether traffic reaches an interface"],
+    "commands": [
+      {
+        "cmd": "sudo tcpdump -i <interface> -nn -s0 -w <file.pcap> <filter>",
+        "explanation": "Captures full packets (-s0 removes the snap length limit) to a file without DNS or port name resolution (-nn), which keeps captures fast and accurate.",
+        "example": "sudo tcpdump -i eth0 -nn -s0 -w lab.pcap host 10.0.0.5"
+      },
+      {
+        "cmd": "sudo tcpdump -i <interface> -nn '<BPF filter>'",
+        "explanation": "Prints packet headers live for a BPF filter. Quoting the filter keeps the shell from interpreting parentheses or operators.",
+        "example": "sudo tcpdump -i eth0 -nn 'port 53 or port 67 or port 68'"
+      },
+      {
+        "cmd": "sudo tcpdump -r <file.pcap> -nn -A '<BPF filter>'",
+        "explanation": "Reads a saved capture and prints packet payloads as ASCII (-A), useful for spotting cleartext HTTP requests or credentials.",
+        "example": "sudo tcpdump -r lab.pcap -nn -A 'tcp port 80'"
+      },
+      {
+        "cmd": "sudo tcpdump -i <interface> -nn -c <count> arp",
+        "explanation": "Captures a fixed number of ARP packets and exits. Helpful for confirming that ARP replies or gratuitous ARP traffic is appearing on the segment.",
+        "example": "sudo tcpdump -i eth0 -nn -c 50 arp"
+      }
+    ],
+    "related": ["tshark", "wireshark", "ngrep", "arpspoof"]
+  },
+  {
+    "name": "ettercap",
+    "category": "sniffing-spoofing",
+    "summary": "Multipurpose MITM suite. Performs ARP poisoning to place itself between hosts, then sniffs, filters, and can inject content through plugins such as DNS spoofing.",
+    "useCases": ["ARP poisoning in a lab network", "Sniffing traffic between two hosts", "DNS spoofing via plugin", "Injecting or filtering packets on a MITM path"],
+    "commands": [
+      {
+        "cmd": "sudo ettercap -T -q -i <interface> -M arp:remote /<target1>// /<target2>//",
+        "explanation": "Runs ettercap in text mode (-T, quiet with -q) and ARP-poisons the two targets so traffic between them flows through the Kali host. Target syntax is MAC/IP/port.",
+        "example": "sudo ettercap -T -q -i eth0 -M arp:remote /10.0.0.1// /10.0.0.5//"
+      },
+      {
+        "cmd": "sudo ettercap -T -q -i <interface> -M arp /<gateway>// //",
+        "explanation": "Poisons all hosts on the subnet against the gateway. Only use this against a lab subnet you are authorized to test, since it affects every host.",
+        "example": "sudo ettercap -T -q -i eth0 -M arp /10.0.0.1// //"
+      },
+      {
+        "cmd": "sudo ettercap -T -q -i <interface> -M arp:remote -P dns_spoof /<gateway>// /<target>//",
+        "explanation": "Combines ARP poisoning with the dns_spoof plugin, which answers DNS queries from the victim with forged records defined in etter.dns.",
+        "example": "sudo ettercap -T -q -i eth0 -M arp:remote -P dns_spoof /10.0.0.1// /10.0.0.5//"
+      },
+      {
+        "cmd": "sudo ettercap -T -i <interface> -M arp:remote -w <file.pcap> /<target1>// /<target2>//",
+        "explanation": "Runs the same MITM attack but writes the intercepted traffic to a pcap for offline review.",
+        "example": "sudo ettercap -T -i eth0 -M arp:remote -w mitm-lab.pcap /10.0.0.1// /10.0.0.5//"
+      }
+    ],
+    "related": ["bettercap", "arpspoof", "dnschef", "dsniff"]
+  },
+  {
+    "name": "bettercap",
+    "category": "sniffing-spoofing",
+    "summary": "Modern, modular network attack and MITM framework with an interactive shell and caplets. Covers ARP and DNS spoofing, sniffing, and proxying across Wi-Fi, BLE, and IP networks.",
+    "useCases": ["ARP spoofing with sniffing", "Network host discovery", "DNS spoofing", "Scripted MITM setups with caplets", "Credential sniffing from cleartext traffic"],
+    "commands": [
+      {
+        "cmd": "sudo bettercap -iface <interface>",
+        "explanation": "Starts the interactive bettercap shell on the chosen interface. Type help inside the shell to list modules and their options.",
+        "example": "sudo bettercap -iface eth0"
+      },
+      {
+        "cmd": "sudo bettercap -iface <interface> -eval \"<commands>\"",
+        "explanation": "Runs a semicolon-separated list of shell commands non-interactively. This example discovers hosts, sets ARP spoof targets, enables spoofing, and enables sniffing.",
+        "example": "sudo bettercap -iface eth0 -eval \"net.probe on; set arp.spoof.targets 10.0.0.5; arp.spoof on; net.sniff on\""
+      },
+      {
+        "cmd": "sudo bettercap -iface <interface> -eval \"set dns.spoof.domains <domain>; set dns.spoof.address <ip>; dns.spoof on\"",
+        "explanation": "Enables DNS spoofing for a list of domains, answering queries with the given address. Usually run alongside ARP spoofing so the victim sends queries to the Kali host.",
+        "example": "sudo bettercap -iface eth0 -eval \"set dns.spoof.domains example.com; set dns.spoof.address 10.0.0.2; dns.spoof on\""
+      },
+      {
+        "cmd": "sudo bettercap -iface <interface> -caplet <name>",
+        "explanation": "Loads a caplet, which is a reusable script of bettercap commands, so a full engagement setup can be repeated consistently.",
+        "example": "sudo bettercap -iface eth0 -caplet lab-arp-sniff"
+      }
+    ],
+    "related": ["ettercap", "arpspoof", "dnschef", "responder", "mitmproxy"]
+  },
+  {
+    "name": "dsniff",
+    "category": "sniffing-spoofing",
+    "summary": "Collection of classic network auditing and sniffing tools, including dsniff for password capture, arpspoof for ARP poisoning, and urlsnarf for URL logging.",
+    "useCases": ["Capturing cleartext credentials", "ARP poisoning with arpspoof", "Logging visited URLs", "Legacy protocol sniffing on lab networks"],
+    "commands": [
+      {
+        "cmd": "sudo dsniff -i <interface> -w <output.txt>",
+        "explanation": "Sniffs the interface for cleartext passwords across many protocols (FTP, Telnet, HTTP, POP3, and others) and writes captured credentials to a file.",
+        "example": "sudo dsniff -i eth0 -w creds-lab.txt"
+      },
+      {
+        "cmd": "sudo arpspoof -i <interface> -t <victim> <gateway>",
+        "explanation": "Sends forged ARP replies to the victim, claiming the Kali host is the gateway. Enable IP forwarding separately so the victim's traffic is still delivered.",
+        "example": "sudo arpspoof -i eth0 -t 10.0.0.5 10.0.0.1"
+      },
+      {
+        "cmd": "sudo urlsnarf -i <interface>",
+        "explanation": "Prints every HTTP URL seen on the wire in Common Log Format, which is useful for seeing what a victim browses during a MITM test.",
+        "example": "sudo urlsnarf -i eth0"
+      },
+      {
+        "cmd": "sudo dsniff -r <capture.pcap>",
+        "explanation": "Parses a saved capture with dsniff's protocol decoders to pull out credentials without a live interface.",
+        "example": "sudo dsniff -r lab.pcap"
+      }
+    ],
+    "related": ["ettercap", "bettercap", "tcpdump", "macchanger"]
+  },
+  {
+    "name": "macchanger",
+    "category": "sniffing-spoofing",
+    "summary": "Shows and changes the MAC address of a network interface. Used to test MAC-based access control, to manage identity in lab work, and to restore the original hardware address afterward.",
+    "useCases": ["Viewing the current and permanent MAC", "Testing MAC-based access controls", "Assigning a random or chosen MAC", "Restoring the hardware MAC after testing"],
+    "commands": [
+      {
+        "cmd": "sudo macchanger -s <interface>",
+        "explanation": "Shows the current MAC address, the permanent hardware address, and the vendor of the interface without changing anything.",
+        "example": "sudo macchanger -s eth0"
+      },
+      {
+        "cmd": "sudo ip link set <interface> down && sudo macchanger -m <mac> <interface> && sudo ip link set <interface> up",
+        "explanation": "Sets a specific MAC address. The interface must be brought down first on most drivers, then brought back up.",
+        "example": "sudo ip link set eth0 down && sudo macchanger -m 02:00:00:00:00:01 eth0 && sudo ip link set eth0 up"
+      },
+      {
+        "cmd": "sudo macchanger -r <interface>",
+        "explanation": "Assigns a fully random MAC address (-r). Use -e instead to randomize only the device bytes and keep the original vendor prefix.",
+        "example": "sudo macchanger -r eth0"
+      },
+      {
+        "cmd": "sudo macchanger -p <interface>",
+        "explanation": "Resets the interface to its permanent hardware MAC address. Run this after testing to leave the host in its original state.",
+        "example": "sudo macchanger -p eth0"
+      }
+    ],
+    "related": ["ip", "arpspoof", "dsniff", "netdiscover"]
+  },
+  {
+    "name": "dnschef",
+    "category": "sniffing-spoofing",
+    "summary": "Highly configurable fake DNS server for testing. Answers queries for chosen domains with attacker-controlled addresses and forwards everything else to real resolvers.",
+    "useCases": ["DNS spoofing in a lab", "Redirecting domains to a test server", "Testing how clients handle spoofed DNS", "Proxying non-matching queries to real resolvers"],
+    "commands": [
+      {
+        "cmd": "sudo dnschef --fakeip <ip> --fakedomains <domain1>,<domain2> --interface <ip>",
+        "explanation": "Runs a DNS listener on the given interface address that answers the listed domains with the fake IP. Port 53 requires root.",
+        "example": "sudo dnschef --fakeip 192.0.2.10 --fakedomains example.com,test.example.com --interface 10.0.0.2"
+      },
+      {
+        "cmd": "sudo dnschef --fakeip <ip> --fakedomains <domain> --nameservers <upstream> --interface <ip>",
+        "explanation": "Sets the upstream resolver used for queries that do not match the fake domains, so the victim's normal browsing keeps working.",
+        "example": "sudo dnschef --fakeip 192.0.2.10 --fakedomains example.com --nameservers 10.0.0.1 --interface 10.0.0.2"
+      },
+      {
+        "cmd": "sudo dnschef --file <config.ini> --interface <ip>",
+        "explanation": "Loads domain-to-address mappings, including IPv6 and per-record types, from a config file for more complex lab scenarios.",
+        "example": "sudo dnschef --file dnschef.ini --interface 10.0.0.2"
+      },
+      {
+        "cmd": "sudo dnschef --fakeip <ip> --fakedomains <domain> --logfile <file> --interface <ip>",
+        "explanation": "Writes each query and response to a log file so the test results can be documented for the report.",
+        "example": "sudo dnschef --fakeip 192.0.2.10 --fakedomains example.com --logfile dns-lab.log --interface 10.0.0.2"
+      }
+    ],
+    "related": ["ettercap", "bettercap", "responder", "dsniff"]
+  },
+  {
+    "name": "scapy",
+    "category": "sniffing-spoofing",
+    "summary": "Python library and interactive shell for crafting, sending, sniffing, and dissecting packets. Used when the built-in tools do not cover a custom protocol or a specific test case.",
+    "useCases": ["Crafting custom packets", "Sniffing with Python callbacks", "Sending ARP or DNS test packets", "Writing reproducible protocol tests", "Dissecting pcap files in code"],
+    "commands": [
+      {
+        "cmd": "sudo scapy",
+        "explanation": "Opens the interactive Scapy shell with all layers loaded. Use sniff(), sendp(), and rdpcap() from inside the shell.",
+        "example": "sudo scapy"
+      },
+      {
+        "cmd": "sudo scapy -c <script.py>",
+        "explanation": "Runs a Scapy-based Python script that uses the library. Useful for repeatable tests rather than one-off shell commands.",
+        "example": "sudo scapy -c dns_test.py"
+      },
+      {
+        "cmd": "sniff(iface=\"<interface>\", count=<n>, prn=lambda p: p.summary())",
+        "explanation": "Inside the Scapy shell, sniffs n packets on the interface and prints a one-line summary for each. Add filter=\"<BPF>\" to narrow capture.",
+        "example": "sniff(iface=\"eth0\", count=20, filter=\"udp port 53\", prn=lambda p: p.summary())"
+      },
+      {
+        "cmd": "pkts = rdpcap(\"<capture.pcap>\")",
+        "explanation": "Loads a saved capture into a list of packets so fields can be inspected, filtered, or summarized in Python.",
+        "example": "pkts = rdpcap(\"/home/kali/captures/lab.pcap\")"
+      }
+    ],
+    "related": ["tshark", "tcpdump", "arpspoof", "wireshark"]
+  },
+  {
+    "name": "responder",
+    "category": "sniffing-spoofing",
+    "summary": "LLMNR, NBT-NS, and mDNS poisoner that answers name-resolution requests on a local network. Captures NTLM authentication hashes from Windows hosts during authorized lab tests.",
+    "useCases": ["LLMNR and NBT-NS poisoning in a lab", "Capturing NTLMv2 challenge responses", "Passive analysis of name-resolution traffic", "Rogue WPAD proxy testing"],
+    "commands": [
+      {
+        "cmd": "sudo responder -I <interface>",
+        "explanation": "Starts poisoning LLMNR, NBT-NS, and mDNS requests on the interface and logs captured hashes to the Responder logs directory.",
+        "example": "sudo responder -I eth0"
+      },
+      {
+        "cmd": "sudo responder -I <interface> -wrf",
+        "explanation": "Enables the rogue WPAD proxy (-w), answers WREDIR requests (-r), and fingerprints hosts for SMB and related checks (-f).",
+        "example": "sudo responder -I eth0 -wrf"
+      },
+      {
+        "cmd": "sudo responder -I <interface> -A",
+        "explanation": "Runs in analyze mode, which only listens and reports name-resolution requests without answering them. Use this first to see what is on the network without poisoning.",
+        "example": "sudo responder -I eth0 -A"
+      },
+      {
+        "cmd": "sudo responder -I <interface> -v",
+        "explanation": "Runs with verbose output, showing each poisoned request and captured hash as it happens for real-time monitoring during a test.",
+        "example": "sudo responder -I eth0 -v"
+      }
+    ],
+    "related": ["bettercap", "ettercap", "dnschef", "tcpdump"]
+  },
+  {
+    "name": "mitmproxy",
+    "category": "sniffing-spoofing",
+    "summary": "Interactive and scriptable HTTP and HTTPS intercepting proxy. Lets a tester view, modify, and replay traffic between a client and server, and automate changes with Python addons.",
+    "useCases": ["Intercepting HTTP and HTTPS traffic", "Inspecting and editing requests", "Recording flows for later replay", "Scripting response modifications"],
+    "commands": [
+      {
+        "cmd": "mitmproxy --mode regular --listen-host <ip> --listen-port <port>",
+        "explanation": "Starts the interactive console proxy listening on the given address. Configure the client to use this host and port, and install the mitmproxy CA certificate to inspect HTTPS.",
+        "example": "mitmproxy --mode regular --listen-host 10.0.0.2 --listen-port 8080"
+      },
+      {
+        "cmd": "mitmdump -p <port> -w <flows.mitm>",
+        "explanation": "Runs the non-interactive proxy and writes every flow to a file so it can be reviewed later with mitmproxy -r.",
+        "example": "mitmdump -p 8080 -w lab-flows.mitm"
+      },
+      {
+        "cmd": "mitmproxy --mode transparent --showhost",
+        "explanation": "Runs in transparent mode for traffic redirected to the Kali host (for example by an ARP MITM plus iptables rule). --showhost uses the Host header for display.",
+        "example": "mitmproxy --mode transparent --showhost"
+      },
+      {
+        "cmd": "mitmdump -s <addon.py> -p <port>",
+        "explanation": "Runs a Python addon that inspects or rewrites flows as they pass through the proxy, which is useful for repeatable test modifications.",
+        "example": "mitmdump -s modify_headers.py -p 8080"
+      }
+    ],
+    "related": ["bettercap", "ettercap", "wireshark", "tshark"]
+  },
+  {
+    "name": "ngrep",
+    "category": "sniffing-spoofing",
+    "summary": "Network grep. Matches regular expressions against packet payloads on a live interface or saved capture, which makes it quick for finding cleartext strings.",
+    "useCases": ["Searching traffic for cleartext strings", "Spotting login attempts on FTP or HTTP", "Quick payload matching on a live interface", "Searching saved pcap files"],
+    "commands": [
+      {
+        "cmd": "sudo ngrep -d <interface> -q '<regex>'",
+        "explanation": "Prints packets whose payload matches the regex. -q suppresses the non-matching output noise.",
+        "example": "sudo ngrep -d eth0 -q 'HTTP'"
+      },
+      {
+        "cmd": "sudo ngrep -d <interface> -q -W byline '<regex>' <BPF filter>",
+        "explanation": "Matches a pattern and prints payloads line by line (-W byline), with a BPF filter limiting the traffic examined.",
+        "example": "sudo ngrep -d eth0 -q -W byline 'USER|PASS' port 21"
+      },
+      {
+        "cmd": "sudo ngrep -I <file.pcap> -q '<regex>'",
+        "explanation": "Runs the same matching against a saved capture file instead of a live interface.",
+        "example": "sudo ngrep -I lab.pcap -q 'Authorization:'"
+      },
+      {
+        "cmd": "sudo ngrep -d <interface> -q -x '<regex>'",
+        "explanation": "Prints matching packets in hex and ASCII, useful when a payload is binary or the exact bytes matter.",
+        "example": "sudo ngrep -d eth0 -q -x 'SMB'"
+      }
+    ],
+    "related": ["tcpdump", "tshark", "dsniff", "wireshark"]
+  }
+]

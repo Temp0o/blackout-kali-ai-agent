@@ -1,0 +1,193 @@
+[
+  {
+    "name": "recon-ng",
+    "category": "reporting-tools",
+    "summary": "Modular web reconnaissance framework that stores findings in per-engagement workspaces and includes reporting modules that export that data to HTML, JSON, CSV, and other formats.",
+    "useCases": [
+      "Keep recon findings organized per client engagement",
+      "Export workspace data to an HTML report",
+      "Generate CSV or JSON findings for downstream tooling",
+      "Automate report generation with resource scripts"
+    ],
+    "commands": [
+      {
+        "cmd": "recon-ng -w <workspace>",
+        "explanation": "Start recon-ng inside a named workspace so every host, contact, and vulnerability you add is stored under that engagement and can be reported on later.",
+        "example": "recon-ng -w client-x"
+      },
+      {
+        "cmd": "recon-ng -w <workspace> -r <resource-file>",
+        "explanation": "Run a resource script non-interactively against a workspace. Useful for repeatable report generation once data collection is finished.",
+        "example": "recon-ng -w client-x -r reporting.rc"
+      },
+      {
+        "cmd": "modules load reporting/html  (inside recon-ng, with options set FILENAME <path>; run)",
+        "explanation": "Load the HTML reporting module, point FILENAME at an output path, and run it to render the current workspace's hosts, contacts, and findings into one HTML file.",
+        "example": "modules load reporting/html\noptions set CREATOR pentest-team\noptions set CUSTOMER client-x\noptions set FILENAME reports/client-x.html\nrun"
+      },
+      {
+        "cmd": "modules load reporting/json  (inside recon-ng, with options set FILENAME <path>; run)",
+        "explanation": "Export the workspace as JSON so findings can be parsed by scripts, ticketing systems, or a custom report template.",
+        "example": "modules load reporting/json\noptions set FILENAME reports/client-x.json\nrun"
+      },
+      {
+        "cmd": "db query <SQL>  (inside recon-ng)",
+        "explanation": "Run an ad-hoc SQL query against the current workspace database to pull a specific slice of hosts or ports for a report table.",
+        "example": "db query SELECT host, ip_address FROM hosts"
+      }
+    ],
+    "related": ["dradis", "faraday", "pandoc"]
+  },
+  {
+    "name": "eyewitness",
+    "category": "reporting-tools",
+    "summary": "Captures screenshots of web services and RDP/VNC endpoints, then builds an HTML report of the results so you can triage and document exposed interfaces.",
+    "useCases": [
+      "Screenshot a list of discovered web applications for a report",
+      "Visually triage large sets of hosts from an nmap scan",
+      "Document default pages and login panels as evidence",
+      "Produce an HTML index of captured services"
+    ],
+    "commands": [
+      {
+        "cmd": "eyewitness --web -f <urls.txt> -d <output-dir> --no-prompt --timeout <seconds>",
+        "explanation": "Screenshot every URL in a text file and write the screenshots plus an HTML index to the output directory. --no-prompt skips the interactive confirmations so it runs unattended.",
+        "example": "eyewitness --web -f urls.txt -d reports/web-screens --no-prompt --timeout 15"
+      },
+      {
+        "cmd": "eyewitness -x <nmap.xml> --web -d <output-dir> --no-prompt",
+        "explanation": "Feed an nmap XML file directly so EyeWitness picks out the HTTP and HTTPS ports that were found, instead of you building a URL list by hand.",
+        "example": "eyewitness -x scan.xml --web -d reports/nmap-screens --no-prompt"
+      },
+      {
+        "cmd": "eyewitness --single <url> --web -d <output-dir>",
+        "explanation": "Capture one specific URL, handy when you need a single clean screenshot for a finding write-up.",
+        "example": "eyewitness --single https://192.0.2.10:8443 --web -d reports/single"
+      },
+      {
+        "cmd": "eyewitness --web -f <urls.txt> -d <output-dir> --proxy-ip <ip> --proxy-port <port>",
+        "explanation": "Route screenshot traffic through an intercepting proxy so the requests show up in your proxy history alongside the evidence.",
+        "example": "eyewitness --web -f urls.txt -d reports/proxied --proxy-ip 127.0.0.1 --proxy-port 8080"
+      }
+    ],
+    "related": ["gowitness", "aquatone", "nmap"]
+  },
+  {
+    "name": "pandoc",
+    "category": "reporting-tools",
+    "summary": "Universal document converter that turns Markdown or other markup into Word, PDF, HTML, and other formats, commonly used to build pentest reports from plain-text findings.",
+    "useCases": [
+      "Convert a Markdown report draft into a Word document",
+      "Build a PDF deliverable from Markdown with a table of contents",
+      "Merge per-finding Markdown files into one report",
+      "Apply a corporate reference template to generated documents"
+    ],
+    "commands": [
+      {
+        "cmd": "pandoc <input.md> -o <output.docx> --toc",
+        "explanation": "Convert a Markdown report into a Word document with an automatically generated table of contents.",
+        "example": "pandoc report.md -o report.docx --toc"
+      },
+      {
+        "cmd": "pandoc <input.md> -o <output.docx> --reference-doc=<template.docx>",
+        "explanation": "Apply a client or company Word template's styles, headers, and fonts to the generated document.",
+        "example": "pandoc report.md -o report.docx --reference-doc=templates/client-style.docx"
+      },
+      {
+        "cmd": "pandoc <input.md> -o <output.pdf> --pdf-engine=xelatex --toc",
+        "explanation": "Render a PDF through the xelatex engine, which handles Unicode and fonts well for final deliverables.",
+        "example": "pandoc report.md -o report.pdf --pdf-engine=xelatex --toc"
+      },
+      {
+        "cmd": "pandoc <file1.md> <file2.md> ... -s -o <output.html> --metadata title=\"<title>\"",
+        "explanation": "Concatenate several Markdown files (for example, one per finding) into a single standalone HTML report with a title.",
+        "example": "pandoc findings/*.md -s -o full-report.html --metadata title=\"Engagement Report\""
+      }
+    ],
+    "related": ["recon-ng", "dradis", "xsltproc"]
+  },
+  {
+    "name": "xsltproc",
+    "category": "reporting-tools",
+    "summary": "Command-line XSLT processor from libxslt. Used with Nmap's bundled stylesheet to convert nmap XML output into a readable HTML report.",
+    "useCases": [
+      "Turn nmap XML scans into HTML for a report appendix",
+      "Batch-render multiple scan files into HTML",
+      "Apply custom XSLT templates to scanner XML output"
+    ],
+    "commands": [
+      {
+        "cmd": "nmap -sV -oX <scan.xml> <target>",
+        "explanation": "Run an nmap service scan and save the results as XML, the input format that the stylesheet expects.",
+        "example": "nmap -sV -oX scan.xml 192.0.2.0/24"
+      },
+      {
+        "cmd": "xsltproc -o <output.html> /usr/share/nmap/nmap.xsl <scan.xml>",
+        "explanation": "Apply Nmap's bundled XSL stylesheet to the XML file and write a human-readable HTML report.",
+        "example": "xsltproc -o scan.html /usr/share/nmap/nmap.xsl scan.xml"
+      },
+      {
+        "cmd": "xsltproc -o <output.html> <custom.xsl> <input.xml>",
+        "explanation": "Use a custom stylesheet to reshape scanner XML into a template that matches your firm's report format.",
+        "example": "xsltproc -o appendix.html templates/findings.xsl scan.xml"
+      }
+    ],
+    "related": ["nmap", "pandoc", "eyewitness"]
+  },
+  {
+    "name": "exiftool",
+    "category": "reporting-tools",
+    "summary": "Reads and writes metadata in image, document, and media files. For reporting it is used to extract evidence metadata into tables and to strip sensitive metadata from screenshots before delivery.",
+    "useCases": [
+      "Remove GPS, author, and device metadata from screenshots before delivery",
+      "Build a CSV inventory of evidence file metadata",
+      "Verify capture timestamps for evidence chain-of-custody notes"
+    ],
+    "commands": [
+      {
+        "cmd": "exiftool -all= -overwrite_original <file>",
+        "explanation": "Strip all writable metadata from a file in place. Use this on screenshots and exported artifacts before sending them to a client so no author, GPS, or host details leak.",
+        "example": "exiftool -all= -overwrite_original reports/web-screens/screenshot.png"
+      },
+      {
+        "cmd": "exiftool -r -csv -FileName -Author -CreateDate <dir> > <out.csv>",
+        "explanation": "Recursively extract selected metadata fields from every file under a directory into CSV, which is handy as an evidence index appendix.",
+        "example": "exiftool -r -csv -FileName -Author -CreateDate evidence/ > evidence-index.csv"
+      },
+      {
+        "cmd": "exiftool <file>",
+        "explanation": "Dump all metadata for one file to the terminal, useful for checking what a file reveals before it goes into a report.",
+        "example": "exiftool reports/web-screens/screenshot.png"
+      }
+    ],
+    "related": ["eyewitness", "pandoc"]
+  },
+  {
+    "name": "sslscan",
+    "category": "reporting-tools",
+    "summary": "Enumerates the SSL/TLS protocols, ciphers, and certificate details a server supports. Its XML output is useful as structured evidence for TLS findings in a report.",
+    "useCases": [
+      "Capture TLS configuration evidence for a findings table",
+      "Export cipher and protocol results as XML for appendices",
+      "Document weak protocol or cipher support with reproducible output"
+    ],
+    "commands": [
+      {
+        "cmd": "sslscan <host>:<port>",
+        "explanation": "Scan a TLS endpoint and print supported protocols, cipher suites, and certificate information to the terminal.",
+        "example": "sslscan 192.0.2.10:443"
+      },
+      {
+        "cmd": "sslscan --xml=<output.xml> <host>:<port>",
+        "explanation": "Save the same results as XML so they can be parsed or converted into a report table or stylesheet output.",
+        "example": "sslscan --xml=tls-192.0.2.10.xml 192.0.2.10:443"
+      },
+      {
+        "cmd": "sslscan --no-colour <host>:<port> > <output.txt>",
+        "explanation": "Write plain-text output with no ANSI colour codes, so the results paste cleanly into a Word or Markdown report.",
+        "example": "sslscan --no-colour 192.0.2.10:443 > tls-192.0.2.10.txt"
+      }
+    ],
+    "related": ["testssl.sh", "nmap", "xsltproc"]
+  }
+]

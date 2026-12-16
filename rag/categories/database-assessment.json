@@ -1,0 +1,248 @@
+[
+  {
+    "name": "sqlmap",
+    "category": "database-assessment",
+    "summary": "Open-source automated SQL injection detection and exploitation tool. It fingerprints the back-end DBMS, enumerates databases, tables and columns, and dumps data across many injection techniques.",
+    "useCases": [
+      "Confirming and exploiting SQL injection in web parameters",
+      "Fingerprinting DBMS type, version, current user and privileges",
+      "Enumerating databases, tables and columns after injection is confirmed",
+      "Replaying captured Burp requests with injection testing",
+      "Dumping specific tables for evidence in a report"
+    ],
+    "commands": [
+      {
+        "cmd": "sqlmap -u \"<url>\" --batch --banner --current-user --current-db",
+        "explanation": "Non-interactive first pass: confirms injection, then reports DBMS banner, current DB user and current database.",
+        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" --batch --banner --current-user --current-db"
+      },
+      {
+        "cmd": "sqlmap -u \"<url>\" --batch --dbs",
+        "explanation": "Enumerates all databases the injected account can see.",
+        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" --batch --dbs"
+      },
+      {
+        "cmd": "sqlmap -u \"<url>\" -D <database> --tables --batch",
+        "explanation": "Lists tables in a chosen database once it is known from --dbs.",
+        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" -D shop --tables --batch"
+      },
+      {
+        "cmd": "sqlmap -u \"<url>\" -D <database> -T <table> --dump --batch",
+        "explanation": "Dumps the contents of one table; keep it narrow to limit data collected during an assessment.",
+        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" -D shop -T users -C username,role --dump --batch"
+      },
+      {
+        "cmd": "sqlmap -r <request-file> --batch --level=3 --risk=2",
+        "explanation": "Tests a saved raw HTTP request (for example from Burp) with broader payload coverage; useful when cookies, headers or JSON bodies are involved.",
+        "example": "sqlmap -r login-request.txt --batch --level=3 --risk=2"
+      }
+    ],
+    "related": ["sqlninja", "nmap", "hydra"]
+  },
+  {
+    "name": "sqlninja",
+    "category": "database-assessment",
+    "summary": "Legacy command-line tool for exploiting SQL injection in Microsoft SQL Server. It is driven by a configuration file and runs in modes for testing, fingerprinting and dumping database contents.",
+    "useCases": [
+      "Testing whether a suspected SQL Server injection point is exploitable",
+      "Fingerprinting SQL Server version and privileges",
+      "Dumping SQL Server database contents through an injection point",
+      "Working with blind injection where sqlmap is unreliable"
+    ],
+    "commands": [
+      {
+        "cmd": "sqlninja -m test -f <config-file>",
+        "explanation": "Runs the test mode against the target defined in the config file to check whether the injection is usable.",
+        "example": "sqlninja -m test -f sqlninja.conf"
+      },
+      {
+        "cmd": "sqlninja -m fingerprint -f <config-file>",
+        "explanation": "Determines SQL Server version and the privilege level of the injected session.",
+        "example": "sqlninja -m fingerprint -f sqlninja.conf"
+      },
+      {
+        "cmd": "sqlninja -m dumpdb -f <config-file>",
+        "explanation": "Dumps database contents available to the injected session once the injection is confirmed.",
+        "example": "sqlninja -m dumpdb -f sqlninja.conf"
+      }
+    ],
+    "related": ["sqlmap", "mssqlclient.py"]
+  },
+  {
+    "name": "hydra",
+    "category": "database-assessment",
+    "summary": "Fast parallel network login brute-forcer. Its service modules include several database protocols, which makes it useful for checking default and weak credentials on database listeners.",
+    "useCases": [
+      "Testing default or weak credentials on MySQL, PostgreSQL and Redis",
+      "Password spraying against database services with a controlled wordlist",
+      "Verifying lockout and rate-limit behaviour on database authentication"
+    ],
+    "commands": [
+      {
+        "cmd": "hydra -L <users-file> -P <passwords-file> -t 4 -f -o <output-file> <target> mysql",
+        "explanation": "Brute-forces MySQL with a user list and password list; -t caps parallel tasks and -f stops on the first valid pair.",
+        "example": "hydra -L users.txt -P passwords.txt -t 4 -f -o hydra-mysql.txt 192.0.2.20 mysql"
+      },
+      {
+        "cmd": "hydra -l <user> -P <passwords-file> -s <port> <target> postgres",
+        "explanation": "Tests one known account against PostgreSQL on a non-default port.",
+        "example": "hydra -l postgres -P passwords.txt -s 5432 192.0.2.30 postgres"
+      },
+      {
+        "cmd": "hydra -P <passwords-file> -s 6379 <target> redis",
+        "explanation": "Checks Redis AUTH passwords; Redis has no username, so only a password list is supplied.",
+        "example": "hydra -P passwords.txt -s 6379 192.0.2.60 redis"
+      }
+    ],
+    "related": ["medusa", "ncrack", "redis-cli"]
+  },
+  {
+    "name": "medusa",
+    "category": "database-assessment",
+    "summary": "Modular parallel login brute-forcer. It runs a named module per protocol, including database modules, and is often used as an alternative to hydra for credential checks.",
+    "useCases": [
+      "Checking MySQL and PostgreSQL logins against a credential list",
+      "Running the same credential set across many database hosts",
+      "Producing a simple output file of valid credentials for reporting"
+    ],
+    "commands": [
+      {
+        "cmd": "medusa -h <target> -U <users-file> -P <passwords-file> -M mysql -t 4 -O <output-file>",
+        "explanation": "Tests a single MySQL host with user and password lists, using 4 threads and writing results to a file.",
+        "example": "medusa -h 192.0.2.20 -U users.txt -P passwords.txt -M mysql -t 4 -O medusa-mysql.txt"
+      },
+      {
+        "cmd": "medusa -H <hosts-file> -U <users-file> -P <passwords-file> -M postgres -n 5432",
+        "explanation": "Runs the PostgreSQL module across a host list, with the port set explicitly.",
+        "example": "medusa -H hosts.txt -U users.txt -P passwords.txt -M postgres -n 5432"
+      }
+    ],
+    "related": ["hydra", "ncrack"]
+  },
+  {
+    "name": "nmap",
+    "category": "database-assessment",
+    "summary": "Network scanner with NSE scripts for database services. The database-specific scripts fingerprint versions, check for empty or default credentials, and list databases without needing a client.",
+    "useCases": [
+      "Discovering database service versions on known ports",
+      "Checking MySQL, MSSQL, MongoDB and Redis for unauthenticated access",
+      "Enumerating Oracle SIDs when the listener is reachable",
+      "Quick low-noise service triage before deeper testing"
+    ],
+    "commands": [
+      {
+        "cmd": "nmap -p 3306 --script mysql-info,mysql-empty-password <target>",
+        "explanation": "Gets MySQL version and capability info and tests whether the root or anonymous account has an empty password.",
+        "example": "nmap -p 3306 --script mysql-info,mysql-empty-password 192.0.2.20"
+      },
+      {
+        "cmd": "nmap -p 1433 --script ms-sql-info,ms-sql-empty-password <target>",
+        "explanation": "Fingerprints a Microsoft SQL Server instance and checks for accounts with empty passwords.",
+        "example": "nmap -p 1433 --script ms-sql-info,ms-sql-empty-password 192.0.2.50"
+      },
+      {
+        "cmd": "nmap -p 27017 --script mongodb-info,mongodb-databases <target>",
+        "explanation": "Retrieves MongoDB build info and, if access is unauthenticated, lists the databases.",
+        "example": "nmap -p 27017 --script mongodb-info,mongodb-databases 192.0.2.30"
+      },
+      {
+        "cmd": "nmap -p 1521 --script oracle-sid-brute <target>",
+        "explanation": "Guesses Oracle SIDs against the TNS listener to identify valid database instances.",
+        "example": "nmap -p 1521 --script oracle-sid-brute 192.0.2.40"
+      }
+    ],
+    "related": ["masscan", "rustscan", "odat"]
+  },
+  {
+    "name": "mssqlclient.py",
+    "category": "database-assessment",
+    "summary": "Impacket example script that provides an interactive T-SQL client for Microsoft SQL Server, supporting SQL and Windows authentication. It includes built-in helpers for xp_cmdshell and file access.",
+    "useCases": [
+      "Authenticated assessment of MSSQL instances with known credentials",
+      "Testing Windows-integrated authentication against SQL Server",
+      "Authenticating with NTLM hashes instead of plaintext passwords",
+      "Checking whether xp_cmdshell can be enabled by the current login"
+    ],
+    "commands": [
+      {
+        "cmd": "mssqlclient.py <user>:<password>@<target>",
+        "explanation": "Opens an interactive SQL session using SQL Server authentication.",
+        "example": "mssqlclient.py sa:Passw0rd@192.0.2.50"
+      },
+      {
+        "cmd": "mssqlclient.py -windows-auth <domain>/<user>:<password>@<target>",
+        "explanation": "Authenticates with Windows credentials against the SQL Server instance.",
+        "example": "mssqlclient.py -windows-auth CORP/jdoe:Passw0rd@192.0.2.50"
+      },
+      {
+        "cmd": "mssqlclient.py -hashes :<nthash> <user>@<target>",
+        "explanation": "Pass-the-hash authentication using the NT hash; the LM part is left empty.",
+        "example": "mssqlclient.py -hashes :31d6cfe0d16ae931b73c59d7e0c089c0 sa@192.0.2.50"
+      },
+      {
+        "cmd": "mssqlclient.py <user>:<password>@<target>   # then in session: enable_xp_cmdshell",
+        "explanation": "Inside the session, enable_xp_cmdshell attempts to turn on xp_cmdshell so the assessor can confirm whether OS command execution is possible. Only do this where it is in scope and documented.",
+        "example": "mssqlclient.py sa:Passw0rd@192.0.2.50"
+      }
+    ],
+    "related": ["sqlninja", "nmap", "hydra"]
+  },
+  {
+    "name": "odat",
+    "category": "database-assessment",
+    "summary": "Oracle Database Attacking Tool. It audits Oracle TNS listeners and databases, covering SID discovery, credential guessing and privilege and file-access checks.",
+    "useCases": [
+      "Discovering Oracle SIDs and service names behind a TNS listener",
+      "Running a broad Oracle audit with one command",
+      "Testing default or weak Oracle account passwords",
+      "Checking Oracle listener exposure during network assessment"
+    ],
+    "commands": [
+      {
+        "cmd": "odat all -s <target> -p 1521",
+        "explanation": "Runs all of ODAT's modules against the listener for a full first-pass audit.",
+        "example": "odat all -s 192.0.2.40 -p 1521"
+      },
+      {
+        "cmd": "odat sidguesser -s <target> -p 1521",
+        "explanation": "Brute-forces common Oracle SIDs to find valid database instances.",
+        "example": "odat sidguesser -s 192.0.2.40 -p 1521"
+      },
+      {
+        "cmd": "odat passwordguesser -s <target> -p 1521 -d <sid>",
+        "explanation": "Tests default and common account/password pairs against a known SID.",
+        "example": "odat passwordguesser -s 192.0.2.40 -p 1521 -d XE"
+      }
+    ],
+    "related": ["oscanner", "nmap", "hydra"]
+  },
+  {
+    "name": "redis-cli",
+    "category": "database-assessment",
+    "summary": "Official Redis command-line client, used to verify whether a Redis instance accepts unauthenticated connections and to read its server configuration and ACL state during assessment.",
+    "useCases": [
+      "Checking whether a Redis instance requires authentication",
+      "Collecting server version and configuration for the report",
+      "Reviewing ACL rules when credentials are available",
+      "Confirming exposed Redis services found by port scanning"
+    ],
+    "commands": [
+      {
+        "cmd": "redis-cli -h <target> -p 6379 INFO server",
+        "explanation": "Connects without credentials and reads server info; success without AUTH indicates an exposed instance.",
+        "example": "redis-cli -h 192.0.2.60 -p 6379 INFO server"
+      },
+      {
+        "cmd": "redis-cli -h <target> CONFIG GET dir",
+        "explanation": "Reads the working directory setting, which is evidence for the report on filesystem exposure. Reading config is non-destructive; do not write settings.",
+        "example": "redis-cli -h 192.0.2.60 CONFIG GET dir"
+      },
+      {
+        "cmd": "redis-cli -h <target> -a <password> ACL LIST",
+        "explanation": "With valid credentials, lists configured users and their permissions to review least-privilege configuration.",
+        "example": "redis-cli -h 192.0.2.60 -a 'ChangeMe-Example' ACL LIST"
+      }
+    ],
+    "related": ["hydra", "nmap"]
+  }
+]
