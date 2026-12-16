@@ -1,0 +1,86 @@
+/**
+ * A small, consistent stroke-icon set (Lucide-style proportions, hand-drawn
+ * here to avoid adding an icon-library dependency) used everywhere in place
+ * of emoji. Every icon shares the same viewBox, stroke width and cap style
+ * so the set reads as one system rather than mixed sources.
+ */
+import type { ReactNode, SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+
+function base(props: IconProps, children: ReactNode) {
+  const { size = 16, ...rest } = props;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconDashboard = (p: IconProps) =>
+  base(p, <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>);
+
+export const IconChat = (p: IconProps) =>
+  base(p, <path d="M4 4h16v12H8l-4 4V4z" />);
+
+export const IconFolder = (p: IconProps) =>
+  base(p, <path d="M3 6a1 1 0 0 1 1-1h4.2l2 2H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6z" />);
+
+export const IconTool = (p: IconProps) =>
+  base(p, <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2z" />);
+
+export const IconTarget = (p: IconProps) =>
+  base(p, <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.6" fill="currentColor" /></>);
+
+export const IconTerminal = (p: IconProps) =>
+  base(p, <><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M7 9l3 3-3 3M13 15h4" /></>);
+
+export const IconSkill = (p: IconProps) =>
+  base(p, <path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4L12 3zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />);
+
+export const IconSettings = (p: IconProps) =>
+  base(
+    p,
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.3-2-3.4-2.2.7a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.2-.7-2 3.4 1.9 1.3a7.6 7.6 0 0 0 0 3L2.7 15l2 3.4 2.2-.7a7.6 7.6 0 0 0 2.6 1.5l.5 2.3h4l.5-2.3a7.6 7.6 0 0 0 2.6-1.5l2.2.7 2-3.4-1.9-1.5z" />
+    </>,
+  );
+
+export const IconSearch = (p: IconProps) =>
+  base(p, <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>);
+
+export const IconChevronRight = (p: IconProps) => base(p, <path d="M9 6l6 6-6 6" />);
+export const IconChevronLeft = (p: IconProps) => base(p, <path d="M15 6l-6 6 6 6" />);
+export const IconChevronDown = (p: IconProps) => base(p, <path d="M6 9l6 6 6-6" />);
+
+export const IconCheck = (p: IconProps) => base(p, <path d="M5 12l5 5L20 7" />);
+export const IconX = (p: IconProps) => base(p, <path d="M6 6l12 12M18 6L6 18" />);
+export const IconAlert = (p: IconProps) =>
+  base(p, <><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v4M12 17.5v.1" /></>);
+export const IconInfo = (p: IconProps) => base(p, <><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.1" /></>);
+
+export const IconPlay = (p: IconProps) => base(p, <path d="M7 4l13 8-13 8V4z" />);
+export const IconPlus = (p: IconProps) => base(p, <path d="M12 5v14M5 12h14" />);
+export const IconRefresh = (p: IconProps) =>
+  base(p, <><path d="M3 11a9 9 0 0 1 15.3-5.3L21 8" /><path d="M21 3v5h-5" /><path d="M21 13a9 9 0 0 1-15.3 5.3L3 16" /><path d="M3 21v-5h5" /></>);
+export const IconDownload = (p: IconProps) => base(p, <><path d="M12 3v12m0 0l-4-4m4 4l4-4" /><path d="M4 19h16" /></>);
+export const IconLink = (p: IconProps) =>
+  base(p, <><path d="M9 15l6-6" /><path d="M14 5l1.5-1.5a3.5 3.5 0 0 1 5 5L19 10" /><path d="M10 19l-1.5 1.5a3.5 3.5 0 0 1-5-5L5 14" /></>);
+export const IconShield = (p: IconProps) => base(p, <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />);
+export const IconServer = (p: IconProps) =>
+  base(p, <><rect x="3" y="4" width="18" height="6" rx="1.2" /><rect x="3" y="14" width="18" height="6" rx="1.2" /><path d="M7 7h.01M7 17h.01" /></>);
+export const IconActivity = (p: IconProps) => base(p, <path d="M3 12h4l2 7 4-14 2 7h6" />);
+export const IconCpu = (p: IconProps) =>
+  base(p, <><rect x="6" y="6" width="12" height="12" rx="1.5" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></>);

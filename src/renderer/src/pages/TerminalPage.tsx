@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Target } from "../../../shared/types";
+import { IconPlay } from "../components/icons";
 
 interface HistoryEntry {
   command: string;
@@ -13,10 +14,8 @@ interface HistoryEntry {
  * can take over or poke around directly. This is a request/response command
  * runner today, not a true interactive PTY/shell session (persistent state
  * like `cd` or an interactive `msfconsole` prompt doesn't carry between
- * commands) — swapping in a real PTY (e.g. via ssh2's shell() channel, or
- * node-pty for the local case) is the next increment on this page; it needs
- * a native build toolchain this environment doesn't have, so it wasn't
- * attempted here.
+ * commands) — see docs/research/COMPETITIVE_ANALYSIS.md for the node-pty
+ * plan to replace this with a real PTY session.
  */
 export function TerminalPage() {
   const [targets, setTargets] = useState<Target[]>([]);
@@ -41,10 +40,7 @@ export function TerminalPage() {
     setBusy(true);
     try {
       const result = await window.blackout.runRawCommand(command, targetId || undefined);
-      setHistory((h) => [
-        ...h,
-        { command, output: [result.stdout, result.stderr].filter(Boolean).join("\n").trim(), exitCode: result.exitCode },
-      ]);
+      setHistory((h) => [...h, { command, output: [result.stdout, result.stderr].filter(Boolean).join("\n").trim(), exitCode: result.exitCode }]);
     } catch (err) {
       setHistory((h) => [...h, { command, output: err instanceof Error ? err.message : String(err), exitCode: null }]);
     } finally {
@@ -53,23 +49,18 @@ export function TerminalPage() {
   }
 
   return (
-    <div style={{ padding: 24, display: "flex", flexDirection: "column", height: "100%" }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-        <h2 style={{ margin: "0 0 4px" }}>Terminal</h2>
-        <label style={{ fontSize: 12, color: "var(--text-1)" }}>
-          Target:{" "}
-          <select
-            value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
-            style={{
-              background: "var(--bg-2)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius)",
-              color: "var(--text-0)",
-              fontSize: 12,
-              padding: "4px 8px",
-            }}
-          >
+    <div style={{ padding: "var(--space-5) var(--space-6)", display: "flex", flexDirection: "column", height: "100%" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, marginBottom: 14 }}>
+        <div>
+          <h2 className="bo-page-title">Terminal</h2>
+          <p className="bo-page-subtitle" style={{ maxWidth: 520 }}>
+            Runs each command on the selected target's execution backend, one at a time — no
+            persistent shell state yet (a real PTY session is a planned follow-up).
+          </p>
+        </div>
+        <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+          Target
+          <select value={targetId} onChange={(e) => setTargetId(e.target.value)} style={{ fontSize: 12, padding: "5px 8px" }}>
             <option value="">Local host</option>
             {targets.map((t) => (
               <option key={t.id} value={t.id} disabled={!t.ssh}>
@@ -80,66 +71,41 @@ export function TerminalPage() {
           </select>
         </label>
       </div>
-      <p style={{ color: "var(--text-1)", margin: "0 0 16px" }}>
-        Runs each command directly on the selected target's execution backend — one command at a
-        time (no persistent shell state yet; see the note in source).
-      </p>
 
       <div
         style={{
           flex: 1,
           border: "1px solid var(--border)",
-          borderRadius: "var(--radius)",
-          background: "#0e0e10",
-          padding: 14,
+          borderRadius: "var(--radius-1)",
+          background: "var(--bg-0)",
+          padding: "var(--space-4)",
           overflowY: "auto",
           fontFamily: "var(--mono)",
           fontSize: 12.5,
         }}
       >
+        {history.length === 0 && <div className="bo-empty">No commands run yet.</div>}
         {history.map((h, i) => (
-          <div key={i} style={{ marginBottom: 10 }}>
+          <div key={i} style={{ marginBottom: 12 }}>
             <div style={{ color: "var(--accent)" }}>$ {h.command}</div>
-            <div style={{ color: h.exitCode === 0 ? "var(--text-1)" : "var(--danger)", whiteSpace: "pre-wrap" }}>
-              {h.output || "(no output)"}
-            </div>
+            <div style={{ color: h.exitCode === 0 ? "var(--text-1)" : "var(--danger)", whiteSpace: "pre-wrap" }}>{h.output || "(no output)"}</div>
           </div>
         ))}
         <div ref={bottomRef} />
       </div>
 
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <span style={{ alignSelf: "center", color: "var(--accent)", fontFamily: "var(--mono)" }}>$</span>
+        <span style={{ alignSelf: "center", color: "var(--accent)", fontFamily: "var(--mono)", fontSize: 13 }}>$</span>
         <input
+          className="bo-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && run()}
           placeholder="nmap -sV 10.0.0.5"
-          style={{
-            flex: 1,
-            padding: "9px 12px",
-            background: "var(--bg-2)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            color: "var(--text-0)",
-            fontFamily: "var(--mono)",
-            fontSize: 13,
-          }}
+          style={{ fontFamily: "var(--mono)", fontSize: 13 }}
         />
-        <button
-          onClick={run}
-          disabled={busy}
-          style={{
-            padding: "0 16px",
-            background: "var(--accent)",
-            border: "none",
-            borderRadius: "var(--radius)",
-            color: "#fff",
-            fontSize: 13.5,
-            cursor: busy ? "default" : "pointer",
-            opacity: busy ? 0.6 : 1,
-          }}
-        >
+        <button onClick={run} disabled={busy} className="bo-btn bo-btn-primary" style={{ padding: "0 18px" }}>
+          <IconPlay size={13} />
           Run
         </button>
       </div>

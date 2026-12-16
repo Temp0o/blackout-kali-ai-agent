@@ -1,20 +1,53 @@
-/* Graphite theme: dark neutral grays, one sparse accent, no gradients/skeuomorphism. (§9) */
+/* Blackout design system — graphite/charcoal, restrained accent, no emoji,
+   no decorative gradients. Nested surfaces step the radius down a tier
+   (see --radius-1/2/3) rather than repeating one radius at every depth. */
 :root {
-  --bg-0: #19191b;
-  --bg-1: #202023;
-  --bg-2: #28282c;
-  --bg-3: #323237;
-  --border: #38383e;
-  --text-0: #eceef0;
-  --text-1: #a9abb3;
-  --text-2: #717279;
-  --accent: #5b8cff;
-  --accent-dim: #3a4f8a;
+  /* Surfaces, darkest to lightest. bg-0 is the app shell; each step up is
+     one visual layer closer to the user (sidebar -> page -> card -> input). */
+  --bg-0: #121214;
+  --bg-1: #18181b;
+  --bg-2: #1f1f23;
+  --bg-3: #27272c;
+  --bg-4: #303037;
+
+  --border: #2c2c31;
+  --border-strong: #3a3a41;
+
+  --text-0: #f0f1f3;
+  --text-1: #a4a6ad;
+  --text-2: #6f7177;
+  --text-3: #505157;
+
+  /* One restrained accent, used sparingly (active nav, primary action,
+     focus rings) — never as a background fill for large areas. */
+  --accent: #5b8df0;
+  --accent-dim: #2d3c5c;
+  --accent-text: #dbe6ff;
+
   --danger: #e5484d;
-  --ok: #4cae6b;
-  --radius: 8px;
+  --danger-dim: #4a2628;
+  --ok: #3fb66f;
+  --ok-dim: #1f3a2a;
+  --warn: #d9a441;
+
+  /* Radius tiers: outer containers get the largest radius, each nested
+     level steps down by ~4px so two layers never look like a repeated
+     stamp of the same shape. */
+  --radius-1: 12px; /* outer: page sections, dialogs, the sidebar */
+  --radius-2: 8px; /* cards and panels inside a section */
+  --radius-3: 5px; /* inputs, buttons, badges, chips inside a card */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
   --font: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 * {
@@ -32,22 +65,224 @@ body {
   background: var(--bg-0);
   color: var(--text-0);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 button {
   font-family: inherit;
+  font-size: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text-0);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 120ms var(--ease);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-3);
+}
+
+button {
+  transition:
+    background-color 120ms var(--ease),
+    border-color 120ms var(--ease),
+    color 120ms var(--ease);
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-3);
+  background: var(--bg-4);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Shared utility classes, used across pages instead of ad hoc inline repeats. */
+
+.bo-page {
+  padding: var(--space-5) var(--space-6);
+  max-width: 920px;
+}
+
+.bo-page-header {
+  margin-bottom: var(--space-5);
+}
+
+.bo-page-title {
+  font-size: 18px;
+  color: var(--text-0);
+  margin-bottom: var(--space-1);
+}
+
+.bo-page-subtitle {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.bo-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--bg-1);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.bo-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.bo-card + .bo-card {
+  margin-top: var(--space-2);
+}
+
+.bo-input {
+  width: 100%;
+}
+
+.bo-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.bo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-3);
+  color: var(--text-0);
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bo-btn:hover {
+  background: var(--bg-4);
+}
+
+.bo-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bo-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1424;
+  font-weight: 600;
+}
+
+.bo-btn-primary:hover {
+  background: #6f9bf3;
+}
+
+.bo-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.bo-btn-ghost:hover {
+  background: var(--bg-3);
+}
+
+.bo-btn-danger-outline {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.bo-btn-danger-outline:hover {
+  background: var(--danger-dim);
+}
+
+.bo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  background: var(--bg-3);
+  white-space: nowrap;
+}
+
+.bo-badge-ok {
+  color: #9fe3b8;
+  border-color: var(--ok-dim);
+  background: var(--ok-dim);
+}
+
+.bo-badge-warn {
+  color: #f0cf8e;
+  border-color: #4a3a1f;
+  background: #352a16;
+}
+
+.bo-badge-accent {
+  color: var(--accent-text);
+  border-color: var(--accent-dim);
+  background: var(--accent-dim);
+}
+
+.bo-empty {
+  color: var(--text-2);
+  font-size: 12.5px;
+  padding: var(--space-4) 0;
+}
+
+.bo-mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.bo-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--space-4) 0;
 }

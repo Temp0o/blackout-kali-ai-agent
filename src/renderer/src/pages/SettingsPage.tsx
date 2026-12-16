@@ -115,202 +115,145 @@ export function SettingsPage() {
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 560 }}>
-      <h2 style={{ margin: "0 0 4px" }}>Settings</h2>
-      <p style={{ color: "var(--text-1)", marginBottom: 20 }}>
-        Pick a model backend and switch models any time (§3) — no restart required.
-      </p>
+    <div className="bo-page">
+      <div className="bo-page-header">
+        <h2 className="bo-page-title">Settings</h2>
+        <p className="bo-page-subtitle">Pick a model backend and switch models any time — no restart required.</p>
+      </div>
 
-      <label
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius)",
-          background: "var(--bg-1)",
-          padding: 14,
-          marginBottom: 20,
-          cursor: "pointer",
-          fontSize: 13,
-        }}
-      >
-        <input type="checkbox" checked={requireApproval} onChange={(e) => toggleRequireApproval(e.target.checked)} />
+      <label className="bo-section" style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
+        <input type="checkbox" checked={requireApproval} onChange={(e) => toggleRequireApproval(e.target.checked)} style={{ marginTop: 2 }} />
         <span>
-          <strong>Require approval before each command</strong>
-          <div style={{ color: "var(--text-2)", fontSize: 12 }}>
-            When on (default), the agent pauses and waits for you to approve or deny every command
-            it wants to run on the target before it runs (§6). Turn this off only for a fully
-            unattended, already-scoped lab run.
+          <div style={{ fontWeight: 600, fontSize: 13 }}>Require approval before each command</div>
+          <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 2 }}>
+            When on (default), the agent pauses and waits for you to approve or deny every command it wants to run
+            on the target before it runs. Turn this off only for an already-scoped, unattended lab run.
           </div>
         </span>
       </label>
 
       {provider && (
-        <div
-          style={{
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            background: "var(--bg-1)",
-            padding: 16,
-            marginBottom: 16,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-          }}
-        >
-          <label style={{ fontSize: 12.5, color: "var(--text-1)" }}>
-            Backend
-            <select
-              value={provider.kind}
-              onChange={(e) => {
-                const opt = BACKEND_OPTIONS.find((o) => o.kind === e.target.value)!;
-                save({ ...provider, kind: opt.kind, label: opt.label, baseUrl: opt.defaultUrl });
-              }}
-              style={selectStyle}
-            >
-              {BACKEND_OPTIONS.map((o) => (
-                <option key={o.kind} value={o.kind}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label style={{ fontSize: 12.5, color: "var(--text-1)" }}>
-            Base URL
-            <input
-              value={provider.baseUrl}
-              onChange={(e) => save({ ...provider, baseUrl: e.target.value })}
-              style={inputStyle}
-            />
-          </label>
-
-          {provider.kind === "openai-compatible" && (
-            <label style={{ fontSize: 12.5, color: "var(--text-1)" }}>
-              API key
-              <input
-                type="password"
-                value={provider.apiKey ?? ""}
-                onChange={(e) => save({ ...provider, apiKey: e.target.value })}
-                style={inputStyle}
-              />
-            </label>
-          )}
-
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button onClick={refreshModels} style={buttonStyle}>
-              Check / list models
-            </button>
-            {models.length > 0 && (
+        <div className="bo-section">
+          <span className="bo-label">Model backend</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              Backend
               <select
-                value={provider.selectedModel ?? ""}
-                onChange={(e) => save({ ...provider, selectedModel: e.target.value })}
-                style={{ ...selectStyle, flex: 1 }}
+                className="bo-input"
+                value={provider.kind}
+                onChange={(e) => {
+                  const opt = BACKEND_OPTIONS.find((o) => o.kind === e.target.value)!;
+                  save({ ...provider, kind: opt.kind, label: opt.label, baseUrl: opt.defaultUrl });
+                }}
+                style={{ marginTop: 4, fontSize: 13 }}
               >
-                <option value="">Select a model…</option>
-                {models.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
+                {BACKEND_OPTIONS.map((o) => (
+                  <option key={o.kind} value={o.kind}>
+                    {o.label}
                   </option>
                 ))}
               </select>
+            </label>
+
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              Base URL
+              <input className="bo-input" value={provider.baseUrl} onChange={(e) => save({ ...provider, baseUrl: e.target.value })} style={{ marginTop: 4, fontSize: 13 }} />
+            </label>
+
+            {provider.kind === "openai-compatible" && (
+              <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+                API key
+                <input
+                  className="bo-input"
+                  type="password"
+                  value={provider.apiKey ?? ""}
+                  onChange={(e) => save({ ...provider, apiKey: e.target.value })}
+                  style={{ marginTop: 4, fontSize: 13 }}
+                />
+              </label>
             )}
+
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button onClick={refreshModels} className="bo-btn">
+                Check / list models
+              </button>
+              {models.length > 0 && (
+                <select
+                  className="bo-input"
+                  value={provider.selectedModel ?? ""}
+                  onChange={(e) => save({ ...provider, selectedModel: e.target.value })}
+                  style={{ flex: 1, fontSize: 13 }}
+                >
+                  <option value="">Select a model…</option>
+                  {models.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            {status && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{status}</div>}
           </div>
-          {status && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{status}</div>}
         </div>
       )}
 
       {embedding && (
-        <div
-          style={{
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            background: "var(--bg-1)",
-            padding: 16,
-            marginBottom: 16,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-          }}
-        >
-          <div style={{ fontWeight: 600 }}>RAG embedding model (§6)</div>
-          <div style={{ fontSize: 12, color: "var(--text-2)" }}>
-            Used for semantic (meaning-based) retrieval over the Kali tool knowledge base, combined
-            with keyword search. A model is never downloaded automatically — pull one first with{" "}
-            <code style={{ fontFamily: "var(--mono)" }}>ollama pull {embedding.model}</code> (or pick
-            a different one you already have, e.g. <code>mxbai-embed-large</code>, <code>all-minilm</code>).
+        <div className="bo-section">
+          <span className="bo-label">RAG embedding model</span>
+          <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 10 }}>
+            Used for semantic (meaning-based) retrieval over the Kali tool knowledge base, combined with keyword
+            search. A model is never downloaded automatically — pull one first with{" "}
+            <code className="bo-mono">ollama pull {embedding.model}</code> (or pick a different one you already
+            have, e.g. <code className="bo-mono">mxbai-embed-large</code>, <code className="bo-mono">all-minilm</code>).
           </div>
 
-          <label style={{ fontSize: 12.5, color: "var(--text-1)" }}>
-            Ollama base URL
-            <input
-              value={embedding.baseUrl}
-              onChange={(e) => saveEmbedding({ ...embedding, baseUrl: e.target.value })}
-              style={inputStyle}
-            />
-          </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              Ollama base URL
+              <input className="bo-input" value={embedding.baseUrl} onChange={(e) => saveEmbedding({ ...embedding, baseUrl: e.target.value })} style={{ marginTop: 4, fontSize: 13 }} />
+            </label>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button onClick={refreshEmbeddingModels} style={buttonStyle}>
-              List available models
-            </button>
-            {embeddingModels.length > 0 ? (
-              <select
-                value={embedding.model}
-                onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })}
-                style={{ ...selectStyle, flex: 1 }}
-              >
-                {embeddingModels.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                value={embedding.model}
-                onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })}
-                placeholder="model name"
-                style={{ ...inputStyle, flex: 1 }}
-              />
-            )}
-          </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button onClick={refreshEmbeddingModels} className="bo-btn">
+                List available models
+              </button>
+              {embeddingModels.length > 0 ? (
+                <select className="bo-input" value={embedding.model} onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })} style={{ flex: 1, fontSize: 13 }}>
+                  {embeddingModels.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input className="bo-input" value={embedding.model} onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })} placeholder="model name" style={{ flex: 1, fontSize: 13 }} />
+              )}
+            </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button onClick={runBuildIndex} disabled={indexBusy} style={buttonStyle}>
-              {indexBusy ? "Building index…" : "Build / update RAG index"}
-            </button>
+            <div>
+              <button onClick={runBuildIndex} disabled={indexBusy} className="bo-btn bo-btn-primary">
+                {indexBusy ? "Building index…" : "Build / update RAG index"}
+              </button>
+            </div>
+            {indexStatus && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{indexStatus}</div>}
           </div>
-          {indexStatus && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{indexStatus}</div>}
         </div>
       )}
 
       {advice && (
-        <div
-          style={{
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            background: "var(--bg-1)",
-            padding: 16,
-            marginBottom: 16,
-            fontSize: 13,
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ fontWeight: 600 }}>Hardware-aware model advisor (§1)</div>
-            <button onClick={refreshAdvisor} style={buttonStyle}>
+        <div className="bo-section">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <span className="bo-label" style={{ marginBottom: 0 }}>
+              Hardware-aware model advisor
+            </span>
+            <button onClick={refreshAdvisor} className="bo-btn" style={{ fontSize: 11.5, padding: "5px 10px" }}>
               Reassess
             </button>
           </div>
-          <div style={{ color: "var(--text-2)", fontSize: 12 }}>
+          <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 12 }}>
             {advice.hardware.gpus.length > 0
-              ? advice.hardware.gpus
-                  .map((g) => `${g.name}${g.vramGB ? ` (~${g.vramGB}GB VRAM)` : " (VRAM unknown)"}`)
-                  .join(", ")
+              ? advice.hardware.gpus.map((g) => `${g.name}${g.vramGB ? ` (~${g.vramGB}GB VRAM)` : " (VRAM unknown)"}`).join(", ")
               : "No GPU detected"}
             {" · "}
             {advice.hardware.totalRamGB}GB RAM · {advice.hardware.cpuCores} cores
@@ -320,10 +263,10 @@ export function SettingsPage() {
           {(["chat", "embedding"] as const).map((kind) => {
             const pick = advice[kind];
             return (
-              <div key={kind} style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-                <div style={{ fontWeight: 600, fontSize: 12.5, textTransform: "capitalize" }}>{kind} model</div>
-                <div style={{ color: "var(--text-1)", margin: "4px 0" }}>
-                  Recommended: <strong style={{ fontFamily: "var(--mono)" }}>{pick.recommendedTag}</strong>{" "}
+              <div key={kind} className="bo-card" style={{ marginBottom: 8 }}>
+                <div style={{ fontWeight: 600, fontSize: 12, textTransform: "capitalize", color: "var(--text-0)" }}>{kind} model</div>
+                <div style={{ color: "var(--text-1)", fontSize: 12.5, margin: "4px 0" }}>
+                  Recommended: <strong className="bo-mono" style={{ color: "var(--text-0)" }}>{pick.recommendedTag}</strong>{" "}
                   {pick.alreadyInstalled ? (
                     <span style={{ color: "var(--text-2)", fontSize: 11 }}>(already installed)</span>
                   ) : (
@@ -332,67 +275,31 @@ export function SettingsPage() {
                 </div>
                 <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 8 }}>{pick.reasoning}</div>
                 {!pick.alreadyInstalled && (
-                  <button
-                    onClick={() => pullModel(pick.recommendedTag)}
-                    disabled={pullBusy === pick.recommendedTag}
-                    style={buttonStyle}
-                  >
+                  <button onClick={() => pullModel(pick.recommendedTag)} disabled={pullBusy === pick.recommendedTag} className="bo-btn" style={{ fontSize: 11.5 }}>
                     {pullBusy === pick.recommendedTag ? "Pulling…" : `Pull "${pick.recommendedTag}" via Ollama`}
                   </button>
                 )}
-                {pullStatus[pick.recommendedTag] && (
-                  <div style={{ fontSize: 11, color: "var(--text-2)", marginTop: 6 }}>
-                    {pullStatus[pick.recommendedTag]}
-                  </div>
-                )}
+                {pullStatus[pick.recommendedTag] && <div style={{ fontSize: 11, color: "var(--text-2)", marginTop: 6 }}>{pullStatus[pick.recommendedTag]}</div>}
               </div>
             );
           })}
         </div>
       )}
 
-      <div
-        style={{
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius)",
-          background: "var(--bg-1)",
-          padding: 16,
-          fontSize: 13,
-          fontFamily: "var(--mono)",
-        }}
-      >
+      <div className="bo-section" style={{ marginBottom: 0 }}>
+        <span className="bo-label">System info</span>
         {info ? (
-          <pre style={{ margin: 0, whiteSpace: "pre-wrap" }}>{JSON.stringify(info, null, 2)}</pre>
+          <pre className="bo-mono" style={{ margin: 0, whiteSpace: "pre-wrap", color: "var(--text-1)" }}>
+            {JSON.stringify(info, null, 2)}
+          </pre>
         ) : infoError ? (
-          <span style={{ color: "var(--danger, #e5484d)" }}>Couldn't load system info: {infoError}</span>
+          <span style={{ color: "var(--danger)", fontSize: 12.5 }}>Couldn't load system info: {infoError}</span>
         ) : (
-          <span style={{ color: "var(--text-2)" }}>Loading system info…</span>
+          <span className="bo-empty" style={{ padding: 0 }}>
+            Loading system info…
+          </span>
         )}
       </div>
     </div>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  display: "block",
-  width: "100%",
-  marginTop: 4,
-  padding: "7px 9px",
-  background: "var(--bg-2)",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius)",
-  color: "var(--text-0)",
-  fontSize: 13,
-};
-
-const selectStyle: React.CSSProperties = { ...inputStyle };
-
-const buttonStyle: React.CSSProperties = {
-  padding: "7px 12px",
-  background: "var(--bg-3)",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius)",
-  color: "var(--text-0)",
-  fontSize: 12.5,
-  cursor: "pointer",
-};
