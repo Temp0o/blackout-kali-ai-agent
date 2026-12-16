@@ -127,6 +127,11 @@ ipcMain.handle(IPC.installTools, (_e, packageNames: string[]) => installTools(ex
 ipcMain.handle(IPC.updateAllTools, () => updateAllTools(execBackend));
 ipcMain.handle(IPC.listWifiAdapters, () => listWifiAdapters(execBackend));
 
+ipcMain.handle(IPC.runRawCommand, async (_e, command: string, targetId?: string) => {
+  const exec = await resolveExecBackend(targetId);
+  return exec.runCommand(command);
+});
+
 app.whenReady().then(createWindow);
 
 app.on("window-all-closed", () => {

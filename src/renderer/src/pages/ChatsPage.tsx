@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ChatMessage, Target } from "../../../shared/types";
+import type { ChatMessage, Target, AgentStepEvent } from "../../../shared/types";
 
 export function ChatsPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -7,17 +7,25 @@ export function ChatsPage() {
   const [busy, setBusy] = useState(false);
   const [targets, setTargets] = useState<Target[]>([]);
   const [targetId, setTargetId] = useState<string>("");
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  const [answer, setAnswer] = useState("");
 
   useEffect(() => {
     window.blackout?.listTargets().then(setTargets).catch(() => setTargets([]));
   }, []);
 
-  async function send() {
-    const text = input.trim();
-    if (!text || busy) return;
-    const next: ChatMessage[] = [...messages, { role: "user", content: text }];
+  // The agent core (§5) surfaces a clarifying question as a "question" step
+  // event; show it as a small pop-up dialog — modeled on Claude Code's own
+  // permission/question prompts — rather than just another chat bubble.
+  useEffect(() => {
+    return window.blackout?.onAgentStep((event: AgentStepEvent) => {
+      if (event.kind === "question") setPendingQuestion(event.summary);
+      if (event.kind === "final" || event.kind === "error") setPendingQuestion(null);
+    });
+  }, []);
+
+  async function sendWithHistory(next: ChatMessage[]) {
     setMessages(next);
-    setInput("");
     setBusy(true);
     try {
       const reply = await window.blackout.sendAgentMessage(next, targetId || undefined);
@@ -30,6 +38,21 @@ export function ChatsPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function send() {
+    const text = input.trim();
+    if (!text || busy) return;
+    setInput("");
+    await sendWithHistory([...messages, { role: "user", content: text }]);
+  }
+
+  async function submitAnswer() {
+    const text = answer.trim();
+    if (!text) return;
+    setPendingQuestion(null);
+    setAnswer("");
+    await sendWithHistory([...messages, { role: "user", content: text }]);
   }
 
   return (
@@ -130,6 +153,61 @@ export function ChatsPage() {
           Send
         </button>
       </div>
+
+      {pendingQuestion && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 50,
+          }}
+        >
+          <div
+            style={{
+              width: 420,
+              background: "var(--bg-1)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              padding: 20,
+            }}
+          >
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>The agent is asking</div>
+            <div style={{ color: "var(--text-1)", fontSize: 13.5, marginBottom: 14 }}>{pendingQuestion}</div>
+            <input
+              autoFocus
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && submitAnswer()}
+              placeholder="Your answer…"
+              style={{
+                width: "100%",
+                padding: "9px 12px",
+                marginBottom: 12,
+                background: "var(--bg-2)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)",
+                color: "var(--text-0)",
+                fontSize: 13.5,
+              }}
+            />
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <button onClick={() => setPendingQuestion(null)} style={{ background: "transparent", border: "none", color: "var(--text-2)", cursor: "pointer", fontSize: 13 }}>
+                Dismiss
+              </button>
+              <button
+                onClick={submitAnswer}
+                style={{ padding: "7px 14px", background: "var(--accent)", border: "none", borderRadius: "var(--radius)", color: "#fff", fontSize: 13, cursor: "pointer" }}
+              >
+                Answer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

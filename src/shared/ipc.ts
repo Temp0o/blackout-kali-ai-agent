@@ -49,4 +49,6 @@ export const IPC = {
   installTools: "kali:install-tools",
   updateAllTools: "kali:update-all",
   listWifiAdapters: "wifi:list-adapters",
+
+  runRawCommand: "exec:run-raw-command",
 } as const;

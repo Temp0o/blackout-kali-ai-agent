@@ -4,6 +4,7 @@ import { ChatsPage } from "./pages/ChatsPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ToolsPage } from "./pages/ToolsPage";
 import { TargetsPage } from "./pages/TargetsPage";
+import { TerminalPage } from "./pages/TerminalPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AgentActivityPanel } from "./components/AgentActivityPanel";
 
@@ -12,6 +13,7 @@ const PAGES: Record<TabId, () => JSX.Element> = {
   projects: ProjectsPage,
   tools: ToolsPage,
   targets: TargetsPage,
+  terminal: TerminalPage,
   settings: SettingsPage,
 };
 

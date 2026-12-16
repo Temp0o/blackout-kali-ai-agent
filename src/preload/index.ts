@@ -5,6 +5,7 @@ import type { AppSettings } from "../main/settings.js";
 import type { ModelRecommendation } from "../main/modelAdvisor.js";
 import type { ToolInstallStatus } from "../main/kaliTools.js";
 import type { WifiAdapter } from "../main/wifiAdapters.js";
+import type { CommandResult } from "../main/exec/types.js";
 
 const api = {
   getSystemInfo: (): Promise<SystemInfo> => ipcRenderer.invoke(IPC.getSystemInfo),
@@ -40,6 +41,9 @@ const api = {
   installTools: (packageNames: string[]): Promise<string> => ipcRenderer.invoke(IPC.installTools, packageNames),
   updateAllTools: (): Promise<string> => ipcRenderer.invoke(IPC.updateAllTools),
   listWifiAdapters: (): Promise<WifiAdapter[]> => ipcRenderer.invoke(IPC.listWifiAdapters),
+
+  runRawCommand: (command: string, targetId?: string): Promise<CommandResult> =>
+    ipcRenderer.invoke(IPC.runRawCommand, command, targetId),
 };
 
 export type BlackoutApi = typeof api;

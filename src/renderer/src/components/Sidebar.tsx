@@ -1,10 +1,11 @@
-export type TabId = "chats" | "projects" | "tools" | "targets" | "settings";
+export type TabId = "chats" | "projects" | "tools" | "targets" | "terminal" | "settings";
 
 const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: "chats", label: "Chats", icon: "💬" },
   { id: "projects", label: "Projects", icon: "🗂" },
   { id: "tools", label: "Tools", icon: "🛠" },
   { id: "targets", label: "Targets", icon: "🎯" },
+  { id: "terminal", label: "Terminal", icon: "⌨" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
