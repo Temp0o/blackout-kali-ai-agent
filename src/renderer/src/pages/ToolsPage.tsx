@@ -64,8 +64,32 @@ export function ToolsPage() {
           ← Back to Tools
         </button>
         <h2 style={{ margin: "12px 0 2px" }}>{selected.name}</h2>
-        <div style={{ color: "var(--text-2)", fontSize: 12.5, marginBottom: 12 }}>{selected.category}</div>
+        <div style={{ color: "var(--text-2)", fontSize: 12.5, marginBottom: 8 }}>{selected.category}</div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+          {selected.confidence && (
+            <span style={badgeStyle(selected.confidence === "verified")}>
+              {selected.confidence === "verified" ? "verified" : "unverified"}
+            </span>
+          )}
+          {selected.version && <span style={badgeStyle(false)}>v{selected.version}</span>}
+          {selected.lastVerified && <span style={badgeStyle(false)}>checked {selected.lastVerified}</span>}
+          {selected.installation?.preinstalledOnKali && <span style={badgeStyle(true)}>default install</span>}
+        </div>
         <p style={{ color: "var(--text-1)" }}>{selected.summary}</p>
+
+        {selected.prerequisites && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Prerequisites</h4>
+            <p style={{ color: "var(--text-1)", fontSize: 13, margin: 0 }}>{selected.prerequisites}</p>
+          </>
+        )}
+
+        {selected.installation?.command && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Install</h4>
+            <code style={{ fontFamily: "var(--mono)", fontSize: 13 }}>{selected.installation.command}</code>
+          </>
+        )}
 
         <h4 style={{ margin: "16px 0 6px" }}>Common use cases</h4>
         <ul style={{ margin: 0, paddingLeft: 18, color: "var(--text-1)" }}>
@@ -87,10 +111,43 @@ export function ToolsPage() {
           ))}
         </div>
 
+        {selected.expectedOutput && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Expected output</h4>
+            <p style={{ color: "var(--text-1)", fontSize: 13, margin: 0 }}>{selected.expectedOutput}</p>
+          </>
+        )}
+
+        {selected.troubleshooting && selected.troubleshooting.length > 0 && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Troubleshooting</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {selected.troubleshooting.map((t, i) => (
+                <div key={i} style={{ fontSize: 13, color: "var(--text-1)" }}>
+                  <strong>{t.issue}</strong> — {t.fix}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
         {selected.related.length > 0 && (
           <>
             <h4 style={{ margin: "16px 0 6px" }}>Related tools</h4>
             <div style={{ color: "var(--text-1)", fontSize: 13 }}>{selected.related.join(", ")}</div>
+          </>
+        )}
+
+        {selected.sourceUrls && selected.sourceUrls.length > 0 && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Sources</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 12 }}>
+              {selected.sourceUrls.map((u, i) => (
+                <a key={i} href={u} style={{ color: "var(--text-2)" }} target="_blank" rel="noreferrer">
+                  {u}
+                </a>
+              ))}
+            </div>
           </>
         )}
       </div>
@@ -170,6 +227,17 @@ const cardStyle: React.CSSProperties = {
   background: "var(--bg-1)",
   padding: 12,
 };
+
+function badgeStyle(positive: boolean): React.CSSProperties {
+  return {
+    fontSize: 11,
+    padding: "2px 8px",
+    borderRadius: 999,
+    border: "1px solid var(--border)",
+    background: positive ? "var(--bg-3)" : "var(--bg-2)",
+    color: "var(--text-1)",
+  };
+}
 
 const toolCardStyle: React.CSSProperties = {
   textAlign: "left",
