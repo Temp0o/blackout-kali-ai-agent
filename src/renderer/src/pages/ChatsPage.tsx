@@ -1,10 +1,16 @@
-import { useState } from "react";
-import type { ChatMessage } from "../../../shared/types";
+import { useEffect, useState } from "react";
+import type { ChatMessage, Target } from "../../../shared/types";
 
 export function ChatsPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [targets, setTargets] = useState<Target[]>([]);
+  const [targetId, setTargetId] = useState<string>("");
+
+  useEffect(() => {
+    window.blackout?.listTargets().then(setTargets).catch(() => setTargets([]));
+  }, []);
 
   async function send() {
     const text = input.trim();
@@ -14,7 +20,7 @@ export function ChatsPage() {
     setInput("");
     setBusy(true);
     try {
-      const reply = await window.blackout.sendAgentMessage(next);
+      const reply = await window.blackout.sendAgentMessage(next, targetId || undefined);
       setMessages([...next, { role: "assistant", content: reply }]);
     } catch (err) {
       setMessages([
@@ -28,10 +34,34 @@ export function ChatsPage() {
 
   return (
     <div style={{ padding: 24, display: "flex", flexDirection: "column", height: "100%" }}>
-      <h2 style={{ margin: "0 0 4px" }}>Chats</h2>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+        <h2 style={{ margin: "0 0 4px" }}>Chats</h2>
+        <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+          Target:{" "}
+          <select
+            value={targetId}
+            onChange={(e) => setTargetId(e.target.value)}
+            style={{
+              background: "var(--bg-2)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              color: "var(--text-0)",
+              fontSize: 12,
+              padding: "4px 8px",
+            }}
+          >
+            <option value="">Local host</option>
+            {targets.map((t) => (
+              <option key={t.id} value={t.id} disabled={!t.ssh}>
+                {t.name}{!t.ssh ? " (no SSH set)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <p style={{ color: "var(--text-1)", margin: "0 0 16px" }}>
-        Set a model backend in Settings first. The agent uses the RAG knowledge base and runs
-        commands via the local execution backend (§5).
+        Set a model backend in Settings first. Commands run against the selected target's
+        execution backend — local host, or SSH to a remote Kali box/VM (§5/§10).
       </p>
 
       <div

@@ -17,8 +17,8 @@ const api = {
   ragSearch: (query: string): Promise<ToolRecord[]> => ipcRenderer.invoke(IPC.ragSearch, query),
   ragListCategories: (): Promise<string[]> => ipcRenderer.invoke(IPC.ragListCategories),
 
-  sendAgentMessage: (history: ChatMessage[]): Promise<string> =>
-    ipcRenderer.invoke(IPC.sendAgentMessage, history),
+  sendAgentMessage: (history: ChatMessage[], targetId?: string): Promise<string> =>
+    ipcRenderer.invoke(IPC.sendAgentMessage, history, targetId),
   onAgentStep: (cb: (event: AgentStepEvent) => void): (() => void) => {
     const listener = (_e: unknown, event: AgentStepEvent) => cb(event);
     ipcRenderer.on(IPC.agentStepEvent, listener);

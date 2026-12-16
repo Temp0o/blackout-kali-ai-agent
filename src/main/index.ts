@@ -10,6 +10,8 @@ import { createProvider } from "./providers/registry.js";
 import { ragSearch, listCategories } from "./rag/index.js";
 import { runAgent } from "./agent/loop.js";
 import { LocalExecutionBackend } from "./exec/localExec.js";
+import { SshExecutionBackend } from "./exec/sshExec.js";
+import type { ExecutionBackend } from "./exec/types.js";
 import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
 import { listSkills, readSkill, writeSkill } from "./skills/index.js";
 import { recommendModel } from "./modelAdvisor.js";
@@ -19,9 +21,24 @@ import { listWifiAdapters } from "./wifiAdapters.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 let mainWindow: BrowserWindow | null = null;
-// Single shared local execution backend for now; swapping in SshExecutionBackend
-// based on the active target's connection info is the next increment (§5/§10).
+// Default backend for anything not tied to a specific target (tool scans,
+// Wi-Fi adapter listing, a target-less chat). A per-target SSH backend is
+// built on demand in the sendAgentMessage handler below (§5/§10).
 const execBackend = new LocalExecutionBackend();
+const sshBackendCache = new Map<string, SshExecutionBackend>();
+
+async function resolveExecBackend(targetId: string | undefined): Promise<ExecutionBackend> {
+  if (!targetId) return execBackend;
+  const targets = await listTargets();
+  const target = targets.find((t) => t.id === targetId);
+  if (!target?.ssh) return execBackend;
+  let backend = sshBackendCache.get(target.id);
+  if (!backend) {
+    backend = new SshExecutionBackend(target.ssh);
+    sshBackendCache.set(target.id, backend);
+  }
+  return backend;
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -75,17 +92,18 @@ ipcMain.handle(IPC.listBackendModels, async () => {
 ipcMain.handle(IPC.ragSearch, (_e, query: string) => ragSearch(query));
 ipcMain.handle(IPC.ragListCategories, () => listCategories());
 
-ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[]) => {
+ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId?: string) => {
   const settings = await readSettings();
   const provider = createProvider(settings.provider);
   const model = settings.provider.selectedModel ?? "";
   const runId = crypto.randomUUID();
+  const exec = await resolveExecBackend(targetId);
   return runAgent({
     runId,
     history,
     provider,
     model,
-    exec: execBackend,
+    exec,
     onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
   });
 });
