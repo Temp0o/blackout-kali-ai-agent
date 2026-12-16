@@ -10,6 +10,7 @@ const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: stri
 
 export function SettingsPage() {
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [infoError, setInfoError] = useState<string | null>(null);
   const [provider, setProvider] = useState<ModelProviderConfig | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [status, setStatus] = useState<string>("");
@@ -26,7 +27,14 @@ export function SettingsPage() {
   }
 
   useEffect(() => {
-    window.blackout?.getSystemInfo().then(setInfo).catch(() => setInfo(null));
+    if (!window.blackout) {
+      setInfoError("The app bridge (window.blackout) isn't available — this page only works inside the real Electron app.");
+      return;
+    }
+    window.blackout
+      .getSystemInfo()
+      .then(setInfo)
+      .catch((err) => setInfoError(err instanceof Error ? err.message : String(err)));
     window.blackout
       ?.getSettings()
       .then((s) => {
@@ -323,6 +331,8 @@ export function SettingsPage() {
       >
         {info ? (
           <pre style={{ margin: 0, whiteSpace: "pre-wrap" }}>{JSON.stringify(info, null, 2)}</pre>
+        ) : infoError ? (
+          <span style={{ color: "var(--danger, #e5484d)" }}>Couldn't load system info: {infoError}</span>
         ) : (
           <span style={{ color: "var(--text-2)" }}>Loading system info…</span>
         )}
