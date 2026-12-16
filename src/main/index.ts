@@ -2,12 +2,16 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { IPC, type SystemInfo, type ModelProviderConfig } from "../shared/ipc.js";
+import { IPC, type SystemInfo, type ModelProviderConfig, type EmbeddingConfig } from "../shared/ipc.js";
 import type { ChatMessage } from "../shared/types.js";
 import { detectEnvironment } from "./environment.js";
 import { readSettings, writeSettings } from "./settings.js";
 import { createProvider } from "./providers/registry.js";
 import { ragSearch, listCategories } from "./rag/index.js";
+import { createEmbeddingProvider } from "./rag/embeddings/registry.js";
+import { sharedVectorStore } from "./rag/sharedStore.js";
+import { buildIndex } from "./rag/indexer.js";
+import { hybridSearch } from "./rag/hybridSearch.js";
 import { runAgent } from "./agent/loop.js";
 import { LocalExecutionBackend } from "./exec/localExec.js";
 import { SshExecutionBackend } from "./exec/sshExec.js";
@@ -130,6 +134,64 @@ ipcMain.handle(IPC.listWifiAdapters, () => listWifiAdapters(execBackend));
 ipcMain.handle(IPC.runRawCommand, async (_e, command: string, targetId?: string) => {
   const exec = await resolveExecBackend(targetId);
   return exec.runCommand(command);
+});
+
+ipcMain.handle(IPC.setEmbeddingConfig, async (_e, config: EmbeddingConfig) => {
+  const settings = await readSettings();
+  settings.embedding = config;
+  await writeSettings(settings);
+  return settings;
+});
+
+// Embedding models are just Ollama models — any pulled model can in
+// principle serve as one. We list all of them and let the user pick (the
+// Settings UI hints at common embedding-specific names) rather than
+// hardcoding or auto-downloading a "blessed" set.
+ipcMain.handle(IPC.listEmbeddingModels, async () => {
+  const settings = await readSettings();
+  const provider = createProvider({
+    kind: "ollama",
+    label: "Ollama (embeddings)",
+    baseUrl: settings.embedding.baseUrl,
+  });
+  return provider.listModels();
+});
+
+ipcMain.handle(IPC.buildRagIndex, async () => {
+  const settings = await readSettings();
+  const embedder = createEmbeddingProvider(settings.embedding);
+  try {
+    const result = await buildIndex(embedder, sharedVectorStore);
+    return { ...result, usedVectorSearch: true };
+  } catch (err) {
+    // Building without a reachable/pulled embedding model is a clear,
+    // recoverable error, not a crash — the knowledge base and BM25 search
+    // keep working either way (§6).
+    return {
+      totalChunks: 0,
+      embedded: 0,
+      skippedUnchanged: 0,
+      removedStale: 0,
+      durationMs: 0,
+      usedVectorSearch: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+});
+
+ipcMain.handle(IPC.hybridRagSearch, async (_e, query: string, category?: string) => {
+  const settings = await readSettings();
+  const embedder = createEmbeddingProvider(settings.embedding);
+  const hits = await hybridSearch(query, sharedVectorStore, embedder, { category });
+  return hits.map((h) => ({
+    toolName: h.tool.name,
+    category: h.tool.category,
+    kind: h.kind,
+    chunkText: h.chunkText,
+    score: h.score,
+    vectorScore: h.vectorScore,
+    keywordScore: h.keywordScore,
+  }));
 });
 
 app.whenReady().then(createWindow);

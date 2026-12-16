@@ -1,11 +1,14 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { app } from "electron";
-import type { ModelProviderConfig } from "../shared/ipc.js";
+import type { ModelProviderConfig, EmbeddingConfig } from "../shared/ipc.js";
 
 export interface AppSettings {
   provider: ModelProviderConfig;
   airGapped: boolean;
+  /** §6: which local model embeds RAG content. Never auto-pulled — the user
+   * picks a model they already have, or is told to `ollama pull` it. */
+  embedding: EmbeddingConfig;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -15,6 +18,13 @@ const DEFAULT_SETTINGS: AppSettings = {
     baseUrl: "http://127.0.0.1:11434",
   },
   airGapped: false,
+  embedding: {
+    kind: "ollama",
+    baseUrl: "http://127.0.0.1:11434",
+    // A sensible, small, widely-available default — not auto-downloaded;
+    // buildIndex() surfaces a clear error if it isn't pulled yet.
+    model: "nomic-embed-text",
+  },
 };
 
 function settingsPath(): string {

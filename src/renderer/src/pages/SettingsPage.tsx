@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SystemInfo, ModelProviderConfig, ModelBackendKind } from "../../../shared/ipc";
+import type { SystemInfo, ModelProviderConfig, ModelBackendKind, EmbeddingConfig, IndexBuildResultDTO } from "../../../shared/ipc";
 import type { ModelRecommendation } from "../../../main/modelAdvisor";
 
 const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: string }[] = [
@@ -15,15 +15,54 @@ export function SettingsPage() {
   const [models, setModels] = useState<string[]>([]);
   const [status, setStatus] = useState<string>("");
   const [advice, setAdvice] = useState<ModelRecommendation | null>(null);
+  const [embedding, setEmbedding] = useState<EmbeddingConfig | null>(null);
+  const [embeddingModels, setEmbeddingModels] = useState<string[]>([]);
+  const [indexStatus, setIndexStatus] = useState<string>("");
+  const [indexBusy, setIndexBusy] = useState(false);
 
   useEffect(() => {
     window.blackout?.getSystemInfo().then(setInfo).catch(() => setInfo(null));
     window.blackout
       ?.getSettings()
-      .then((s) => setProvider(s.provider))
+      .then((s) => {
+        setProvider(s.provider);
+        setEmbedding(s.embedding);
+      })
       .catch(() => {});
     window.blackout?.recommendModel().then(setAdvice).catch(() => setAdvice(null));
   }, []);
+
+  async function refreshEmbeddingModels() {
+    try {
+      setEmbeddingModels(await window.blackout.listEmbeddingModels());
+    } catch {
+      setEmbeddingModels([]);
+    }
+  }
+
+  async function saveEmbedding(next: EmbeddingConfig) {
+    setEmbedding(next);
+    await window.blackout.setEmbeddingConfig(next);
+  }
+
+  async function runBuildIndex() {
+    setIndexBusy(true);
+    setIndexStatus("Embedding changed/new content…");
+    try {
+      const result: IndexBuildResultDTO = await window.blackout.buildRagIndex();
+      if (result.error) {
+        setIndexStatus(`Index build failed: ${result.error}`);
+      } else {
+        setIndexStatus(
+          `Indexed ${result.totalChunks} chunks — ${result.embedded} embedded, ${result.skippedUnchanged} unchanged (skipped), ${result.removedStale} stale removed. ${result.durationMs}ms.`,
+        );
+      }
+    } catch (err) {
+      setIndexStatus(`Index build failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setIndexBusy(false);
+    }
+  }
 
   async function refreshModels() {
     setStatus("Checking backend…");
@@ -120,6 +159,71 @@ export function SettingsPage() {
             )}
           </div>
           {status && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{status}</div>}
+        </div>
+      )}
+
+      {embedding && (
+        <div
+          style={{
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius)",
+            background: "var(--bg-1)",
+            padding: 16,
+            marginBottom: 16,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+          }}
+        >
+          <div style={{ fontWeight: 600 }}>RAG embedding model (§6)</div>
+          <div style={{ fontSize: 12, color: "var(--text-2)" }}>
+            Used for semantic (meaning-based) retrieval over the Kali tool knowledge base, combined
+            with keyword search. A model is never downloaded automatically — pull one first with{" "}
+            <code style={{ fontFamily: "var(--mono)" }}>ollama pull {embedding.model}</code> (or pick
+            a different one you already have, e.g. <code>mxbai-embed-large</code>, <code>all-minilm</code>).
+          </div>
+
+          <label style={{ fontSize: 12.5, color: "var(--text-1)" }}>
+            Ollama base URL
+            <input
+              value={embedding.baseUrl}
+              onChange={(e) => saveEmbedding({ ...embedding, baseUrl: e.target.value })}
+              style={inputStyle}
+            />
+          </label>
+
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button onClick={refreshEmbeddingModels} style={buttonStyle}>
+              List available models
+            </button>
+            {embeddingModels.length > 0 ? (
+              <select
+                value={embedding.model}
+                onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })}
+                style={{ ...selectStyle, flex: 1 }}
+              >
+                {embeddingModels.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                value={embedding.model}
+                onChange={(e) => saveEmbedding({ ...embedding, model: e.target.value })}
+                placeholder="model name"
+                style={{ ...inputStyle, flex: 1 }}
+              />
+            )}
+          </div>
+
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button onClick={runBuildIndex} disabled={indexBusy} style={buttonStyle}>
+              {indexBusy ? "Building index…" : "Build / update RAG index"}
+            </button>
+          </div>
+          {indexStatus && <div style={{ fontSize: 12, color: "var(--text-2)" }}>{indexStatus}</div>}
         </div>
       )}
 

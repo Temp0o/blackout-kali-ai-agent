@@ -91,7 +91,9 @@ what's planned, and why. Key pieces:
 - `src/renderer` — the React UI (graphite theme): Chats, Projects, Tools, Targets, Settings.
 - `src/shared` — IPC contract and data types shared between main and renderer.
 - `rag/categories/*.json` — the knowledge base, one file per tool category (schema in
-  `rag/SCHEMA.md`).
+  `rag/SCHEMA.md`). Retrieval over it is hybrid (BM25 + local embedding model, configurable in
+  Settings) — see [docs/RETRIEVAL.md](docs/RETRIEVAL.md) for the pipeline and real measured
+  retrieval-quality numbers, not assumed ones.
 - `skills/*.md` — user-editable agent skills, including the premade Wi-Fi ones.
 
 ## Ethical use

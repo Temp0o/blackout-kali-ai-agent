@@ -24,6 +24,33 @@ export interface ModelProviderConfig {
   selectedModel?: string;
 }
 
+/** Local, offline-first embedding backend config for the RAG pipeline (§6). */
+export interface EmbeddingConfig {
+  kind: "ollama";
+  baseUrl: string;
+  model: string;
+}
+
+export interface HybridSearchHitDTO {
+  toolName: string;
+  category: string;
+  kind: "overview" | "command";
+  chunkText: string;
+  score: number;
+  vectorScore: number;
+  keywordScore: number;
+}
+
+export interface IndexBuildResultDTO {
+  totalChunks: number;
+  embedded: number;
+  skippedUnchanged: number;
+  removedStale: number;
+  durationMs: number;
+  usedVectorSearch: boolean;
+  error?: string;
+}
+
 export const IPC = {
   getSystemInfo: "system:get-info",
   getSettings: "settings:get",
@@ -51,4 +78,9 @@ export const IPC = {
   listWifiAdapters: "wifi:list-adapters",
 
   runRawCommand: "exec:run-raw-command",
+
+  setEmbeddingConfig: "settings:set-embedding",
+  listEmbeddingModels: "embedding:list-models",
+  buildRagIndex: "rag:build-index",
+  hybridRagSearch: "rag:hybrid-search",
 } as const;

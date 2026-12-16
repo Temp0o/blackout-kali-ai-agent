@@ -1,5 +1,12 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type SystemInfo, type ModelProviderConfig } from "../shared/ipc.js";
+import {
+  IPC,
+  type SystemInfo,
+  type ModelProviderConfig,
+  type EmbeddingConfig,
+  type HybridSearchHitDTO,
+  type IndexBuildResultDTO,
+} from "../shared/ipc.js";
 import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
 import type { ModelRecommendation } from "../main/modelAdvisor.js";
@@ -44,6 +51,13 @@ const api = {
 
   runRawCommand: (command: string, targetId?: string): Promise<CommandResult> =>
     ipcRenderer.invoke(IPC.runRawCommand, command, targetId),
+
+  setEmbeddingConfig: (config: EmbeddingConfig): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC.setEmbeddingConfig, config),
+  listEmbeddingModels: (): Promise<string[]> => ipcRenderer.invoke(IPC.listEmbeddingModels),
+  buildRagIndex: (): Promise<IndexBuildResultDTO> => ipcRenderer.invoke(IPC.buildRagIndex),
+  hybridRagSearch: (query: string, category?: string): Promise<HybridSearchHitDTO[]> =>
+    ipcRenderer.invoke(IPC.hybridRagSearch, query, category),
 };
 
 export type BlackoutApi = typeof api;

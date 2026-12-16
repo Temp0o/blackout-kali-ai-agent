@@ -114,8 +114,18 @@ Build strategy:
   JSON/Markdown records.
 - **Organization**: normalize into a consistent schema per tool (name, category, summary, common
   use cases, commands with flags + explanation + example, related tools).
-- **Indexing**: embed and store in a local vector store (e.g. sqlite-vec or similar — must work
-  fully offline) for retrieval at agent-run time.
+- **Indexing: hybrid retrieval, built and shipped.** Each tool record is chunked (one overview
+  chunk + one chunk per command), embedded with a local Ollama embedding model the user picks in
+  Settings (never auto-downloaded), and stored in a file-backed vector store
+  (`src/main/rag/vectorStore/` — swappable for sqlite-vec or another engine later without touching
+  the indexer or search code). Retrieval fuses that embedding cosine-similarity score with a plain
+  BM25 keyword score (`src/main/rag/bm25.ts`), then applies a small deterministic rerank (an exact
+  tool-name mention in the query gets boosted). Re-indexing is incremental: a chunk's content hash
+  is compared against what's stored, so only new/changed chunks are (re-)embedded and unchanged
+  ones cost nothing but a hash comparison; chunks for removed tools are dropped. If no index has
+  been built yet, or the embedding backend is unreachable, `rag_search` falls back to a pure
+  lexical search over the same knowledge base rather than returning nothing. See
+  `docs/RETRIEVAL.md` for the retrieval-quality evaluation methodology and real measured results.
 - **Live re-indexing on a real Kali box**: once running on an actual system, an indexer enumerates
   actually-installed tools and can extract/refresh entries from live `--help`/`man` output, without
   ever clobbering the curated/pinned entries built during initial collection.

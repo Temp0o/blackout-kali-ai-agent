@@ -1,4 +1,8 @@
 import { ragSearch } from "../rag/index.js";
+import { hybridSearch } from "../rag/hybridSearch.js";
+import { sharedVectorStore } from "../rag/sharedStore.js";
+import { createEmbeddingProvider } from "../rag/embeddings/registry.js";
+import { readSettings } from "../settings.js";
 import type { ExecutionBackend } from "../exec/types.js";
 
 export interface AgentTool {
@@ -8,15 +12,33 @@ export interface AgentTool {
   run(args: string, ctx: { exec: ExecutionBackend }): Promise<string>;
 }
 
-/** Looks up the RAG knowledge base for relevant tool documentation (§6). */
+/**
+ * Looks up the RAG knowledge base for relevant content (§6). Tries hybrid
+ * (BM25 + embedding) retrieval first — richer, meaning-aware results once
+ * `rag:build-index` has run — and falls back to the always-available
+ * lexical search if the vector index is empty or the embedder is
+ * unreachable, so this tool never goes silent just because indexing hasn't
+ * happened yet.
+ */
 export const ragSearchTool: AgentTool = {
   name: "rag_search",
   description:
     'Search the Kali tool knowledge base. Args: a plain-text query, e.g. "wifi handshake capture".',
   async run(args) {
-    const hits = await ragSearch(args, 5);
-    if (hits.length === 0) return "No matching tools found in the knowledge base.";
-    return hits
+    const settings = await readSettings();
+    const embedder = createEmbeddingProvider(settings.embedding);
+    const hits = await hybridSearch(args, sharedVectorStore, embedder, { limit: 6 });
+    if (hits.length > 0) {
+      return hits
+        .map((h) => `### ${h.tool.name} (${h.kind}, score ${h.score.toFixed(2)})\n${h.chunkText}`)
+        .join("\n\n");
+    }
+
+    // Vector index not built yet (or embedder unreachable) — fall back to
+    // plain lexical search over the same knowledge base.
+    const lexicalHits = await ragSearch(args, 5);
+    if (lexicalHits.length === 0) return "No matching tools found in the knowledge base.";
+    return lexicalHits
       .map(
         (t) =>
           `### ${t.name} (${t.category})\n${t.summary}\nUse cases: ${t.useCases.join(", ")}\n` +
