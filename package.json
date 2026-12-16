@@ -21,8 +21,8 @@
     "npmRebuild": false,
     "directories": { "output": "release" },
     "files": ["dist/**", "dist-electron/**", "rag/**", "skills/**"],
-    "win": { "target": ["nsis", "portable"] },
-    "linux": { "target": ["AppImage", "deb"], "category": "Security" }
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Security", "icon": "build/icon.png" }
   },
   "dependencies": {
     "react": "^18.3.1",

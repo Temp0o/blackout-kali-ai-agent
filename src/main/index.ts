@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, Menu, ipcMain } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
@@ -53,6 +53,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 600,
     backgroundColor: "#1a1b1e", // graphite base, avoids a white flash on load
+    icon: path.join(__dirname, "../../build/icon.png"),
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -66,6 +67,10 @@ function createWindow() {
   } else {
     mainWindow.loadFile(path.join(__dirname, "../../dist/renderer/index.html"));
   }
+
+  mainWindow.webContents.on("before-input-event", (_event, input) => {
+    if (input.key === "F12" && input.type === "keyDown") mainWindow?.webContents.toggleDevTools();
+  });
 }
 
 ipcMain.handle(IPC.getSystemInfo, async (): Promise<SystemInfo> => {
@@ -269,6 +274,11 @@ ipcMain.handle(IPC.hybridRagSearch, async (_e, query: string, category?: string)
     keywordScore: h.keywordScore,
   }));
 });
+
+// A bespoke desktop app doesn't need the default File/Edit/View/Window/Help
+// bar; DevTools stays reachable via F12 (registered as a window shortcut
+// below) in place of the menu's own toggle item.
+Menu.setApplicationMenu(null);
 
 app.whenReady().then(createWindow);
 
