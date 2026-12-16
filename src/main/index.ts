@@ -19,6 +19,8 @@ import type { ExecutionBackend } from "./exec/types.js";
 import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
 import { listSkills, readSkill, writeSkill } from "./skills/index.js";
 import { recommendModel } from "./modelAdvisor.js";
+import { probeHardware } from "./advisor/hardwareProbe.js";
+import { recommend } from "./advisor/recommend.js";
 import { scanInstalledTools, installTools, updateAllTools } from "./kaliTools.js";
 import { listWifiAdapters } from "./wifiAdapters.js";
 
@@ -124,6 +126,70 @@ ipcMain.handle(IPC.recommendModel, async () => {
   const totalMemGB = Math.round(os.totalmem() / 1024 / 1024 / 1024);
   const cpuCores = os.cpus().length;
   return recommendModel({ totalMemGB, cpuCores });
+});
+
+ipcMain.handle(IPC.advisorRecommend, async () => {
+  const settings = await readSettings();
+  const hardware = await probeHardware();
+
+  // Reuse-what's-installed (§1) needs the real installed-model list from
+  // whichever backends are actually configured — chat and embedding may
+  // point at different servers.
+  let chatInstalled: string[] = [];
+  try {
+    chatInstalled = await createProvider(settings.provider).listModels();
+  } catch {
+    // backend unreachable — advisor still works, just can't detect reuse
+  }
+  let embeddingInstalled: string[] = [];
+  try {
+    embeddingInstalled = await createProvider({
+      kind: "ollama",
+      label: "Ollama (embeddings)",
+      baseUrl: settings.embedding.baseUrl,
+    }).listModels();
+  } catch {
+    // same as above
+  }
+
+  const result = recommend(hardware, [...new Set([...chatInstalled, ...embeddingInstalled])]);
+  return {
+    hardware: {
+      platform: result.hardware.platform,
+      totalRamGB: result.hardware.totalRamGB,
+      cpuModel: result.hardware.cpuModel,
+      cpuCores: result.hardware.cpuCores,
+      gpus: result.hardware.gpus,
+      freeDiskGB: result.hardware.freeDiskGB,
+    },
+    chat: {
+      recommendedTag: result.chat.recommended.ollamaTag,
+      runnerUpTag: result.chat.runnerUp?.ollamaTag ?? null,
+      reasoning: result.chat.reasoning,
+      alreadyInstalled: result.chat.alreadyInstalled,
+      needsDownloadGB: result.chat.needsDownloadGB,
+    },
+    embedding: {
+      recommendedTag: result.embedding.recommended.ollamaTag,
+      runnerUpTag: result.embedding.runnerUp?.ollamaTag ?? null,
+      reasoning: result.embedding.reasoning,
+      alreadyInstalled: result.embedding.alreadyInstalled,
+      needsDownloadGB: result.embedding.needsDownloadGB,
+    },
+  };
+});
+
+const OLLAMA_MODEL_TAG_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/;
+
+ipcMain.handle(IPC.pullOllamaModel, async (_e, model: string) => {
+  if (!OLLAMA_MODEL_TAG_RE.test(model)) {
+    return { ok: false, output: "Refused: that doesn't look like a valid Ollama model tag." };
+  }
+  // Pulls can legitimately take a long time for a multi-GB model; give this
+  // far more room than the default command timeout.
+  const result = await execBackend.runCommand(`ollama pull ${model}`, { timeoutMs: 30 * 60 * 1000 });
+  const ok = result.exitCode === 0 && !result.timedOut;
+  return { ok, output: ok ? result.stdout : `${result.stdout}\n${result.stderr}${result.timedOut ? "\n(timed out)" : ""}` };
 });
 
 ipcMain.handle(IPC.scanTools, () => scanInstalledTools(execBackend));

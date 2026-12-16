@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SystemInfo, ModelProviderConfig, ModelBackendKind, EmbeddingConfig, IndexBuildResultDTO } from "../../../shared/ipc";
-import type { ModelRecommendation } from "../../../main/modelAdvisor";
+import type { SystemInfo, ModelProviderConfig, ModelBackendKind, EmbeddingConfig, IndexBuildResultDTO, AdvisorResultDTO } from "../../../shared/ipc";
 
 const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: string }[] = [
   { kind: "ollama", label: "Ollama (local)", defaultUrl: "http://127.0.0.1:11434" },
@@ -14,11 +13,17 @@ export function SettingsPage() {
   const [provider, setProvider] = useState<ModelProviderConfig | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [status, setStatus] = useState<string>("");
-  const [advice, setAdvice] = useState<ModelRecommendation | null>(null);
+  const [advice, setAdvice] = useState<AdvisorResultDTO | null>(null);
   const [embedding, setEmbedding] = useState<EmbeddingConfig | null>(null);
   const [embeddingModels, setEmbeddingModels] = useState<string[]>([]);
   const [indexStatus, setIndexStatus] = useState<string>("");
   const [indexBusy, setIndexBusy] = useState(false);
+  const [pullStatus, setPullStatus] = useState<Record<string, string>>({});
+  const [pullBusy, setPullBusy] = useState<string | null>(null);
+
+  function refreshAdvisor() {
+    window.blackout?.advisorRecommend().then(setAdvice).catch(() => setAdvice(null));
+  }
 
   useEffect(() => {
     window.blackout?.getSystemInfo().then(setInfo).catch(() => setInfo(null));
@@ -29,8 +34,22 @@ export function SettingsPage() {
         setEmbedding(s.embedding);
       })
       .catch(() => {});
-    window.blackout?.recommendModel().then(setAdvice).catch(() => setAdvice(null));
+    refreshAdvisor();
   }, []);
+
+  async function pullModel(tag: string) {
+    setPullBusy(tag);
+    setPullStatus((s) => ({ ...s, [tag]: "Pulling… this can take a while for a large model." }));
+    try {
+      const result = await window.blackout.pullOllamaModel(tag);
+      setPullStatus((s) => ({ ...s, [tag]: result.ok ? "Pulled." : `Failed: ${result.output.slice(-300)}` }));
+      if (result.ok) refreshAdvisor();
+    } catch (err) {
+      setPullStatus((s) => ({ ...s, [tag]: `Failed: ${err instanceof Error ? err.message : String(err)}` }));
+    } finally {
+      setPullBusy(null);
+    }
+  }
 
   async function refreshEmbeddingModels() {
     try {
@@ -236,14 +255,59 @@ export function SettingsPage() {
             padding: 16,
             marginBottom: 16,
             fontSize: 13,
+            display: "flex",
+            flexDirection: "column",
+            gap: 14,
           }}
         >
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>Hardware-based model recommendation</div>
-          <div style={{ color: "var(--text-1)" }}>
-            Tier: <strong>{advice.tier}</strong>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ fontWeight: 600 }}>Hardware-aware model advisor (§1)</div>
+            <button onClick={refreshAdvisor} style={buttonStyle}>
+              Reassess
+            </button>
           </div>
-          <div style={{ color: "var(--text-2)", fontSize: 12, margin: "4px 0 8px" }}>{advice.reasoning}</div>
-          <div style={{ fontSize: 12 }}>Suggested: {advice.suggestedModels.join(", ")}</div>
+          <div style={{ color: "var(--text-2)", fontSize: 12 }}>
+            {advice.hardware.gpus.length > 0
+              ? advice.hardware.gpus
+                  .map((g) => `${g.name}${g.vramGB ? ` (~${g.vramGB}GB VRAM)` : " (VRAM unknown)"}`)
+                  .join(", ")
+              : "No GPU detected"}
+            {" · "}
+            {advice.hardware.totalRamGB}GB RAM · {advice.hardware.cpuCores} cores
+            {advice.hardware.freeDiskGB != null ? ` · ${advice.hardware.freeDiskGB}GB free disk` : ""}
+          </div>
+
+          {(["chat", "embedding"] as const).map((kind) => {
+            const pick = advice[kind];
+            return (
+              <div key={kind} style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
+                <div style={{ fontWeight: 600, fontSize: 12.5, textTransform: "capitalize" }}>{kind} model</div>
+                <div style={{ color: "var(--text-1)", margin: "4px 0" }}>
+                  Recommended: <strong style={{ fontFamily: "var(--mono)" }}>{pick.recommendedTag}</strong>{" "}
+                  {pick.alreadyInstalled ? (
+                    <span style={{ color: "var(--text-2)", fontSize: 11 }}>(already installed)</span>
+                  ) : (
+                    <span style={{ color: "var(--text-2)", fontSize: 11 }}>(~{pick.needsDownloadGB}GB download)</span>
+                  )}
+                </div>
+                <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 8 }}>{pick.reasoning}</div>
+                {!pick.alreadyInstalled && (
+                  <button
+                    onClick={() => pullModel(pick.recommendedTag)}
+                    disabled={pullBusy === pick.recommendedTag}
+                    style={buttonStyle}
+                  >
+                    {pullBusy === pick.recommendedTag ? "Pulling…" : `Pull "${pick.recommendedTag}" via Ollama`}
+                  </button>
+                )}
+                {pullStatus[pick.recommendedTag] && (
+                  <div style={{ fontSize: 11, color: "var(--text-2)", marginTop: 6 }}>
+                    {pullStatus[pick.recommendedTag]}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 

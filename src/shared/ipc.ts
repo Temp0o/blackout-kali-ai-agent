@@ -51,6 +51,33 @@ export interface IndexBuildResultDTO {
   error?: string;
 }
 
+/** One side (chat or embedding) of the two-model hardware advisor (§1). */
+export interface ModelPickDTO {
+  recommendedTag: string;
+  runnerUpTag: string | null;
+  reasoning: string;
+  alreadyInstalled: boolean;
+  needsDownloadGB: number;
+}
+
+export interface AdvisorResultDTO {
+  hardware: {
+    platform: NodeJS.Platform;
+    totalRamGB: number;
+    cpuModel: string;
+    cpuCores: number;
+    gpus: { name: string; vramGB: number | null; vendor: string }[];
+    freeDiskGB: number | null;
+  };
+  chat: ModelPickDTO;
+  embedding: ModelPickDTO;
+}
+
+export interface PullModelResult {
+  ok: boolean;
+  output: string;
+}
+
 export const IPC = {
   getSystemInfo: "system:get-info",
   getSettings: "settings:get",
@@ -72,6 +99,8 @@ export const IPC = {
   skillsWrite: "skills:write",
 
   recommendModel: "advisor:recommend-model",
+  advisorRecommend: "advisor:recommend-detailed",
+  pullOllamaModel: "model:pull",
   scanTools: "kali:scan-tools",
   installTools: "kali:install-tools",
   updateAllTools: "kali:update-all",

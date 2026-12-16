@@ -43,12 +43,24 @@ Core properties:
      installing the missing pieces before continuing.
    - Not Kali (e.g. Windows) → detect available virtualization (WSL2 / Hyper-V / existing VM tooling),
      guide the user to provision or point at a Kali VM/WSL instance, then scan that target.
-3. **Initial system scan (requires internet).**
-   - Collect host hardware specs (CPU, RAM, GPU/VRAM, disk, OS).
-   - Recommend a model tier (e.g. 7B/8B Q4 on modest hardware, up to 70B-class on a strong rig, or
-     "use a remote API" if local hardware can't run anything useful well).
-   - Scan for already-installed local models (Ollama/LM Studio/llama.cpp model dirs) and flag if a
-     better one is available for the same footprint, even a small improvement.
+3. **Initial system scan — built, no internet required.**
+   - `src/main/advisor/hardwareProbe.ts` collects CPU, RAM, GPU (best-effort: `nvidia-smi` first,
+     then OS-level `Win32_VideoController`/`lspci`, both known to be approximate — Windows'
+     `AdapterRAM` in particular is a documented under-reporter on some GPUs), and free disk.
+   - `src/main/advisor/recommend.ts` produces **two independent** recommendations (chat model,
+     embedding model) against a curated candidate catalog (`modelCatalog.ts`), each with its own
+     selection logic: chat picks the largest model that fits comfortably in system RAM (VRAM
+     affects the *speed* expectation in the reasoning text, never the fit decision — CPU/RAM
+     offload always works, just slower, and a low-but-unreliable VRAM reading must never silently
+     shrink the pick); embedding does **not** default to the biggest model — `nomic-embed-text` is
+     the practical sweet spot unless memory is extremely tight (smaller) or there's comfortable
+     headroom beyond the chat model's own footprint (bigger, higher-quality options). Each pick is
+     compared against a runner-up with the reasoning spelled out, not just stated.
+   - Already-installed models (checked via each configured backend's own model list) are reused
+     and never re-suggested for download; nothing is auto-downloaded — pulling a recommended model
+     needs an explicit click (Settings → "Pull via Ollama").
+   - Re-run the probe/recommendation any time from Settings ("Reassess") — e.g. after
+     plugging in a GPU or freeing up RAM — rather than only once at first run.
 4. **Model acquisition.** User picks a model (recommended or their own choice) and it downloads
    through the chosen backend.
 5. **Tool scan.** Enumerate installed Kali tools, diff against the full Kali-Everything tool list,

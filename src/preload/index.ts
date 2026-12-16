@@ -6,6 +6,8 @@ import {
   type EmbeddingConfig,
   type HybridSearchHitDTO,
   type IndexBuildResultDTO,
+  type AdvisorResultDTO,
+  type PullModelResult,
 } from "../shared/ipc.js";
 import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
@@ -44,6 +46,8 @@ const api = {
     ipcRenderer.invoke(IPC.skillsWrite, id, instructions),
 
   recommendModel: (): Promise<ModelRecommendation> => ipcRenderer.invoke(IPC.recommendModel),
+  advisorRecommend: (): Promise<AdvisorResultDTO> => ipcRenderer.invoke(IPC.advisorRecommend),
+  pullOllamaModel: (model: string): Promise<PullModelResult> => ipcRenderer.invoke(IPC.pullOllamaModel, model),
   scanTools: (): Promise<ToolInstallStatus[]> => ipcRenderer.invoke(IPC.scanTools),
   installTools: (packageNames: string[]): Promise<string> => ipcRenderer.invoke(IPC.installTools, packageNames),
   updateAllTools: (): Promise<string> => ipcRenderer.invoke(IPC.updateAllTools),
