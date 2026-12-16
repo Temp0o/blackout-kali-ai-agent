@@ -1,0 +1,419 @@
+[
+  {
+    "name": "airmon-ng",
+    "category": "wireless",
+    "summary": "Part of the aircrack-ng suite that switches a Wi-Fi adapter into and out of monitor mode and lists wireless interfaces. It can also kill network services that interfere with monitor mode.",
+    "useCases": [
+      "Enable monitor mode on a wireless adapter",
+      "Kill interfering network services before capture",
+      "Identify adapter name, driver, and chipset",
+      "Return an adapter to managed mode after testing"
+    ],
+    "commands": [
+      {
+        "cmd": "airmon-ng",
+        "explanation": "Lists wireless interfaces with their driver and chipset, and shows whether the phy supports monitor mode. Run this first to get the adapter name.",
+        "example": "airmon-ng"
+      },
+      {
+        "cmd": "airmon-ng check kill",
+        "explanation": "Lists processes such as NetworkManager and wpa_supplicant that will interfere with monitor mode, then terminates them. Usually needed before capture on current Kali releases.",
+        "example": "airmon-ng check kill"
+      },
+      {
+        "cmd": "airmon-ng start <iface>",
+        "explanation": "Creates a monitor-mode interface on the adapter, typically named <iface>mon. Use the resulting interface name in airodump-ng, aireplay-ng, and other tools.",
+        "example": "airmon-ng start wlan0"
+      },
+      {
+        "cmd": "airmon-ng stop <iface>mon",
+        "explanation": "Removes the monitor-mode interface and returns the adapter to managed mode. Do this when the authorized test window is finished.",
+        "example": "airmon-ng stop wlan0mon"
+      }
+    ],
+    "related": ["airodump-ng", "aireplay-ng", "iw", "wifite"]
+  },
+  {
+    "name": "airodump-ng",
+    "category": "wireless",
+    "summary": "Passive 802.11 packet capture and survey tool from the aircrack-ng suite. It lists nearby access points and their clients, and writes captured frames such as WPA handshakes to capture files.",
+    "useCases": [
+      "Survey nearby access points, channels, and clients",
+      "Lock capture to one AP and channel",
+      "Capture WPA 4-way handshakes for offline cracking",
+      "Scan both 2.4 GHz and 5 GHz bands"
+    ],
+    "commands": [
+      {
+        "cmd": "airodump-ng <iface>",
+        "explanation": "Hops across channels and displays visible APs (BSSID, ENC, CH, PWR, ESSID) and the clients associated with them. Good first step for reconnaissance on an authorized network.",
+        "example": "airodump-ng wlan0mon"
+      },
+      {
+        "cmd": "airodump-ng -c <channel> --bssid <bssid> -w <prefix> <iface>",
+        "explanation": "Fixes the channel and filters on one AP while writing capture files named <prefix>-01.cap and related CSV files. This is the usual way to catch a handshake from a target you are authorized to test.",
+        "example": "airodump-ng -c 6 --bssid 00:11:22:33:44:55 -w labcap wlan0mon"
+      },
+      {
+        "cmd": "airodump-ng --band abg <iface>",
+        "explanation": "Scans 2.4 GHz and 5 GHz bands together. Requires an adapter that supports 5 GHz.",
+        "example": "airodump-ng --band abg wlan0mon"
+      },
+      {
+        "cmd": "airodump-ng --wps -w <prefix> <iface>",
+        "explanation": "Adds a WPS column to the AP list so you can see which networks advertise WPS before choosing a WPS test.",
+        "example": "airodump-ng --wps -w labcap wlan0mon"
+      }
+    ],
+    "related": ["airmon-ng", "aireplay-ng", "aircrack-ng", "kismet", "wash"]
+  },
+  {
+    "name": "aireplay-ng",
+    "category": "wireless",
+    "summary": "Packet injection tool from the aircrack-ng suite. It tests whether an adapter can inject frames and generates traffic such as fake authentication, ARP replays, and deauthentication frames used in lab and authorized assessments.",
+    "useCases": [
+      "Test whether the adapter can inject frames",
+      "Fake-authenticate to an AP in a lab to enable replay",
+      "Replay ARP requests to generate traffic for IV collection",
+      "Send deauthentication frames to force a handshake capture on authorized networks"
+    ],
+    "commands": [
+      {
+        "cmd": "aireplay-ng --test <iface>",
+        "explanation": "Runs an injection capability test against nearby APs. Use it to confirm the adapter and driver support injection before attempting other attacks.",
+        "example": "aireplay-ng --test wlan0mon"
+      },
+      {
+        "cmd": "aireplay-ng -1 0 -e <essid> -a <bssid> -h <mac> <iface>",
+        "explanation": "Performs a fake authentication with the AP so it will accept injected frames. Usually a prerequisite for ARP replay against WEP or certain WPA setups. Only on authorized lab networks.",
+        "example": "aireplay-ng -1 0 -e TestLab -a 00:11:22:33:44:55 -h 66:77:88:99:AA:BB wlan0mon"
+      },
+      {
+        "cmd": "aireplay-ng -3 -b <bssid> -h <mac> <iface>",
+        "explanation": "ARP request replay: captures an ARP request and re-injects it to generate new IVs quickly. Requires a prior fake authentication or an associated client MAC.",
+        "example": "aireplay-ng -3 -b 00:11:22:33:44:55 -h 66:77:88:99:AA:BB wlan0mon"
+      },
+      {
+        "cmd": "aireplay-ng -0 <count> -a <bssid> -c <client> <iface>",
+        "explanation": "Sends <count> deauthentication frames to a client so it reconnects and produces a handshake for airodump-ng to capture. Disruptive to live users, so use only on networks you have written authorization to test, with a scoped client and a small count.",
+        "example": "aireplay-ng -0 5 -a 00:11:22:33:44:55 -c 66:77:88:99:AA:BB wlan0mon"
+      }
+    ],
+    "related": ["airodump-ng", "airmon-ng", "aircrack-ng", "mdk4"]
+  },
+  {
+    "name": "aircrack-ng",
+    "category": "wireless",
+    "summary": "Key-recovery and capture-analysis tool from the aircrack-ng suite. It checks captured WEP IVs or WPA/WPA2 handshakes against a wordlist, and can convert captures to hashcat-compatible formats.",
+    "useCases": [
+      "Crack WPA/WPA2-PSK from a captured 4-way handshake",
+      "Run a dictionary attack against a capture file",
+      "Convert a .cap file to hccapx for hashcat",
+      "Filter a capture to a specific ESSID"
+    ],
+    "commands": [
+      {
+        "cmd": "aircrack-ng -w <wordlist> -b <bssid> <capfile>",
+        "explanation": "Runs a dictionary attack against the handshake for the given BSSID inside a capture file. Auto-detects WEP or WPA from the capture.",
+        "example": "aircrack-ng -w /usr/share/wordlists/rockyou.txt -b 00:11:22:33:44:55 labcap-01.cap"
+      },
+      {
+        "cmd": "aircrack-ng -a 2 -w <wordlist> -b <bssid> <capfile>",
+        "explanation": "Forces WPA/WPA2-PSK mode (-a 2) so the attack is not misdetected. Use it when the capture contains mixed frames.",
+        "example": "aircrack-ng -a 2 -w /usr/share/wordlists/rockyou.txt -b 00:11:22:33:44:55 labcap-01.cap"
+      },
+      {
+        "cmd": "aircrack-ng -e <essid> -w <wordlist> <capfile>",
+        "explanation": "Selects the target by ESSID instead of BSSID, useful when several APs share a capture file.",
+        "example": "aircrack-ng -e TestLab -w wordlist.txt labcap-01.cap"
+      },
+      {
+        "cmd": "aircrack-ng -J <outprefix> <capfile>",
+        "explanation": "Converts a WPA handshake capture to an hccapx file (<outprefix>.hccapx) so it can be cracked with hashcat. For newer hashcat workflows, hcxpcapngtool is usually preferred.",
+        "example": "aircrack-ng -J labhash labcap-01.cap"
+      }
+    ],
+    "related": ["hashcat", "hcxpcapngtool", "airodump-ng", "wifite"]
+  },
+  {
+    "name": "wifite",
+    "category": "wireless",
+    "summary": "Automated wireless auditing wrapper that chains aircrack-ng, reaver, bully, and hcxdumptool attacks against nearby WEP, WPA, and WPS networks. Useful for quick, repeatable audits and for learning what each underlying tool does.",
+    "useCases": [
+      "Automate handshake capture and cracking across many APs",
+      "Run PMKID capture without manual setup",
+      "Stop interfering processes before an audit",
+      "Crack WPA handshakes with a wordlist automatically"
+    ],
+    "commands": [
+      {
+        "cmd": "wifite --kill",
+        "explanation": "Kills processes that interfere with monitor mode before scanning. Equivalent in spirit to airmon-ng check kill.",
+        "example": "wifite --kill"
+      },
+      {
+        "cmd": "wifite -i <iface> --wpa --dict <wordlist>",
+        "explanation": "Targets only WPA networks and cracks captured handshakes against the given dictionary. Scope the run to networks in the written authorization.",
+        "example": "wifite -i wlan0mon --wpa --dict /usr/share/wordlists/rockyou.txt"
+      },
+      {
+        "cmd": "wifite -i <iface> --pmkid",
+        "explanation": "Attempts a clientless PMKID capture against WPA/WPA2 APs, which does not require a connected client for deauthentication.",
+        "example": "wifite -i wlan0mon --pmkid"
+      }
+    ],
+    "related": ["aircrack-ng", "reaver", "bully", "hcxdumptool"]
+  },
+  {
+    "name": "reaver",
+    "category": "wireless",
+    "summary": "WPS PIN attack tool that recovers the WPA/WPA2 passphrase by brute-forcing the 8-digit WPS PIN against an access point. It also supports the offline Pixie Dust attack against vulnerable WPS implementations.",
+    "useCases": [
+      "Test whether WPS is enabled and PIN-guessable",
+      "Run the offline Pixie Dust attack against vulnerable WPS",
+      "Pace online PIN attempts to avoid lockout",
+      "Recover a WPA passphrase after a successful WPS PIN"
+    ],
+    "commands": [
+      {
+        "cmd": "reaver -i <iface> -b <bssid> -vv",
+        "explanation": "Runs the online WPS PIN brute force against the AP with verbose output. Slow, and many APs lock WPS after repeated failures, so only use on authorized targets.",
+        "example": "reaver -i wlan0mon -b 00:11:22:33:44:55 -vv"
+      },
+      {
+        "cmd": "reaver -i <iface> -b <bssid> -c <channel> -K 1 -vv",
+        "explanation": "Runs the Pixie Dust attack (-K 1), an offline check of the WPS nonces that succeeds quickly on vulnerable implementations. Fixing the channel avoids hop delays.",
+        "example": "reaver -i wlan0mon -b 00:11:22:33:44:55 -c 6 -K 1 -vv"
+      },
+      {
+        "cmd": "reaver -i <iface> -b <bssid> -c <channel> -d <seconds> -vv",
+        "explanation": "Adds a delay between PIN attempts to reduce the chance of triggering WPS lockout on a target that is in scope.",
+        "example": "reaver -i wlan0mon -b 00:11:22:33:44:55 -c 6 -d 5 -vv"
+      }
+    ],
+    "related": ["bully", "wash", "pixiewps", "wifite"]
+  },
+  {
+    "name": "bully",
+    "category": "wireless",
+    "summary": "Independent WPS brute-force tool that performs the same class of WPS PIN attack as reaver, written as a separate implementation. Useful as an alternative when reaver misbehaves with a particular chipset or AP.",
+    "useCases": [
+      "Run a WPS PIN attack when reaver fails on a given AP",
+      "Test a specific WPS PIN during an audit",
+      "Increase output detail to troubleshoot WPS handling",
+      "Confirm WPS PIN exposure on an authorized target"
+    ],
+    "commands": [
+      {
+        "cmd": "bully -b <bssid> -c <channel> <iface>",
+        "explanation": "Runs the WPS PIN brute force against the given BSSID on a fixed channel. Only against networks with written authorization, since repeated attempts can lock WPS.",
+        "example": "bully -b 00:11:22:33:44:55 -c 6 wlan0mon"
+      },
+      {
+        "cmd": "bully -b <bssid> -c <channel> -v 3 <iface>",
+        "explanation": "Same attack with maximum verbosity, which shows each PIN attempt and the AP's response. Useful for diagnosing why an attack stalls.",
+        "example": "bully -b 00:11:22:33:44:55 -c 6 -v 3 wlan0mon"
+      },
+      {
+        "cmd": "bully -b <bssid> -c <channel> -p <pin> <iface>",
+        "explanation": "Tests one specific WPS PIN instead of brute-forcing. Used to verify a known or suspected PIN during an authorized review.",
+        "example": "bully -b 00:11:22:33:44:55 -c 6 -p 12345670 wlan0mon"
+      }
+    ],
+    "related": ["reaver", "wash", "pixiewps"]
+  },
+  {
+    "name": "wash",
+    "category": "wireless",
+    "summary": "WPS discovery tool from the reaver package. It scans for access points that advertise WPS, reports WPS version and lock state, and can parse existing capture files for WPS information.",
+    "useCases": [
+      "Find access points with WPS enabled",
+      "Check whether a WPS AP is locked before attacking",
+      "Extract WPS details from an existing capture",
+      "Limit a WPS scan to one channel"
+    ],
+    "commands": [
+      {
+        "cmd": "wash -i <iface>",
+        "explanation": "Scans all channels for APs advertising WPS and shows the WPS version, lock status, and manufacturer. Run before reaver or bully to choose targets.",
+        "example": "wash -i wlan0mon"
+      },
+      {
+        "cmd": "wash -i <iface> -c <channel>",
+        "explanation": "Limits the WPS scan to a single channel for faster, more focused discovery.",
+        "example": "wash -i wlan0mon -c 6"
+      },
+      {
+        "cmd": "wash -f <capfile>",
+        "explanation": "Reads WPS information from a previously captured file instead of scanning live. Useful for reviewing captures offline.",
+        "example": "wash -f labcap-01.cap"
+      }
+    ],
+    "related": ["reaver", "bully", "airodump-ng"]
+  },
+  {
+    "name": "hcxdumptool",
+    "category": "wireless",
+    "summary": "Capture tool from the hcxtools project that collects PMKID and EAPOL frames from WPA/WPA2 access points using a monitor-mode adapter. It writes pcapng files that hcxpcapngtool converts for hashcat.",
+    "useCases": [
+      "Capture PMKIDs without a connected client",
+      "Capture EAPOL handshakes for hashcat",
+      "Scope capture to an authorized list of APs",
+      "Monitor capture status during a test"
+    ],
+    "commands": [
+      {
+        "cmd": "hcxdumptool -i <iface> -o <out.pcapng> --enable_status=1",
+        "explanation": "Starts a basic capture into a pcapng file and prints status information. The status bitmask controls how much output is shown.",
+        "example": "hcxdumptool -i wlan0mon -o labcap.pcapng --enable_status=1"
+      },
+      {
+        "cmd": "hcxdumptool -i <iface> -o <out.pcapng> --active_beacon --enable_status=15",
+        "explanation": "Sends active beacons to prompt APs and clients to respond, increasing the chance of collecting PMKIDs and EAPOL frames. Use with the verbose status bitmask.",
+        "example": "hcxdumptool -i wlan0mon -o pmkid.pcapng --active_beacon --enable_status=15"
+      },
+      {
+        "cmd": "hcxdumptool -i <iface> -o <out.pcapng> --filterlist_ap=<file> --filtermode=2",
+        "explanation": "Restricts capture to the BSSIDs in the list file (filtermode 2 means include only those). Use this to keep a test inside the written scope.",
+        "example": "hcxdumptool -i wlan0mon -o scoped.pcapng --filterlist_ap=scope.txt --filtermode=2"
+      }
+    ],
+    "related": ["hcxpcapngtool", "hashcat", "wifite", "airodump-ng"]
+  },
+  {
+    "name": "hcxpcapngtool",
+    "category": "wireless",
+    "summary": "Converter from the hcxtools project that extracts PMKID and EAPOL handshake material from pcap and pcapng captures into the hashcat 22000 format. It also writes ESSID and identity lists for use in attacks.",
+    "useCases": [
+      "Convert captures to hashcat mode 22000 hashes",
+      "Extract ESSID lists from captures",
+      "Summarize what a capture file contains",
+      "Pull EAP identities and usernames from enterprise captures"
+    ],
+    "commands": [
+      {
+        "cmd": "hcxpcapngtool -o <out.hc22000> <capfile>",
+        "explanation": "Converts PMKID and EAPOL material in the capture into a hashcat-ready 22000-format file. This is the standard step between capture and cracking.",
+        "example": "hcxpcapngtool -o labhash.hc22000 labcap.pcapng"
+      },
+      {
+        "cmd": "hcxpcapngtool -o <out.hc22000> -E <essidlist> <capfile>",
+        "explanation": "Converts the capture and also writes a list of ESSIDs found, which can feed a targeted wordlist or scope review.",
+        "example": "hcxpcapngtool -o labhash.hc22000 -E essidlist.txt labcap.pcapng"
+      },
+      {
+        "cmd": "hcxpcapngtool -o <out.hc22000> -I <identitylist> -U <usernamelist> <capfile>",
+        "explanation": "Converts an enterprise (EAP) capture and writes identity and username lists extracted from it. Useful when reviewing 802.1X configurations.",
+        "example": "hcxpcapngtool -o eaphash.hc22000 -I identities.txt -U usernames.txt labcap.pcapng"
+      },
+      {
+        "cmd": "hcxpcapngtool --info=stdout <capfile>",
+        "explanation": "Prints a summary of the networks, PMKIDs, and handshakes in a capture without writing a hash file. Good for checking whether a capture is worth converting.",
+        "example": "hcxpcapngtool --info=stdout labcap.pcapng"
+      }
+    ],
+    "related": ["hcxdumptool", "hashcat", "aircrack-ng"]
+  },
+  {
+    "name": "hashcat",
+    "category": "wireless",
+    "summary": "GPU-accelerated password recovery tool. For wireless work it cracks WPA-PBKDF2-PMKID+EAPOL hashes (mode 22000) captured by hcxdumptool, hcxpcapngtool, or aircrack-ng conversions.",
+    "useCases": [
+      "Crack WPA/WPA2-PSK hashes with a wordlist",
+      "Apply rule-based mutations to a wordlist",
+      "Run a numeric mask attack against a passphrase policy",
+      "Display recovered passwords from previous runs"
+    ],
+    "commands": [
+      {
+        "cmd": "hashcat -m 22000 <hashfile> <wordlist>",
+        "explanation": "Dictionary attack against WPA-PBKDF2 hashes in mode 22000. Covers both PMKID and EAPOL hashes produced by hcxpcapngtool.",
+        "example": "hashcat -m 22000 labhash.hc22000 /usr/share/wordlists/rockyou.txt"
+      },
+      {
+        "cmd": "hashcat -m 22000 <hashfile> <wordlist> -r <rulefile>",
+        "explanation": "Applies hashcat rules to each wordlist entry, expanding coverage with common mutations such as case changes and appended digits.",
+        "example": "hashcat -m 22000 labhash.hc22000 /usr/share/wordlists/rockyou.txt -r /usr/share/hashcat/rules/best64.rule"
+      },
+      {
+        "cmd": "hashcat -m 22000 <hashfile> -a 3 <mask>",
+        "explanation": "Brute-force mask attack. The example tries all 8-digit numeric passphrases, which is a useful test when a site policy suggests numeric-only keys. Keep the mask quoted so the shell does not expand it.",
+        "example": "hashcat -m 22000 labhash.hc22000 -a 3 '?d?d?d?d?d?d?d?d'"
+      },
+      {
+        "cmd": "hashcat -m 22000 <hashfile> --show",
+        "explanation": "Shows passwords already recovered for the hashes in the file from the potfile, without running a new attack.",
+        "example": "hashcat -m 22000 labhash.hc22000 --show"
+      }
+    ],
+    "related": ["hcxpcapngtool", "aircrack-ng", "john"]
+  },
+  {
+    "name": "hostapd",
+    "category": "wireless",
+    "summary": "Host access point daemon that turns a wireless adapter into an access point, configured through a config file. In security testing it is used to build controlled lab APs and rogue or evil-twin access points for client-side and captive-portal assessments.",
+    "useCases": [
+      "Build a controlled lab access point for testing clients",
+      "Stand up an authorized evil-twin test for client-behavior assessment",
+      "Debug AP and client association handling",
+      "List stations connected to a running AP"
+    ],
+    "commands": [
+      {
+        "cmd": "hostapd <conffile>",
+        "explanation": "Starts the access point in the foreground using the given configuration file, which defines the interface, SSID, channel, and security mode. Keep test SSIDs and passphrases clearly labelled as lab values.",
+        "example": "hostapd /etc/hostapd/lab-ap.conf"
+      },
+      {
+        "cmd": "hostapd -B <conffile>",
+        "explanation": "Starts the access point as a background daemon so other tools can run alongside it.",
+        "example": "hostapd -B /etc/hostapd/lab-ap.conf"
+      },
+      {
+        "cmd": "hostapd -dd <conffile>",
+        "explanation": "Starts the access point with maximum debug output, which shows association, authentication, and 4-way handshake events. Use it to troubleshoot a lab AP.",
+        "example": "hostapd -dd /etc/hostapd/lab-ap.conf"
+      },
+      {
+        "cmd": "hostapd_cli -i <iface> all_sta",
+        "explanation": "Queries a running hostapd instance over its control socket and lists all stations currently associated with the AP.",
+        "example": "hostapd_cli -i wlan0 all_sta"
+      }
+    ],
+    "related": ["mdk4", "dnsmasq", "airbase-ng", "wifiphisher"]
+  },
+  {
+    "name": "mdk4",
+    "category": "wireless",
+    "summary": "Wireless test framework for 802.11 protocol testing. It generates beacon floods, deauthentication, and authentication frames to test how APs and clients handle abnormal traffic. Its modes are disruptive and must only be run inside authorized lab or scoped test environments.",
+    "useCases": [
+      "Test AP resilience to beacon flooding in a lab",
+      "Test client handling of deauthentication frames in a lab",
+      "Test AP handling of authentication floods",
+      "Generate SSID lists for beacon-flood testing"
+    ],
+    "commands": [
+      {
+        "cmd": "mdk4 <iface> b -n <ssid> -c <channel>",
+        "explanation": "Beacon flood mode that broadcasts fake beacons for one SSID on a channel, which shows how scanning clients and monitoring tools respond. Lab use only.",
+        "example": "mdk4 wlan0mon b -n TestLab -c 6"
+      },
+      {
+        "cmd": "mdk4 <iface> b -f <ssidlist> -c <channel>",
+        "explanation": "Beacon flood mode using many SSIDs from a file, useful for stressing scan-result handling in a lab.",
+        "example": "mdk4 wlan0mon b -f ssids.txt -c 6"
+      },
+      {
+        "cmd": "mdk4 <iface> d -B <bssid> -c <channel>",
+        "explanation": "Deauthentication mode scoped to one BSSID on a channel. Disrupts every client of that AP, so use only inside an authorized lab or written test window.",
+        "example": "mdk4 wlan0mon d -B 00:11:22:33:44:55 -c 6"
+      },
+      {
+        "cmd": "mdk4 <iface> a -a <bssid>",
+        "explanation": "Authentication flood against one AP to test its handling of many simultaneous authentication requests. Lab use only.",
+        "example": "mdk4 wlan0mon a -a 00:11:22:33:44:55"
+      }
+    ],
+    "related": ["aireplay-ng", "airodump-ng", "hostapd"]
+  }
+]

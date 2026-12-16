@@ -1,0 +1,471 @@
+[
+  {
+    "name": "volatility3",
+    "category": "forensics-reversing",
+    "summary": "Python memory-forensics framework for analyzing RAM images from Windows, Linux, and macOS systems. Used to enumerate processes, network connections, loaded modules, and injected code from a memory dump.",
+    "useCases": [
+      "Analyze a RAM capture from an incident",
+      "Enumerate running processes and parent/child relationships",
+      "Identify network connections at time of capture",
+      "Detect injected or hidden code in process memory",
+      "Dump suspicious process memory or executables for analysis"
+    ],
+    "commands": [
+      {
+        "cmd": "vol -f <memory.raw> windows.info",
+        "explanation": "Identifies the OS build, kernel base, and architecture of a Windows memory image. Run this first to confirm the image is parseable and to pick the correct profile-equivalent symbols.",
+        "example": "vol -f memdump.raw windows.info"
+      },
+      {
+        "cmd": "vol -f <memory.raw> windows.pslist",
+        "explanation": "Lists processes from the active process list. Compare against windows.psscan to spot unlinked or hidden processes.",
+        "example": "vol -f memdump.raw windows.pslist"
+      },
+      {
+        "cmd": "vol -f <memory.raw> windows.psscan",
+        "explanation": "Scans raw memory for EPROCESS structures, which can reveal terminated or DKOM-hidden processes that pslist misses.",
+        "example": "vol -f memdump.raw windows.psscan"
+      },
+      {
+        "cmd": "vol -f <memory.raw> windows.netscan",
+        "explanation": "Scans for network sockets and connections, showing owning PID, local and remote addresses, and state.",
+        "example": "vol -f memdump.raw windows.netscan"
+      },
+      {
+        "cmd": "vol -f <memory.raw> windows.malfind --pid <pid> --dump",
+        "explanation": "Finds memory regions with suspicious protections (for example RWX private pages with PE headers) for a given process and dumps them to the output directory.",
+        "example": "vol -f memdump.raw windows.malfind --pid 4120 --dump"
+      },
+      {
+        "cmd": "vol -f <memory.raw> linux.pslist",
+        "explanation": "Lists Linux processes from the task list when analyzing a memory image taken from a Linux host. Requires a matching kernel symbol table to be available.",
+        "example": "vol -f linux_mem.lime linux.pslist"
+      }
+    ],
+    "related": ["bulk_extractor", "sleuthkit", "foremost"]
+  },
+  {
+    "name": "binwalk",
+    "category": "forensics-reversing",
+    "summary": "Firmware and binary analysis tool that scans files for embedded file signatures, compressed archives, and filesystems, and can carve and extract them. Also computes entropy to locate encrypted or compressed regions.",
+    "useCases": [
+      "Identify embedded filesystems and archives inside firmware images",
+      "Extract compressed or packed payloads from a blob",
+      "Locate encrypted or compressed regions using entropy",
+      "Recursively unpack nested firmware layers"
+    ],
+    "commands": [
+      {
+        "cmd": "binwalk <file>",
+        "explanation": "Performs a signature scan and prints the offsets and descriptions of detected embedded files and formats. Read-only, so it is a safe first pass.",
+        "example": "binwalk router_firmware.bin"
+      },
+      {
+        "cmd": "binwalk -e <file>",
+        "explanation": "Signature scan plus extraction of recognized embedded files into an extraction directory next to the input.",
+        "example": "binwalk -e router_firmware.bin"
+      },
+      {
+        "cmd": "binwalk -Me <file>",
+        "explanation": "Recursively extracts matryoshka-style nested archives and filesystems, descending into each extracted result.",
+        "example": "binwalk -Me router_firmware.bin"
+      },
+      {
+        "cmd": "binwalk -E <file>",
+        "explanation": "Plots entropy across the file. Flat high entropy suggests compression or encryption; low entropy suggests padding or plain data.",
+        "example": "binwalk -E firmware.bin"
+      },
+      {
+        "cmd": "binwalk -B <file>",
+        "explanation": "Runs only the signature scan without extraction, useful for mapping offsets before carving manually with dd.",
+        "example": "binwalk -B firmware.bin"
+      }
+    ],
+    "related": ["foremost", "strings", "file"]
+  },
+  {
+    "name": "foremost",
+    "category": "forensics-reversing",
+    "summary": "File carving tool that recovers files from raw disk images or memory dumps by matching header and footer signatures. Useful when filesystem metadata is damaged or deleted.",
+    "useCases": [
+      "Recover deleted files from a raw disk image",
+      "Carve specific file types from unallocated space",
+      "Recover files from a corrupted or unmountable filesystem",
+      "Pull artifacts out of a memory dump or raw capture"
+    ],
+    "commands": [
+      {
+        "cmd": "foremost -i <image> -o <outdir>",
+        "explanation": "Carves all file types foremost knows about from the image into the output directory. Creates the directory if it does not exist.",
+        "example": "foremost -i disk.img -o carved_out"
+      },
+      {
+        "cmd": "foremost -t <types> -i <image> -o <outdir>",
+        "explanation": "Limits carving to a comma-separated list of types, which is faster and produces less noise than a full carve.",
+        "example": "foremost -t jpeg,pdf,zip -i disk.img -o carved_out"
+      },
+      {
+        "cmd": "foremost -T -i <image> -o <outdir>",
+        "explanation": "Writes output into a new timestamped subdirectory so repeated runs do not overwrite earlier results.",
+        "example": "foremost -T -i disk.img -o carved_out"
+      },
+      {
+        "cmd": "foremost -q -t <types> -i <image> -o <outdir>",
+        "explanation": "Quick mode, which only checks sector-aligned headers. Much faster on large images where files are expected to start on block boundaries.",
+        "example": "foremost -q -t png,gif -i disk.img -o quick_carve"
+      },
+      {
+        "cmd": "foremost -c <foremost.conf> -i <image> -o <outdir>",
+        "explanation": "Uses a custom configuration file to add or adjust carving signatures for file types not in the default set.",
+        "example": "foremost -c /etc/foremost.conf -i disk.img -o custom_carve"
+      }
+    ],
+    "related": ["binwalk", "bulk_extractor", "sleuthkit"]
+  },
+  {
+    "name": "exiftool",
+    "category": "forensics-reversing",
+    "summary": "Perl-based utility for reading, writing, and stripping metadata across a very wide range of file formats, including images, documents, audio, and video. A standard tool for metadata and provenance analysis.",
+    "useCases": [
+      "Extract EXIF, GPS, and device metadata from images",
+      "Review document author, revision, and timestamp fields",
+      "Batch-export metadata from a directory of files to CSV",
+      "Strip metadata from a copy of a file before sharing"
+    ],
+    "commands": [
+      {
+        "cmd": "exiftool <file>",
+        "explanation": "Prints the full set of metadata tags for a file in human-readable form. The default starting point for any metadata review.",
+        "example": "exiftool suspect_photo.jpg"
+      },
+      {
+        "cmd": "exiftool -G1 -a -s <file>",
+        "explanation": "Shows every tag with its group name and tag name, including duplicates. Useful when the same field is written by multiple tools.",
+        "example": "exiftool -G1 -a -s suspect_photo.jpg"
+      },
+      {
+        "cmd": "exiftool -gps:all <file>",
+        "explanation": "Limits output to GPS tags, which is the quickest way to check whether an image carries location data.",
+        "example": "exiftool -gps:all suspect_photo.jpg"
+      },
+      {
+        "cmd": "exiftool -r -csv <dir> > metadata.csv",
+        "explanation": "Recursively extracts metadata from every file in a directory tree and writes one CSV for spreadsheet or timeline work.",
+        "example": "exiftool -r -csv ./evidence > metadata.csv"
+      },
+      {
+        "cmd": "exiftool -all= -o <clean_copy> <file>",
+        "explanation": "Writes a stripped copy of the file with all metadata removed, leaving the original untouched. Use -o rather than overwriting evidence in place.",
+        "example": "exiftool -all= -o photo_clean.jpg suspect_photo.jpg"
+      }
+    ],
+    "related": ["strings", "file", "binwalk"]
+  },
+  {
+    "name": "radare2",
+    "category": "forensics-reversing",
+    "summary": "Command-line reverse-engineering framework for disassembling, analyzing, patching, and debugging binaries. Its rabin2 companion extracts headers, imports, and strings from executables.",
+    "useCases": [
+      "Disassemble and analyze an unknown ELF or PE binary",
+      "List functions, imports, and exports for triage",
+      "Extract strings and sections from a binary without running it",
+      "Debug a binary interactively from the command line"
+    ],
+    "commands": [
+      {
+        "cmd": "r2 -A <binary>",
+        "explanation": "Opens the binary and runs full automatic analysis on startup, which identifies functions and cross-references before you begin inspecting.",
+        "example": "r2 -A ./sample.elf"
+      },
+      {
+        "cmd": "r2 -qc 'aaa; afl' <binary>",
+        "explanation": "Runs analysis, lists all discovered functions, and exits. Good for a non-interactive function inventory that can be piped to a file.",
+        "example": "r2 -qc 'aaa; afl' ./sample.elf"
+      },
+      {
+        "cmd": "r2 -qc 'aaa; pdf @ main' <binary>",
+        "explanation": "Disassembles the main function after analysis. Replace main with any function name or address from afl.",
+        "example": "r2 -qc 'aaa; pdf @ main' ./sample.elf"
+      },
+      {
+        "cmd": "rabin2 -I <binary>",
+        "explanation": "Prints binary metadata such as architecture, bits, endianness, stripped status, and compiler information.",
+        "example": "rabin2 -I ./sample.exe"
+      },
+      {
+        "cmd": "rabin2 -i <binary>",
+        "explanation": "Lists imported symbols. Imports such as networking or crypto APIs are a fast way to guess capabilities.",
+        "example": "rabin2 -i ./sample.exe"
+      },
+      {
+        "cmd": "r2 -d <binary>",
+        "explanation": "Starts the binary under radare2's debugger so you can step through execution and inspect registers and memory.",
+        "example": "r2 -d ./sample.elf"
+      }
+    ],
+    "related": ["ghidra", "gdb", "strings"]
+  },
+  {
+    "name": "ghidra",
+    "category": "forensics-reversing",
+    "summary": "NSA-released software reverse-engineering suite with a decompiler, disassembler, and scripting engine. Its headless analyzer runs the same analysis without the GUI, which suits batch triage.",
+    "useCases": [
+      "Decompile a binary to pseudo-C for logic review",
+      "Batch-analyze many samples with headless mode",
+      "Automate repetitive analysis with Ghidra scripts",
+      "Review cross-references and data flow in unfamiliar code"
+    ],
+    "commands": [
+      {
+        "cmd": "analyzeHeadless <project_dir> <project_name> -import <binary> -overwrite",
+        "explanation": "Imports the binary into a new Ghidra project and runs default auto-analysis without opening the GUI. Use -overwrite to replace a prior import with the same name.",
+        "example": "analyzeHeadless ./ghidra_proj Triage -import ./sample.exe -overwrite"
+      },
+      {
+        "cmd": "analyzeHeadless <project_dir> <project_name> -import <binary> -postScript <script.py>",
+        "explanation": "Runs a Ghidra script after import and analysis, for example to dump function lists or decompiled output to a file.",
+        "example": "analyzeHeadless ./ghidra_proj Triage -import ./sample.exe -postScript ExportFunctions.py"
+      },
+      {
+        "cmd": "analyzeHeadless <project_dir> <project_name> -process <program_name> -noanalysis -postScript <script.py>",
+        "explanation": "Re-runs a script against an already-imported program in an existing project without re-importing or re-analyzing it.",
+        "example": "analyzeHeadless ./ghidra_proj Triage -process sample.exe -noanalysis -postScript ExportFunctions.py"
+      },
+      {
+        "cmd": "analyzeHeadless <project_dir> <project_name> -import <binary> -deleteProject",
+        "explanation": "Imports, analyzes, and then deletes the temporary project. Useful for one-off triage where you only want script output.",
+        "example": "analyzeHeadless /tmp/ghidra_tmp Scratch -import ./sample.elf -postScript ExportFunctions.py -deleteProject"
+      }
+    ],
+    "related": ["radare2", "gdb", "rabin2"]
+  },
+  {
+    "name": "gdb",
+    "category": "forensics-reversing",
+    "summary": "GNU debugger for stepping through and inspecting native binaries. With the PEDA extension (gdb-peda) it adds exploit-development helpers such as checksec, cyclic patterns, and memory-layout views.",
+    "useCases": [
+      "Step through a binary to understand runtime behavior",
+      "Attach to a running process and inspect its memory",
+      "Check binary hardening before exploit work",
+      "Compute buffer offsets using cyclic patterns"
+    ],
+    "commands": [
+      {
+        "cmd": "gdb -q <binary>",
+        "explanation": "Starts gdb quietly on the binary without the banner. Use break, run, and step from the prompt to walk through execution.",
+        "example": "gdb -q ./vuln_lab"
+      },
+      {
+        "cmd": "gdb -q -p <pid>",
+        "explanation": "Attaches to an already running process for live inspection. Requires ptrace permission and should be used only on processes you are authorized to analyze.",
+        "example": "gdb -q -p 2231"
+      },
+      {
+        "cmd": "gdb -batch -ex 'disassemble main' <binary>",
+        "explanation": "Runs a single gdb command non-interactively and exits. Good for scripted disassembly dumps.",
+        "example": "gdb -batch -ex 'disassemble main' ./vuln_lab"
+      },
+      {
+        "cmd": "gdb -q <binary>  # then: checksec",
+        "explanation": "With gdb-peda loaded, checksec reports RELRO, stack canary, NX, PIE, and RPATH status for the binary.",
+        "example": "gdb -q ./vuln_lab -ex 'checksec'"
+      },
+      {
+        "cmd": "gdb -q <binary>  # then: pattern create 200 / pattern offset <value>",
+        "explanation": "PEDA cyclic-pattern helpers. Generate a unique pattern to feed a crashing input, then look up the offset where a register value falls in that pattern.",
+        "example": "gdb -q ./vuln_lab -ex 'pattern create 200'"
+      }
+    ],
+    "related": ["radare2", "ghidra", "strace"]
+  },
+  {
+    "name": "strings",
+    "category": "forensics-reversing",
+    "summary": "Extracts printable character sequences from binary files, and is paired with file to identify a file's true type from its contents rather than its extension. Together they are a first-pass triage for unknown artifacts.",
+    "useCases": [
+      "Quick triage of an unknown binary for URLs, paths, or keys",
+      "Find UTF-16 strings in Windows executables",
+      "Identify the true format of a file with a misleading extension",
+      "Scan a dump for readable credentials or configuration text"
+    ],
+    "commands": [
+      {
+        "cmd": "strings -n <min_len> <file>",
+        "explanation": "Prints sequences of at least the given length. Raising the minimum length cuts noise from short random byte runs.",
+        "example": "strings -n 8 ./sample.bin"
+      },
+      {
+        "cmd": "strings -el <file>",
+        "explanation": "Searches for 16-bit little-endian strings, which is how many Windows binaries store text.",
+        "example": "strings -el ./sample.exe"
+      },
+      {
+        "cmd": "strings -a -t x <file>",
+        "explanation": "Scans the whole file, not just initialized data sections, and prints each match's hexadecimal offset for correlation with a disassembler or hex editor.",
+        "example": "strings -a -t x ./dump.bin"
+      },
+      {
+        "cmd": "file -b <file>",
+        "explanation": "Prints the detected file type using magic-number checks, with the filename omitted. Use it to spot mismatches between extension and content.",
+        "example": "file -b suspicious.jpg"
+      },
+      {
+        "cmd": "file -i <file>",
+        "explanation": "Prints the MIME type detected from file contents, useful for scripts that route files by type.",
+        "example": "file -i suspicious.jpg"
+      }
+    ],
+    "related": ["binwalk", "exiftool", "radare2"]
+  },
+  {
+    "name": "steghide",
+    "category": "forensics-reversing",
+    "summary": "Steganography tool that hides data inside JPEG, BMP, WAV, and AU files, and can extract it given the right passphrase. Used in CTF work and to test whether suspect media carries hidden payloads.",
+    "useCases": [
+      "Check whether an image or audio file contains embedded data",
+      "Extract a hidden payload when the passphrase is known",
+      "Embed a file into a cover image in a controlled lab",
+      "Assess a suspect file during content review"
+    ],
+    "commands": [
+      {
+        "cmd": "steghide info <file>",
+        "explanation": "Reports the cover format and whether steghide detects embedded data. It prompts for a passphrase to check, so it does not reveal the payload itself.",
+        "example": "steghide info suspect.jpg"
+      },
+      {
+        "cmd": "steghide extract -sf <file> -p <passphrase>",
+        "explanation": "Extracts embedded data from the stego file using the passphrase. Omit -p to be prompted, or pass an empty string to test for unprotected payloads.",
+        "example": "steghide extract -sf suspect.jpg -p \"\""
+      },
+      {
+        "cmd": "steghide extract -sf <file> -p <passphrase> -xf <outfile>",
+        "explanation": "Extracts the payload to a specified output file instead of its embedded filename.",
+        "example": "steghide extract -sf suspect.jpg -p secret123 -xf recovered.txt"
+      },
+      {
+        "cmd": "steghide embed -cf <cover> -ef <payload> -p <passphrase>",
+        "explanation": "Embeds a payload file into a cover file. Intended for building lab test fixtures, not for hiding data in evidence.",
+        "example": "steghide embed -cf cover.jpg -ef notes.txt -p testpass"
+      }
+    ],
+    "related": ["binwalk", "exiftool", "strings"]
+  },
+  {
+    "name": "tshark",
+    "category": "forensics-reversing",
+    "summary": "Command-line version of Wireshark for capturing and dissecting network traffic. Its filters, field extraction, and follow-stream statistics make it suitable for scripted packet analysis of pcap files.",
+    "useCases": [
+      "Filter a capture for specific protocols or hosts",
+      "Extract fields such as HTTP hosts and URIs for triage",
+      "Follow a TCP or HTTP stream to read its contents",
+      "Summarize protocol hierarchy and conversations in a capture"
+    ],
+    "commands": [
+      {
+        "cmd": "tshark -r <capture.pcapng> -q -z io,phs",
+        "explanation": "Reads a capture and prints the protocol hierarchy statistics without per-packet output. Good first look at what traffic is present.",
+        "example": "tshark -r incident.pcapng -q -z io,phs"
+      },
+      {
+        "cmd": "tshark -r <capture.pcapng> -Y '<display_filter>'",
+        "explanation": "Applies a Wireshark display filter and prints matching packets. Display filters use Wireshark syntax, not BPF.",
+        "example": "tshark -r incident.pcapng -Y 'http.request'"
+      },
+      {
+        "cmd": "tshark -r <capture.pcapng> -Y 'http.request' -T fields -e http.host -e http.request.uri",
+        "explanation": "Extracts the requested host and URI for every HTTP request as tab-separated fields, which is easy to sort and count.",
+        "example": "tshark -r incident.pcapng -Y 'http.request' -T fields -e http.host -e http.request.uri"
+      },
+      {
+        "cmd": "tshark -r <capture.pcapng> -q -z follow,tcp,ascii,<stream_index>",
+        "explanation": "Prints the reassembled ASCII payload of one TCP stream, identified by its stream index.",
+        "example": "tshark -r incident.pcapng -q -z follow,tcp,ascii,0"
+      },
+      {
+        "cmd": "tshark -r <capture.pcapng> -q -z conv,ip",
+        "explanation": "Summarizes IP conversations with packet and byte counts, which helps spot unusually chatty hosts.",
+        "example": "tshark -r incident.pcapng -q -z conv,ip"
+      },
+      {
+        "cmd": "tshark -i <interface> -a duration:<seconds> -w <out.pcapng>",
+        "explanation": "Captures live traffic on an interface for a fixed duration and writes it to a file. Capture only on networks you are authorized to monitor.",
+        "example": "tshark -i eth0 -a duration:60 -w sample.pcapng"
+      }
+    ],
+    "related": ["wireshark", "zeek", "tcpdump"]
+  },
+  {
+    "name": "bulk_extractor",
+    "category": "forensics-reversing",
+    "summary": "Scans a disk image, file, or directory in parallel and extracts features such as email addresses, URLs, credit-card-like numbers, and EXIF data without parsing the filesystem. Results are written to feature files for review.",
+    "useCases": [
+      "Pull email addresses and URLs from a disk image quickly",
+      "Find artifacts in unallocated or damaged regions",
+      "Run a targeted subset of scanners to reduce noise",
+      "Produce feature files for correlation with other tooling"
+    ],
+    "commands": [
+      {
+        "cmd": "bulk_extractor -o <outdir> <image>",
+        "explanation": "Runs all default scanners against the image and writes feature files and a histogram summary into the output directory. The output directory must not already exist.",
+        "example": "bulk_extractor -o be_out disk.img"
+      },
+      {
+        "cmd": "bulk_extractor -o <outdir> -x all -e email -e url <image>",
+        "explanation": "Disables every scanner, then enables only the email and URL scanners. Keeps output small when you need specific artifact types.",
+        "example": "bulk_extractor -o be_out -x all -e email -e url disk.img"
+      },
+      {
+        "cmd": "bulk_extractor -o <outdir> -j <threads> <image>",
+        "explanation": "Sets the number of worker threads, which speeds up scans on multi-core systems.",
+        "example": "bulk_extractor -o be_out -j 8 disk.img"
+      },
+      {
+        "cmd": "bulk_extractor -o <outdir> -e exif <dir>",
+        "explanation": "Runs only the EXIF scanner over a directory of recovered files, useful after carving with another tool.",
+        "example": "bulk_extractor -o exif_out -e exif ./carved_out"
+      }
+    ],
+    "related": ["foremost", "volatility3", "sleuthkit"]
+  },
+  {
+    "name": "sleuthkit",
+    "category": "forensics-reversing",
+    "summary": "Command-line suite (fls, icat, mmls, istat, and related tools) for inspecting partitions, filesystems, and file metadata in disk images. It is the engine behind Autopsy and is used for non-destructive filesystem analysis.",
+    "useCases": [
+      "Enumerate partitions in a disk image",
+      "List files, including deleted entries, in a filesystem",
+      "Recover a file by its inode without mounting the image",
+      "Build a timeline body file from filesystem metadata"
+    ],
+    "commands": [
+      {
+        "cmd": "mmls <image>",
+        "explanation": "Displays the partition table layout of a disk image, including sector offsets needed by other Sleuth Kit tools.",
+        "example": "mmls disk.img"
+      },
+      {
+        "cmd": "fls -r -o <sector_offset> <image>",
+        "explanation": "Recursively lists files and directories in the filesystem starting at the given partition offset. Deleted entries are marked with an asterisk.",
+        "example": "fls -r -o 2048 disk.img"
+      },
+      {
+        "cmd": "istat -o <sector_offset> <image> <inode>",
+        "explanation": "Shows metadata for one inode, including MAC times, size, and data block addresses.",
+        "example": "istat -o 2048 disk.img 1234"
+      },
+      {
+        "cmd": "icat -o <sector_offset> <image> <inode> > <outfile>",
+        "explanation": "Writes the contents of an inode to stdout, which can be redirected to recover a file, including a deleted one, without mounting the image.",
+        "example": "icat -o 2048 disk.img 1234 > recovered.bin"
+      },
+      {
+        "cmd": "fls -r -m / -o <sector_offset> <image> > bodyfile",
+        "explanation": "Produces a body file in mactime format. Feed it to mactime to build a sorted filesystem timeline.",
+        "example": "fls -r -m / -o 2048 disk.img > body.txt"
+      }
+    ],
+    "related": ["autopsy", "foremost", "bulk_extractor"]
+  }
+]

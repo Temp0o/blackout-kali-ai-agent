@@ -1,0 +1,527 @@
+[
+  {
+    "name": "burpsuite",
+    "category": "web-application",
+    "summary": "Burp Suite is the standard interactive web-application testing proxy. It intercepts and edits traffic, replays requests, fuzzes parameters, crawls sites and runs scanning, all from one GUI. Kali ships Community Edition; Professional adds the scanner and command-line project options.",
+    "useCases": [
+      "Intercepting and modifying browser traffic",
+      "Replaying and tweaking requests in Repeater",
+      "Parameter fuzzing with Intruder",
+      "Crawling and passive or active scanning",
+      "Exporting saved requests for other tools such as sqlmap"
+    ],
+    "commands": [
+      {
+        "cmd": "burpsuite",
+        "explanation": "Launches the Community GUI. Point the browser at the proxy listener on 127.0.0.1:8080 and install the Burp CA certificate so HTTPS traffic can be intercepted.",
+        "example": "burpsuite"
+      },
+      {
+        "cmd": "java -jar burpsuite_pro.jar --project-file=<project.burp> --unpause-spider-and-scanner",
+        "explanation": "Reopens a saved Professional project with the spider and scanner running. Useful for resuming an engagement without clicking through the UI.",
+        "example": "java -jar burpsuite_pro.jar --project-file=acme-webapp.burp --unpause-spider-and-scanner"
+      },
+      {
+        "cmd": "curl -x http://127.0.0.1:8080 -k <url>",
+        "explanation": "Routes a scripted request through Burp's proxy listener so it shows up in Proxy history and can be sent on to Repeater or Intruder. The -k flag accepts Burp's CA on HTTPS targets.",
+        "example": "curl -x http://127.0.0.1:8080 -k https://192.0.2.10/login.php"
+      }
+    ],
+    "related": ["owasp-zap", "sqlmap", "ffuf", "wfuzz"]
+  },
+  {
+    "name": "owasp-zap",
+    "category": "web-application",
+    "summary": "OWASP ZAP (Zed Attack Proxy) is an open-source web-application security scanner and intercepting proxy. It runs as a GUI, as a daemon with an API, or as scripted baseline and full scans that emit reports for CI pipelines.",
+    "useCases": [
+      "Automated passive and active web scans",
+      "Headless scanning inside CI pipelines",
+      "Generating HTML, XML or JSON scan reports",
+      "Intercepting proxy for manual testing",
+      "Quick attack-mode scans from the command line"
+    ],
+    "commands": [
+      {
+        "cmd": "zaproxy -daemon -host 127.0.0.1 -port 8090",
+        "explanation": "Runs ZAP headless as a daemon so other tools or scripts can drive it through its API on that port.",
+        "example": "zaproxy -daemon -host 127.0.0.1 -port 8090"
+      },
+      {
+        "cmd": "zap-baseline.py -t <url> -r <report.html>",
+        "explanation": "Runs a quick passive baseline scan with no attacks sent. Good first pass and safe for fragile targets. The HTML report lists alerts by risk level.",
+        "example": "zap-baseline.py -t http://192.0.2.10:8080 -r zap-baseline.html"
+      },
+      {
+        "cmd": "zap-full-scan.py -t <url> -J <report.json>",
+        "explanation": "Spiders the target and runs the active scanner, then writes a JSON report. Only run against systems you are authorized to test, since this sends attack payloads.",
+        "example": "zap-full-scan.py -t http://192.0.2.10:8080 -J zap-full.json"
+      },
+      {
+        "cmd": "zaproxy -cmd -quickurl <url> -quickprogress -quickout <report.html>",
+        "explanation": "Runs a one-shot quick attack from the command line against a single URL and writes the report to the given file. Handy for a fast spot check.",
+        "example": "zaproxy -cmd -quickurl http://192.0.2.10:8080/ -quickprogress -quickout quick-report.html"
+      }
+    ],
+    "related": ["burpsuite", "nikto", "nuclei", "wpscan"]
+  },
+  {
+    "name": "sqlmap",
+    "category": "web-application",
+    "summary": "sqlmap is an automated SQL injection detection and exploitation tool. It supports many database engines and injection techniques, and can enumerate and extract data once an injectable parameter is confirmed.",
+    "useCases": [
+      "Confirming SQL injection in GET and POST parameters",
+      "Enumerating databases, tables and columns",
+      "Testing requests saved from Burp",
+      "Bypassing simple WAF filters with tamper scripts",
+      "Dumping specific tables after authorized validation"
+    ],
+    "commands": [
+      {
+        "cmd": "sqlmap -u '<url>' --batch --banner --current-user",
+        "explanation": "Tests the URL parameter for SQL injection, accepts default answers without prompting, and fingerprints the database banner and current user.",
+        "example": "sqlmap -u 'http://192.0.2.10/item.php?id=1' --batch --banner --current-user"
+      },
+      {
+        "cmd": "sqlmap -u '<url>' --batch --dbs",
+        "explanation": "Lists the databases available to the injected user once injection is confirmed.",
+        "example": "sqlmap -u 'http://192.0.2.10/item.php?id=1' --batch --dbs"
+      },
+      {
+        "cmd": "sqlmap -r <request.txt> --batch --level=3 --risk=2",
+        "explanation": "Tests a raw HTTP request saved from Burp, which keeps cookies and headers intact. Higher level and risk widen the payload set and the parameters checked.",
+        "example": "sqlmap -r saved-login-request.txt --batch --level=3 --risk=2"
+      },
+      {
+        "cmd": "sqlmap -u '<url>' -D <db> -T <table> -C <cols> --dump --batch",
+        "explanation": "Extracts the rows of the named columns from a specific table. Keep extraction to the minimum needed for the finding.",
+        "example": "sqlmap -u 'http://192.0.2.10/item.php?id=1' -D shop -T users -C username,role --dump --batch"
+      },
+      {
+        "cmd": "sqlmap -u '<url>' --batch --technique=BEU --tamper=space2comment",
+        "explanation": "Restricts techniques to boolean, error and union based injection and applies a tamper script that rewrites spaces to comments, often enough to get past naive filters.",
+        "example": "sqlmap -u 'http://192.0.2.10/search.php?q=test' --batch --technique=BEU --tamper=space2comment"
+      }
+    ],
+    "related": ["burpsuite", "commix", "ffuf", "wfuzz"]
+  },
+  {
+    "name": "gobuster",
+    "category": "web-application",
+    "summary": "Gobuster is a fast Go-based brute-forcer for directories, files, DNS subdomains and virtual hosts. It is typically used early in a web assessment to map hidden content.",
+    "useCases": [
+      "Discovering hidden directories and files",
+      "Brute-forcing file extensions",
+      "Enumerating DNS subdomains",
+      "Finding virtual hosts on a shared IP",
+      "Scanning HTTPS targets with self-signed certificates"
+    ],
+    "commands": [
+      {
+        "cmd": "gobuster dir -u <url> -w <wordlist>",
+        "explanation": "Brute-forces directory and file names from a wordlist against the base URL.",
+        "example": "gobuster dir -u http://192.0.2.10 -w /usr/share/wordlists/dirb/common.txt"
+      },
+      {
+        "cmd": "gobuster dir -u <url> -w <wordlist> -x <ext,ext> -t <threads>",
+        "explanation": "Appends file extensions to each word and sets the thread count. Adding backup extensions such as bak often exposes leaked source files.",
+        "example": "gobuster dir -u http://192.0.2.10 -w /usr/share/wordlists/dirb/common.txt -x php,txt,bak -t 40"
+      },
+      {
+        "cmd": "gobuster dir -u https://<host> -w <wordlist> -k -b 404,403",
+        "explanation": "Scans HTTPS while skipping certificate checks, and hides responses with status 404 or 403 to reduce noise.",
+        "example": "gobuster dir -u https://192.0.2.10 -w /usr/share/wordlists/dirb/common.txt -k -b 404,403"
+      },
+      {
+        "cmd": "gobuster dns -d <domain> -w <wordlist>",
+        "explanation": "Brute-forces subdomains of a domain you are authorized to test using DNS lookups.",
+        "example": "gobuster dns -d example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt"
+      },
+      {
+        "cmd": "gobuster vhost -u <url> -w <wordlist> --append-domain",
+        "explanation": "Tests candidate Host headers against an IP to find virtual hosts that are not in public DNS.",
+        "example": "gobuster vhost -u http://192.0.2.10 -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain"
+      }
+    ],
+    "related": ["ffuf", "dirb", "wfuzz", "nikto"]
+  },
+  {
+    "name": "ffuf",
+    "category": "web-application",
+    "summary": "ffuf (Fuzz Faster U Fool) is a flexible, fast web fuzzer. It replaces a FUZZ keyword in the URL, headers or body with wordlist entries and filters responses by status, size, words or regex.",
+    "useCases": [
+      "Directory and file discovery",
+      "Virtual host discovery through the Host header",
+      "Parameter value fuzzing",
+      "Login brute-forcing on POST forms",
+      "Replaying saved Burp requests with a fuzz position"
+    ],
+    "commands": [
+      {
+        "cmd": "ffuf -u <url>/FUZZ -w <wordlist>",
+        "explanation": "Fuzzes path names at the FUZZ position. Filter noise afterwards with the -fc, -fs or -fw flags.",
+        "example": "ffuf -u http://192.0.2.10/FUZZ -w /usr/share/wordlists/dirb/common.txt"
+      },
+      {
+        "cmd": "ffuf -u <url>/FUZZ -w <wordlist> -e <ext,ext> -mc <codes>",
+        "explanation": "Appends extensions to each word and keeps only the chosen status codes as matches.",
+        "example": "ffuf -u http://192.0.2.10/FUZZ -w /usr/share/wordlists/dirb/common.txt -e .php,.txt -mc 200,301"
+      },
+      {
+        "cmd": "ffuf -u <url> -H 'Host: FUZZ.<domain>' -w <wordlist> -fs <size>",
+        "explanation": "Virtual host fuzzing. Filters out the default response by size so only distinct vhosts remain.",
+        "example": "ffuf -u http://192.0.2.10/ -H 'Host: FUZZ.example.com' -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -fs 1234"
+      },
+      {
+        "cmd": "ffuf -u <url> -X POST -d '<body with FUZZ>' -w <wordlist> -fr <regex>",
+        "explanation": "Brute-forces a POST form field. The -fr flag hides responses matching a failure message regex, leaving only candidate successes.",
+        "example": "ffuf -u http://192.0.2.10/login.php -X POST -d 'username=admin&password=FUZZ' -w /usr/share/wordlists/rockyou.txt -fr 'Invalid password'"
+      },
+      {
+        "cmd": "ffuf -request <request.txt> -request-proto http -w <wordlist> -o <out.json> -of json",
+        "explanation": "Fuzzes a raw request file saved from Burp, which keeps headers and cookies, and writes results as JSON.",
+        "example": "ffuf -request saved-request.txt -request-proto http -w params.txt -o ffuf-results.json -of json"
+      }
+    ],
+    "related": ["wfuzz", "gobuster", "hydra", "burpsuite"]
+  },
+  {
+    "name": "wfuzz",
+    "category": "web-application",
+    "summary": "wfuzz is a Python web fuzzer that substitutes payloads into any part of an HTTP request. It supports multiple payload sources and filters on response code, lines, words and regex.",
+    "useCases": [
+      "Directory and file discovery",
+      "Parameter and value fuzzing",
+      "Login brute-forcing with POST data",
+      "Filtering responses by size, word or regex",
+      "Fuzzing headers and cookies"
+    ],
+    "commands": [
+      {
+        "cmd": "wfuzz -c -w <wordlist> --hc 404 <url>/FUZZ",
+        "explanation": "Brute-forces paths with colored output and hides 404 responses.",
+        "example": "wfuzz -c -w /usr/share/wordlists/dirb/common.txt --hc 404 http://192.0.2.10/FUZZ"
+      },
+      {
+        "cmd": "wfuzz -c -z range,<start>-<end> --hh <chars> <url>?id=FUZZ",
+        "explanation": "Fuzzes a numeric range and hides responses with a given character count, which is useful for spotting differing IDOR or error pages.",
+        "example": "wfuzz -c -z range,1-1000 --hh 0 'http://192.0.2.10/item.php?id=FUZZ'"
+      },
+      {
+        "cmd": "wfuzz -c -z file,<wordlist> -d '<body with FUZZ>' --hs <regex> <url>",
+        "explanation": "Sends a POST body with a file-based payload and hides responses matching a failure regex, such as a login error message.",
+        "example": "wfuzz -c -z file,users.txt -d 'user=FUZZ&pass=test' --hs 'Invalid' http://192.0.2.10/login.php"
+      },
+      {
+        "cmd": "wfuzz -c -w <wordlist> -H 'Cookie: <cookie>' --hc 404 <url>/FUZZ",
+        "explanation": "Runs an authenticated directory scan by sending a session cookie with every request.",
+        "example": "wfuzz -c -w /usr/share/wordlists/dirb/common.txt -H 'Cookie: PHPSESSID=abc123' --hc 404 http://192.0.2.10/FUZZ"
+      }
+    ],
+    "related": ["ffuf", "gobuster", "dirb", "hydra"]
+  },
+  {
+    "name": "dirb",
+    "category": "web-application",
+    "summary": "DIRB is a classic command-line web content scanner that brute-forces directories and files using a dictionary. It is simpler and slower than newer fuzzers but still common on Kali and in exam-style workflows.",
+    "useCases": [
+      "Basic directory and file brute-forcing",
+      "Appending extensions to dictionary entries",
+      "Non-recursive quick checks",
+      "Authenticated scans using a session cookie",
+      "Setting a custom user agent to evade simple filters"
+    ],
+    "commands": [
+      {
+        "cmd": "dirb <url> <wordlist>",
+        "explanation": "Runs a recursive dictionary scan of the URL using the given wordlist. Default wordlist is used if none is given.",
+        "example": "dirb http://192.0.2.10 /usr/share/wordlists/dirb/common.txt"
+      },
+      {
+        "cmd": "dirb <url> <wordlist> -X <ext,ext>",
+        "explanation": "Appends the given extensions to each dictionary entry during the scan.",
+        "example": "dirb http://192.0.2.10 /usr/share/wordlists/dirb/common.txt -X .php,.txt,.bak"
+      },
+      {
+        "cmd": "dirb <url> <wordlist> -r",
+        "explanation": "Disables recursion so only the top-level directory is scanned, which keeps the run short on large sites.",
+        "example": "dirb http://192.0.2.10 /usr/share/wordlists/dirb/common.txt -r"
+      },
+      {
+        "cmd": "dirb <url> <wordlist> -c '<cookie>' -a '<user-agent>'",
+        "explanation": "Sends a session cookie and a custom user agent with each request, for authenticated scans or when the default agent is blocked.",
+        "example": "dirb http://192.0.2.10/admin/ /usr/share/wordlists/dirb/common.txt -c 'PHPSESSID=abc123' -a 'Mozilla/5.0'"
+      }
+    ],
+    "related": ["gobuster", "ffuf", "wfuzz", "nikto"]
+  },
+  {
+    "name": "nikto",
+    "category": "web-application",
+    "summary": "Nikto is an older but still useful web server scanner. It checks for dangerous files, outdated server software, misconfigurations and known vulnerable scripts, and reports findings with references.",
+    "useCases": [
+      "Baseline web server misconfiguration checks",
+      "Detecting default and dangerous files",
+      "Checking for outdated server software",
+      "Scanning HTTPS and non-standard ports",
+      "Producing HTML or text reports for a client"
+    ],
+    "commands": [
+      {
+        "cmd": "nikto -h <url>",
+        "explanation": "Runs the full default scan against the host or URL and prints findings to the terminal.",
+        "example": "nikto -h http://192.0.2.10"
+      },
+      {
+        "cmd": "nikto -h <host> -p <port> -ssl",
+        "explanation": "Forces SSL on a given port, for HTTPS services on non-standard ports.",
+        "example": "nikto -h 192.0.2.10 -p 8443 -ssl"
+      },
+      {
+        "cmd": "nikto -h <url> -Tuning <codes>",
+        "explanation": "Limits the scan to selected test categories, such as 1 for file upload, 2 for misconfiguration, 3 for information disclosure and 4 for injection.",
+        "example": "nikto -h http://192.0.2.10 -Tuning 234"
+      },
+      {
+        "cmd": "nikto -h <url> -o <report.html> -Format htm",
+        "explanation": "Saves the results to an HTML report file for documentation.",
+        "example": "nikto -h http://192.0.2.10 -o nikto-report.html -Format htm"
+      },
+      {
+        "cmd": "nikto -h <url> -id <user:pass>",
+        "explanation": "Runs the scan using HTTP basic-auth credentials that were provided for the engagement, so authenticated areas are covered.",
+        "example": "nikto -h http://192.0.2.10/admin/ -id tester:Sample123"
+      }
+    ],
+    "related": ["whatweb", "nuclei", "owasp-zap", "gobuster"]
+  },
+  {
+    "name": "wpscan",
+    "category": "web-application",
+    "summary": "WPScan is a WordPress security scanner. It enumerates WordPress versions, users, plugins and themes, and matches them against known vulnerabilities, with an optional API token for vulnerability data.",
+    "useCases": [
+      "Fingerprinting WordPress version and configuration",
+      "Enumerating users",
+      "Detecting vulnerable plugins and themes",
+      "Finding exposed config backups and database dumps",
+      "Password testing against a known user in an authorized engagement"
+    ],
+    "commands": [
+      {
+        "cmd": "wpscan --url <url> -e u",
+        "explanation": "Enumerates WordPress usernames from author archives and the REST API.",
+        "example": "wpscan --url http://192.0.2.10/wordpress -e u"
+      },
+      {
+        "cmd": "wpscan --url <url> -e vp --plugins-detection <mode>",
+        "explanation": "Enumerates vulnerable plugins. Mixed mode is the default balance of coverage and noise, aggressive is more thorough and louder.",
+        "example": "wpscan --url http://192.0.2.10/wordpress -e vp --plugins-detection mixed"
+      },
+      {
+        "cmd": "wpscan --url <url> -e ap,at,cb,dbe",
+        "explanation": "Enumerates all plugins and themes and checks for exposed config backups and database exports.",
+        "example": "wpscan --url http://192.0.2.10/wordpress -e ap,at,cb,dbe"
+      },
+      {
+        "cmd": "wpscan --url <url> -U <users> -P <wordlist>",
+        "explanation": "Runs a password attack against login with the given user list and password wordlist. Only for accounts you are authorized to test, with lockout risk in mind.",
+        "example": "wpscan --url http://192.0.2.10/wordpress -U admin -P /usr/share/wordlists/rockyou.txt"
+      },
+      {
+        "cmd": "wpscan --url <url> -e vp -f json -o <report.json>",
+        "explanation": "Writes the results as JSON for later review or reporting.",
+        "example": "wpscan --url http://192.0.2.10/wordpress -e vp -f json -o wpscan-report.json"
+      }
+    ],
+    "related": ["nuclei", "nikto", "hydra", "whatweb"]
+  },
+  {
+    "name": "xsstrike",
+    "category": "web-application",
+    "summary": "XSStrike is a Python cross-site scripting detection and exploitation suite. It fuzzes parameters with context-aware payloads, can crawl a site, and reports working XSS vectors.",
+    "useCases": [
+      "Detecting reflected XSS in URL parameters",
+      "Testing POST form fields",
+      "Crawling a site to find injectable inputs",
+      "Blind XSS testing with a callback payload",
+      "Context-aware payload generation"
+    ],
+    "commands": [
+      {
+        "cmd": "xsstrike -u <url>",
+        "explanation": "Scans the parameters of a URL for reflected XSS and prints any working payload it finds.",
+        "example": "xsstrike -u 'http://192.0.2.10/search.php?q=test'"
+      },
+      {
+        "cmd": "xsstrike -u <url> --data '<body>'",
+        "explanation": "Tests the parameters of a POST request body.",
+        "example": "xsstrike -u 'http://192.0.2.10/comment.php' --data 'name=test&comment=hello'"
+      },
+      {
+        "cmd": "xsstrike -u <url> --crawl -l <level>",
+        "explanation": "Crawls the site to the given depth and tests every discovered parameter.",
+        "example": "xsstrike -u 'http://192.0.2.10/' --crawl -l 2"
+      },
+      {
+        "cmd": "xsstrike -u <url> --blind",
+        "explanation": "Injects blind XSS payloads for later review, such as a stored payload that fires in an admin panel. Use a callback host you control.",
+        "example": "xsstrike -u 'http://192.0.2.10/feedback.php' --blind"
+      },
+      {
+        "cmd": "xsstrike -u <url> --skip -t <threads>",
+        "explanation": "Skips the confirmation prompt and sets the thread count for faster, scripted runs.",
+        "example": "xsstrike -u 'http://192.0.2.10/search.php?q=test' --skip -t 5"
+      }
+    ],
+    "related": ["burpsuite", "owasp-zap", "nuclei", "commix"]
+  },
+  {
+    "name": "commix",
+    "category": "web-application",
+    "summary": "Commix is an automated command injection detection and exploitation tool. It tests parameters for OS command injection across classic, time-based and file-based techniques and can drop into a pseudo-shell.",
+    "useCases": [
+      "Detecting OS command injection in parameters",
+      "Testing POST and cookie inputs",
+      "Running single commands on a vulnerable target",
+      "Testing saved Burp requests",
+      "Using random user agents and cookies in authenticated tests"
+    ],
+    "commands": [
+      {
+        "cmd": "commix --url='<url>' -p <param> --batch",
+        "explanation": "Tests the named parameter for command injection and accepts default answers.",
+        "example": "commix --url='http://192.0.2.10/ping.php?ip=127.0.0.1' -p ip --batch"
+      },
+      {
+        "cmd": "commix --url='<url>' --data='<body>' -p <param> --batch",
+        "explanation": "Tests a POST parameter for command injection.",
+        "example": "commix --url='http://192.0.2.10/ping.php' --data='ip=127.0.0.1' -p ip --batch"
+      },
+      {
+        "cmd": "commix --url='<url>' -p <param> --os-cmd='<command>' --batch",
+        "explanation": "Runs a single OS command through the confirmed injection point, which is useful for proving impact with a harmless command like id.",
+        "example": "commix --url='http://192.0.2.10/ping.php?ip=127.0.0.1' -p ip --os-cmd='id' --batch"
+      },
+      {
+        "cmd": "commix -r <request.txt> --batch",
+        "explanation": "Tests a raw request file saved from Burp, which keeps cookies and headers.",
+        "example": "commix -r saved-ping-request.txt --batch"
+      },
+      {
+        "cmd": "commix --url='<url>' --cookie='<cookie>' --random-agent --batch",
+        "explanation": "Tests with a session cookie and a randomized user agent, for authenticated targets that filter the default agent.",
+        "example": "commix --url='http://192.0.2.10/ping.php?ip=127.0.0.1' --cookie='PHPSESSID=abc123' --random-agent --batch"
+      }
+    ],
+    "related": ["sqlmap", "xsstrike", "burpsuite", "nuclei"]
+  },
+  {
+    "name": "whatweb",
+    "category": "web-application",
+    "summary": "WhatWeb identifies web technologies on a target, including CMS, server software, frameworks, JavaScript libraries and versions. It is a fast fingerprinting step before deeper testing.",
+    "useCases": [
+      "Fingerprinting web server and framework versions",
+      "Identifying CMS platforms",
+      "Scanning lists of hosts in bulk",
+      "Adjusting how aggressive the fingerprinting is",
+      "Exporting results as JSON for reporting"
+    ],
+    "commands": [
+      {
+        "cmd": "whatweb <url>",
+        "explanation": "Fingerprints the target with default settings and lists the detected technologies.",
+        "example": "whatweb http://192.0.2.10"
+      },
+      {
+        "cmd": "whatweb -v <url>",
+        "explanation": "Verbose output showing headers, matched plugins and version evidence.",
+        "example": "whatweb -v http://192.0.2.10"
+      },
+      {
+        "cmd": "whatweb -a <level> <url>",
+        "explanation": "Sets aggression from 1 (stealthy, one request) to 4 (heavy). Level 3 is often a good balance for thorough fingerprinting.",
+        "example": "whatweb -a 3 http://192.0.2.10"
+      },
+      {
+        "cmd": "whatweb -i <hosts.txt> --no-errors --log-json=<out.json>",
+        "explanation": "Fingerprints a list of hosts, suppresses connection error noise, and logs the results as JSON.",
+        "example": "whatweb -i targets.txt --no-errors --log-json=whatweb-results.json"
+      }
+    ],
+    "related": ["nikto", "nuclei", "wpscan", "gobuster"]
+  },
+  {
+    "name": "nuclei",
+    "category": "web-application",
+    "summary": "Nuclei is a fast template-based vulnerability scanner from ProjectDiscovery. It runs community YAML templates for CVEs, misconfigurations, exposed panels and default credentials, and can filter by severity, tag and template path.",
+    "useCases": [
+      "Scanning for known CVEs and misconfigurations",
+      "Automatic technology-based template selection",
+      "Filtering templates by severity or tag",
+      "Scanning large target lists with rate limits",
+      "Producing machine-readable JSON findings"
+    ],
+    "commands": [
+      {
+        "cmd": "nuclei -u <url> -as",
+        "explanation": "Fingerprints the target and automatically selects matching templates, a good default first run.",
+        "example": "nuclei -u http://192.0.2.10 -as"
+      },
+      {
+        "cmd": "nuclei -u <url> -t <template-path> -severity <levels>",
+        "explanation": "Runs a template directory limited to the given severities, such as high and critical.",
+        "example": "nuclei -u http://192.0.2.10 -t http/cves/ -severity high,critical"
+      },
+      {
+        "cmd": "nuclei -l <targets.txt> -tags <tags> -rl <rate>",
+        "explanation": "Scans a target list using templates with the given tags, capping requests per second to stay gentle on the target.",
+        "example": "nuclei -l targets.txt -tags exposure,misconfig -rl 50"
+      },
+      {
+        "cmd": "nuclei -u <url> -j -o <out.jsonl>",
+        "explanation": "Writes findings as JSON lines, which is convenient for parsing and reporting.",
+        "example": "nuclei -u http://192.0.2.10 -tags wordpress -j -o nuclei-findings.jsonl"
+      },
+      {
+        "cmd": "nuclei -update-templates",
+        "explanation": "Pulls the latest community templates. Run before an engagement so detection coverage is current.",
+        "example": "nuclei -update-templates"
+      }
+    ],
+    "related": ["nikto", "owasp-zap", "wpscan", "whatweb"]
+  },
+  {
+    "name": "hydra",
+    "category": "web-application",
+    "summary": "THC Hydra is a parallel network login cracker. Its http-get, http-post-form and https-post-form modules brute-force web logins, so it is used for password testing against authorized web forms.",
+    "useCases": [
+      "Brute-forcing HTTP basic authentication",
+      "Brute-forcing web login forms",
+      "Testing with user and password lists",
+      "Throttling threads to avoid lockouts",
+      "Resuming interrupted attacks"
+    ],
+    "commands": [
+      {
+        "cmd": "hydra -l <user> -P <wordlist> <host> http-post-form '<path>:<body>:F=<failure text>'",
+        "explanation": "Brute-forces a single user against a POST login form. ^USER^ and ^PASS^ are replaced with each attempt, and F= marks the failure message.",
+        "example": "hydra -l admin -P /usr/share/wordlists/rockyou.txt 192.0.2.10 http-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid password'"
+      },
+      {
+        "cmd": "hydra -L <users> -P <passwords> <host> http-get <path>",
+        "explanation": "Tests a list of users and passwords against HTTP basic authentication on a path.",
+        "example": "hydra -L users.txt -P passwords.txt 192.0.2.10 http-get /admin/"
+      },
+      {
+        "cmd": "hydra -l <user> -P <wordlist> -t <threads> -f <host> https-post-form '<path>:<body>:F=<failure>'",
+        "explanation": "Attacks an HTTPS form with a limited thread count and stops on the first valid password. Keep threads low to reduce lockout risk.",
+        "example": "hydra -l admin -P passwords.txt -t 4 -f 192.0.2.10 https-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid'"
+      },
+      {
+        "cmd": "hydra -l <user> -P <wordlist> -s <port> -V <host> http-post-form '<path>:<body>:F=<failure>'",
+        "explanation": "Targets a non-standard port and prints each attempt with -V, which helps confirm the failure string is being matched.",
+        "example": "hydra -l admin -P passwords.txt -s 8080 -V 192.0.2.10 http-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid'"
+      }
+    ],
+    "related": ["wpscan", "ffuf", "wfuzz", "burpsuite"]
+  }
+]

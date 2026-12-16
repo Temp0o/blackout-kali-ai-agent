@@ -1,0 +1,491 @@
+[
+  {
+    "name": "nmap",
+    "category": "recon-scanning",
+    "summary": "The standard Nmap Security Scanner for host discovery, port scanning, service and version detection, OS fingerprinting, and scripted checks via the Nmap Scripting Engine (NSE).",
+    "useCases": [
+      "Host discovery on a subnet",
+      "TCP SYN port scanning",
+      "Service and version detection",
+      "OS fingerprinting",
+      "Running NSE vulnerability and enumeration scripts",
+      "Saving scan results in multiple output formats"
+    ],
+    "commands": [
+      {
+        "cmd": "nmap -sn <range>",
+        "explanation": "Ping sweep with no port scan. Use it to find live hosts on a subnet before deeper scanning.",
+        "example": "nmap -sn 192.168.1.0/24"
+      },
+      {
+        "cmd": "nmap -sS -p- -T4 <target>",
+        "explanation": "Full 65535-port TCP SYN scan with a moderately aggressive timing template. Requires root or raw-socket privileges.",
+        "example": "nmap -sS -p- -T4 10.0.0.5"
+      },
+      {
+        "cmd": "nmap -sV -sC -oA <basename> <target>",
+        "explanation": "Version detection plus default NSE scripts, with output written to .nmap, .gnmap, and .xml files under one basename.",
+        "example": "nmap -sV -sC -oA scans/web-host 10.0.0.5"
+      },
+      {
+        "cmd": "nmap -O --osscan-guess <target>",
+        "explanation": "OS fingerprinting. The --osscan-guess flag makes Nmap report its closest matches when no exact match is found.",
+        "example": "nmap -O --osscan-guess 192.0.2.20"
+      },
+      {
+        "cmd": "nmap --script vuln -p <ports> <target>",
+        "explanation": "Runs the NSE vuln category against chosen ports. These scripts send active probes, so confirm scope before running.",
+        "example": "nmap --script vuln -p 80,443 192.0.2.20"
+      },
+      {
+        "cmd": "nmap -Pn -p <ports> <target>",
+        "explanation": "Skips host discovery and treats the target as up. Useful when ICMP and ping probes are filtered.",
+        "example": "nmap -Pn -p 22,80,443,8080 example.com"
+      }
+    ],
+    "related": ["masscan", "rustscan", "netdiscover", "arp-scan", "nikto"]
+  },
+  {
+    "name": "masscan",
+    "category": "recon-scanning",
+    "summary": "A very fast asynchronous TCP port scanner that can cover large address ranges quickly, with optional banner grabbing.",
+    "useCases": [
+      "Fast port sweeps across large IP ranges",
+      "Initial attack-surface mapping before detailed scanning",
+      "Grabbing service banners at high speed",
+      "Producing machine-readable scan output"
+    ],
+    "commands": [
+      {
+        "cmd": "masscan -p<ports> <range> --rate <pps>",
+        "explanation": "Core invocation. The --rate flag caps packets per second so the scan does not overwhelm the network or trip defenses.",
+        "example": "masscan -p1-65535 10.0.0.0/24 --rate 1000"
+      },
+      {
+        "cmd": "masscan -p<ports> <range> --banners --rate <pps>",
+        "explanation": "Adds banner grabbing for each open port that responds, giving a quick view of exposed services.",
+        "example": "masscan -p22,80,443 192.168.1.0/24 --banners --rate 500"
+      },
+      {
+        "cmd": "masscan -p<ports> <range> --rate <pps> -oL <file>",
+        "explanation": "Writes results in list format to a file for later parsing or import into other tools.",
+        "example": "masscan -p80,443 192.0.2.0/24 --rate 500 -oL masscan-web.txt"
+      },
+      {
+        "cmd": "masscan --top-ports 100 <range> --rate <pps>",
+        "explanation": "Limits the scan to the most common ports for a faster first pass.",
+        "example": "masscan --top-ports 100 203.0.113.0/28 --rate 300"
+      }
+    ],
+    "related": ["nmap", "rustscan"]
+  },
+  {
+    "name": "rustscan",
+    "category": "recon-scanning",
+    "summary": "A fast port scanner written in Rust that finds open ports quickly and then hands them to Nmap for service and script scanning.",
+    "useCases": [
+      "Quickly finding open ports on a single host",
+      "Chaining fast port discovery into Nmap service detection",
+      "Scanning all ports with an adjustable ulimit"
+    ],
+    "commands": [
+      {
+        "cmd": "rustscan -a <target> -- <nmap args>",
+        "explanation": "Scans for open ports, then passes the discovered ports to Nmap. Arguments after -- go to Nmap.",
+        "example": "rustscan -a 10.0.0.5 -- -sV -sC"
+      },
+      {
+        "cmd": "rustscan -a <target> -r 1-65535 --ulimit <n>",
+        "explanation": "Scans a port range and raises the file-descriptor limit so more sockets can be open at once.",
+        "example": "rustscan -a 192.168.1.10 -r 1-65535 --ulimit 5000"
+      },
+      {
+        "cmd": "rustscan -a <target> --top",
+        "explanation": "Scans only the top 1000 most common ports for a quick first pass.",
+        "example": "rustscan -a example.com --top"
+      },
+      {
+        "cmd": "rustscan -a <target> -b <batch> -t <timeout_ms>",
+        "explanation": "Tunes batch size and per-port timeout to balance speed against accuracy on slow or lossy links.",
+        "example": "rustscan -a 192.0.2.25 -b 2000 -t 1500"
+      }
+    ],
+    "related": ["nmap", "masscan"]
+  },
+  {
+    "name": "netdiscover",
+    "category": "recon-scanning",
+    "summary": "An ARP-based host discovery tool that can actively scan a range or passively sniff ARP traffic to map hosts on a local network.",
+    "useCases": [
+      "Discovering hosts on a local Layer 2 segment",
+      "Passively mapping hosts from ARP traffic",
+      "Producing parseable output of discovered hosts"
+    ],
+    "commands": [
+      {
+        "cmd": "netdiscover -r <range>",
+        "explanation": "Actively sends ARP requests across the given range and lists the hosts that reply.",
+        "example": "netdiscover -r 192.168.1.0/24"
+      },
+      {
+        "cmd": "netdiscover -i <interface> -r <range>",
+        "explanation": "Same active scan, bound to a specific network interface when the machine has more than one.",
+        "example": "netdiscover -i eth0 -r 192.168.56.0/24"
+      },
+      {
+        "cmd": "netdiscover -p",
+        "explanation": "Passive mode. Listens for ARP traffic without sending probes, which is quieter on monitored networks.",
+        "example": "netdiscover -i wlan0 -p"
+      },
+      {
+        "cmd": "netdiscover -P -r <range>",
+        "explanation": "Prints results in a machine-parseable format, useful for scripting or feeding other tools.",
+        "example": "netdiscover -P -r 10.0.0.0/24"
+      }
+    ],
+    "related": ["arp-scan", "nmap"]
+  },
+  {
+    "name": "arp-scan",
+    "category": "recon-scanning",
+    "summary": "A Layer 2 scanner that sends ARP requests to hosts on a local network and reports responders along with their MAC addresses and vendors.",
+    "useCases": [
+      "Enumerating live hosts on the local network",
+      "Identifying device vendors from MAC OUIs",
+      "Scanning a specific subnet through a chosen interface"
+    ],
+    "commands": [
+      {
+        "cmd": "arp-scan --localnet",
+        "explanation": "Scans the local network of the default interface. Requires root privileges to send raw frames.",
+        "example": "arp-scan --localnet"
+      },
+      {
+        "cmd": "arp-scan -I <interface> <range>",
+        "explanation": "Scans a specific range through a named interface.",
+        "example": "arp-scan -I eth0 192.168.1.0/24"
+      },
+      {
+        "cmd": "arp-scan --localnet --vendor",
+        "explanation": "Adds vendor names decoded from each responder's MAC address prefix, which helps identify device types.",
+        "example": "arp-scan --localnet --vendor"
+      },
+      {
+        "cmd": "arp-scan -I <interface> --file <file>",
+        "explanation": "Reads target addresses from a file, useful when the scope is a curated list rather than a whole subnet.",
+        "example": "arp-scan -I eth0 --file targets.txt"
+      }
+    ],
+    "related": ["netdiscover", "nmap"]
+  },
+  {
+    "name": "dnsenum",
+    "category": "recon-scanning",
+    "summary": "A Perl DNS enumeration script that gathers host records, attempts zone transfers, performs WHOIS lookups on netblocks, and brute-forces subdomains.",
+    "useCases": [
+      "Gathering DNS records for a domain",
+      "Checking for zone transfer exposure",
+      "Brute-forcing subdomains from a wordlist",
+      "Mapping netblocks owned by a target"
+    ],
+    "commands": [
+      {
+        "cmd": "dnsenum <domain>",
+        "explanation": "Default run. Collects host, MX, and NS records and attempts a zone transfer against each name server.",
+        "example": "dnsenum example.com"
+      },
+      {
+        "cmd": "dnsenum --enum <domain>",
+        "explanation": "Shortcut that enables threaded subdomain brute force, WHOIS netblock lookups, and Google scraping.",
+        "example": "dnsenum --enum example.com"
+      },
+      {
+        "cmd": "dnsenum -f <wordlist> <domain>",
+        "explanation": "Brute-forces subdomains using the given wordlist file.",
+        "example": "dnsenum -f subdomains-top1000.txt example.com"
+      }
+    ],
+    "related": ["dnsrecon", "fierce", "sublist3r", "amass"]
+  },
+  {
+    "name": "dnsrecon",
+    "category": "recon-scanning",
+    "summary": "A DNS reconnaissance tool that runs standard record checks, zone transfers, reverse lookups, cache snooping, and brute-force and dictionary enumeration.",
+    "useCases": [
+      "Standard DNS record enumeration",
+      "Testing for zone transfers (AXFR)",
+      "Subdomain brute force with a custom wordlist",
+      "Reverse DNS sweeps across a netblock"
+    ],
+    "commands": [
+      {
+        "cmd": "dnsrecon -d <domain> -t std",
+        "explanation": "Runs the standard set of checks: SOA, NS, A, AAAA, MX, and SRV records.",
+        "example": "dnsrecon -d example.com -t std"
+      },
+      {
+        "cmd": "dnsrecon -d <domain> -t axfr",
+        "explanation": "Attempts a zone transfer against every authoritative name server for the domain.",
+        "example": "dnsrecon -d example.com -t axfr"
+      },
+      {
+        "cmd": "dnsrecon -d <domain> -t brt -D <wordlist>",
+        "explanation": "Brute-forces subdomain names from a wordlist.",
+        "example": "dnsrecon -d example.com -t brt -D subdomains.txt"
+      },
+      {
+        "cmd": "dnsrecon -r <range> -t reverse",
+        "explanation": "Performs reverse PTR lookups across an address range to find hostnames.",
+        "example": "dnsrecon -r 192.0.2.0/24 -t reverse"
+      },
+      {
+        "cmd": "dnsrecon -d <domain> -t std --json <file>",
+        "explanation": "Writes results as JSON for downstream processing.",
+        "example": "dnsrecon -d example.com -t std --json dnsrecon-example.json"
+      }
+    ],
+    "related": ["dnsenum", "fierce", "amass"]
+  },
+  {
+    "name": "fierce",
+    "category": "recon-scanning",
+    "summary": "A lightweight DNS reconnaissance tool that discovers non-contiguous IP space and hostnames for a domain, mainly to locate targets outside the main address range.",
+    "useCases": [
+      "Finding hostnames for a domain without a full zone transfer",
+      "Locating IP space near known hosts",
+      "Subdomain discovery with a custom wordlist"
+    ],
+    "commands": [
+      {
+        "cmd": "fierce --domain <domain>",
+        "explanation": "Default run. Attempts a zone transfer, then probes nearby addresses and common names for the domain.",
+        "example": "fierce --domain example.com"
+      },
+      {
+        "cmd": "fierce --domain <domain> --subdomain-file <wordlist>",
+        "explanation": "Uses a custom wordlist for subdomain guessing.",
+        "example": "fierce --domain example.com --subdomain-file subdomains.txt"
+      },
+      {
+        "cmd": "fierce --domain <domain> --wide",
+        "explanation": "Scans every address in each discovered class C range instead of only nearby IPs, which is more thorough and noisier.",
+        "example": "fierce --domain example.com --wide"
+      }
+    ],
+    "related": ["dnsrecon", "dnsenum", "amass"]
+  },
+  {
+    "name": "amass",
+    "category": "recon-scanning",
+    "summary": "An OWASP attack-surface mapping and asset discovery tool that combines passive data sources, active DNS probing, and brute forcing to enumerate subdomains and infrastructure.",
+    "useCases": [
+      "Passive subdomain enumeration from public sources",
+      "Active DNS enumeration with brute forcing",
+      "Mapping organizational infrastructure by ASN or CIDR",
+      "Building an asset inventory for a target domain"
+    ],
+    "commands": [
+      {
+        "cmd": "amass enum -d <domain>",
+        "explanation": "Full enumeration run combining passive sources and active DNS checks.",
+        "example": "amass enum -d example.com"
+      },
+      {
+        "cmd": "amass enum -passive -d <domain> -o <file>",
+        "explanation": "Passive only. Queries third-party sources without sending DNS probes to the target's infrastructure.",
+        "example": "amass enum -passive -d example.com -o amass-passive.txt"
+      },
+      {
+        "cmd": "amass enum -active -brute -d <domain>",
+        "explanation": "Active enumeration with DNS brute forcing. This generates much more traffic against the target's DNS.",
+        "example": "amass enum -active -brute -d example.com"
+      },
+      {
+        "cmd": "amass intel -whois -d <domain>",
+        "explanation": "Finds related domains by WHOIS registrant data.",
+        "example": "amass intel -whois -d example.com"
+      },
+      {
+        "cmd": "amass intel -cidr <range>",
+        "explanation": "Looks up domains associated with a netblock to widen the asset list.",
+        "example": "amass intel -cidr 192.0.2.0/24"
+      }
+    ],
+    "related": ["sublist3r", "dnsenum", "dnsrecon", "theHarvester"]
+  },
+  {
+    "name": "theHarvester",
+    "category": "recon-scanning",
+    "summary": "An OSINT tool that collects emails, subdomains, hosts, employee names, and IPs for a domain from search engines and other public data sources.",
+    "useCases": [
+      "Collecting email addresses for a domain",
+      "Gathering subdomains and hosts from public search results",
+      "Passive OSINT on an organization's public footprint",
+      "Exporting OSINT results to HTML or XML"
+    ],
+    "commands": [
+      {
+        "cmd": "theHarvester -d <domain> -b <source>",
+        "explanation": "Queries a single data source. The -b flag selects the source, such as bing, duckduckgo, or crtsh.",
+        "example": "theHarvester -d example.com -b bing"
+      },
+      {
+        "cmd": "theHarvester -d <domain> -b all",
+        "explanation": "Queries every supported source. Slower, and some sources need API keys to return results.",
+        "example": "theHarvester -d example.com -b all"
+      },
+      {
+        "cmd": "theHarvester -d <domain> -l <limit> -b <source>",
+        "explanation": "Caps the number of results pulled from each source.",
+        "example": "theHarvester -d example.com -l 200 -b duckduckgo"
+      },
+      {
+        "cmd": "theHarvester -d <domain> -b <source> -f <basename>",
+        "explanation": "Saves results to HTML and XML files for reporting.",
+        "example": "theHarvester -d example.com -b crtsh -f harvest-example"
+      }
+    ],
+    "related": ["recon-ng", "amass", "sublist3r"]
+  },
+  {
+    "name": "whois",
+    "category": "recon-scanning",
+    "summary": "A client for WHOIS registry databases that returns registration, registrar, and contact data for domains, IP blocks, and autonomous systems.",
+    "useCases": [
+      "Looking up domain registration and registrar details",
+      "Identifying the owner of an IP block",
+      "Finding the authoritative registry for an address",
+      "Querying a specific RIR or registry server"
+    ],
+    "commands": [
+      {
+        "cmd": "whois <domain>",
+        "explanation": "Queries the registry for a domain and returns registrant, registrar, and name server data.",
+        "example": "whois example.com"
+      },
+      {
+        "cmd": "whois <ip>",
+        "explanation": "Looks up the netblock owner and allocation information for an IP address.",
+        "example": "whois 192.0.2.1"
+      },
+      {
+        "cmd": "whois -h <server> <query>",
+        "explanation": "Sends the query to a specific WHOIS server, such as a particular RIR, when the default referral does not return what you need.",
+        "example": "whois -h whois.arin.net 192.0.2.1"
+      }
+    ],
+    "related": ["amass", "theHarvester", "recon-ng"]
+  },
+  {
+    "name": "recon-ng",
+    "category": "recon-scanning",
+    "summary": "A modular, Metasploit-style web reconnaissance framework with workspaces, a module marketplace, and a database for storing and pivoting on findings.",
+    "useCases": [
+      "Organizing OSINT work into per-engagement workspaces",
+      "Chaining reconnaissance modules to pivot from domains to hosts and contacts",
+      "Running resource scripts for repeatable collection",
+      "Storing findings in a local database for reporting"
+    ],
+    "commands": [
+      {
+        "cmd": "recon-ng -w <workspace>",
+        "explanation": "Starts the interactive console in a named workspace. Results stay separate per workspace.",
+        "example": "recon-ng -w acme-assessment"
+      },
+      {
+        "cmd": "recon-ng -w <workspace> -r <resource.rc>",
+        "explanation": "Runs a resource file of console commands non-interactively, which is useful for repeatable collection.",
+        "example": "recon-ng -w acme-assessment -r recon.rc"
+      },
+      {
+        "cmd": "marketplace install recon/domains-hosts/hackertarget",
+        "explanation": "Console command. Installs a module from the marketplace before it can be loaded.",
+        "example": "recon-ng -w acme-assessment -r install-modules.rc"
+      },
+      {
+        "cmd": "modules load recon/domains-hosts/hackertarget",
+        "explanation": "Console command. Loads an installed module so its options can be set and it can run.",
+        "example": "recon-ng -w acme-assessment -r load-hackertarget.rc"
+      },
+      {
+        "cmd": "options set SOURCE <domain>",
+        "explanation": "Console command. Sets the module's SOURCE option to the target domain, then run is used to execute it.",
+        "example": "recon-ng -w acme-assessment -r run-hackertarget.rc"
+      }
+    ],
+    "related": ["theHarvester", "amass", "whois"]
+  },
+  {
+    "name": "sublist3r",
+    "category": "recon-scanning",
+    "summary": "A Python subdomain enumeration tool that aggregates results from search engines and public sources, with optional brute forcing.",
+    "useCases": [
+      "Quick passive subdomain discovery",
+      "Aggregating results from multiple search engines",
+      "Writing discovered subdomains to a file",
+      "Optional subdomain brute forcing"
+    ],
+    "commands": [
+      {
+        "cmd": "sublist3r -d <domain>",
+        "explanation": "Runs the default passive enumeration against all supported engines and prints discovered subdomains.",
+        "example": "sublist3r -d example.com"
+      },
+      {
+        "cmd": "sublist3r -d <domain> -o <file>",
+        "explanation": "Saves the discovered subdomains to a file.",
+        "example": "sublist3r -d example.com -o sublist3r-example.txt"
+      },
+      {
+        "cmd": "sublist3r -d <domain> -e <engines>",
+        "explanation": "Restricts enumeration to a comma-separated list of search engines.",
+        "example": "sublist3r -d example.com -e google,bing -v"
+      },
+      {
+        "cmd": "sublist3r -d <domain> -b",
+        "explanation": "Adds subdomain brute forcing with the built-in wordlist, which is noisier than passive lookups.",
+        "example": "sublist3r -d example.com -b"
+      }
+    ],
+    "related": ["amass", "dnsenum", "theHarvester"]
+  },
+  {
+    "name": "nikto",
+    "category": "recon-scanning",
+    "summary": "A web server scanner that checks for dangerous files, outdated server software, misconfigurations, and known vulnerable components, and can write reports in several formats.",
+    "useCases": [
+      "Baseline web server misconfiguration checks",
+      "Finding default files and directories",
+      "Identifying outdated server software",
+      "Producing HTML or CSV reports for web findings"
+    ],
+    "commands": [
+      {
+        "cmd": "nikto -h <host>",
+        "explanation": "Default scan of a web host on port 80. Expect a lot of output and some false positives.",
+        "example": "nikto -h 192.0.2.10"
+      },
+      {
+        "cmd": "nikto -h <host> -p <port>",
+        "explanation": "Scans a non-standard HTTP port.",
+        "example": "nikto -h 192.0.2.10 -p 8080"
+      },
+      {
+        "cmd": "nikto -h <url>",
+        "explanation": "Accepts a full URL, which is convenient for HTTPS targets. Nikto selects SSL from the scheme.",
+        "example": "nikto -h https://example.com"
+      },
+      {
+        "cmd": "nikto -h <host> -Tuning <codes>",
+        "explanation": "Limits checks to chosen categories, such as 1 for interesting files and 2 for misconfigurations, to reduce noise and run time.",
+        "example": "nikto -h http://192.0.2.10 -Tuning 123b"
+      },
+      {
+        "cmd": "nikto -h <host> -o <file> -Format <fmt>",
+        "explanation": "Writes the report to a file in a chosen format, such as htm, csv, or xml.",
+        "example": "nikto -h http://192.0.2.10 -o nikto-report.html -Format htm"
+      }
+    ],
+    "related": ["nmap"]
+  }
+]
