@@ -27,7 +27,12 @@
         "example": "curl -x http://127.0.0.1:8080 -k https://192.0.2.10/login.php"
       }
     ],
-    "related": ["owasp-zap", "sqlmap", "ffuf", "wfuzz"]
+    "related": [
+      "owasp-zap",
+      "sqlmap",
+      "ffuf",
+      "wfuzz"
+    ]
   },
   {
     "name": "owasp-zap",
@@ -62,7 +67,12 @@
         "example": "zaproxy -cmd -quickurl http://192.0.2.10:8080/ -quickprogress -quickout quick-report.html"
       }
     ],
-    "related": ["burpsuite", "nikto", "nuclei", "wpscan"]
+    "related": [
+      "burpsuite",
+      "nikto",
+      "nuclei",
+      "wpscan"
+    ]
   },
   {
     "name": "sqlmap",
@@ -102,7 +112,12 @@
         "example": "sqlmap -u 'http://192.0.2.10/search.php?q=test' --batch --technique=BEU --tamper=space2comment"
       }
     ],
-    "related": ["burpsuite", "commix", "ffuf", "wfuzz"]
+    "related": [
+      "burpsuite",
+      "commix",
+      "ffuf",
+      "wfuzz"
+    ]
   },
   {
     "name": "gobuster",
@@ -142,7 +157,12 @@
         "example": "gobuster vhost -u http://192.0.2.10 -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain"
       }
     ],
-    "related": ["ffuf", "dirb", "wfuzz", "nikto"]
+    "related": [
+      "ffuf",
+      "dirb",
+      "wfuzz",
+      "nikto"
+    ]
   },
   {
     "name": "ffuf",
@@ -182,7 +202,12 @@
         "example": "ffuf -request saved-request.txt -request-proto http -w params.txt -o ffuf-results.json -of json"
       }
     ],
-    "related": ["wfuzz", "gobuster", "hydra", "burpsuite"]
+    "related": [
+      "wfuzz",
+      "gobuster",
+      "hydra",
+      "burpsuite"
+    ]
   },
   {
     "name": "wfuzz",
@@ -217,7 +242,12 @@
         "example": "wfuzz -c -w /usr/share/wordlists/dirb/common.txt -H 'Cookie: PHPSESSID=abc123' --hc 404 http://192.0.2.10/FUZZ"
       }
     ],
-    "related": ["ffuf", "gobuster", "dirb", "hydra"]
+    "related": [
+      "ffuf",
+      "gobuster",
+      "dirb",
+      "hydra"
+    ]
   },
   {
     "name": "dirb",
@@ -252,7 +282,12 @@
         "example": "dirb http://192.0.2.10/admin/ /usr/share/wordlists/dirb/common.txt -c 'PHPSESSID=abc123' -a 'Mozilla/5.0'"
       }
     ],
-    "related": ["gobuster", "ffuf", "wfuzz", "nikto"]
+    "related": [
+      "gobuster",
+      "ffuf",
+      "wfuzz",
+      "nikto"
+    ]
   },
   {
     "name": "nikto",
@@ -292,7 +327,12 @@
         "example": "nikto -h http://192.0.2.10/admin/ -id tester:Sample123"
       }
     ],
-    "related": ["whatweb", "nuclei", "owasp-zap", "gobuster"]
+    "related": [
+      "whatweb",
+      "nuclei",
+      "owasp-zap",
+      "gobuster"
+    ]
   },
   {
     "name": "wpscan",
@@ -332,7 +372,12 @@
         "example": "wpscan --url http://192.0.2.10/wordpress -e vp -f json -o wpscan-report.json"
       }
     ],
-    "related": ["nuclei", "nikto", "hydra", "whatweb"]
+    "related": [
+      "nuclei",
+      "nikto",
+      "hydra",
+      "whatweb"
+    ]
   },
   {
     "name": "xsstrike",
@@ -372,7 +417,12 @@
         "example": "xsstrike -u 'http://192.0.2.10/search.php?q=test' --skip -t 5"
       }
     ],
-    "related": ["burpsuite", "owasp-zap", "nuclei", "commix"]
+    "related": [
+      "burpsuite",
+      "owasp-zap",
+      "nuclei",
+      "commix"
+    ]
   },
   {
     "name": "commix",
@@ -412,7 +462,12 @@
         "example": "commix --url='http://192.0.2.10/ping.php?ip=127.0.0.1' --cookie='PHPSESSID=abc123' --random-agent --batch"
       }
     ],
-    "related": ["sqlmap", "xsstrike", "burpsuite", "nuclei"]
+    "related": [
+      "sqlmap",
+      "xsstrike",
+      "burpsuite",
+      "nuclei"
+    ]
   },
   {
     "name": "whatweb",
@@ -447,7 +502,12 @@
         "example": "whatweb -i targets.txt --no-errors --log-json=whatweb-results.json"
       }
     ],
-    "related": ["nikto", "nuclei", "wpscan", "gobuster"]
+    "related": [
+      "nikto",
+      "nuclei",
+      "wpscan",
+      "gobuster"
+    ]
   },
   {
     "name": "nuclei",
@@ -487,41 +547,418 @@
         "example": "nuclei -update-templates"
       }
     ],
-    "related": ["nikto", "owasp-zap", "wpscan", "whatweb"]
+    "related": [
+      "nikto",
+      "owasp-zap",
+      "wpscan",
+      "whatweb"
+    ]
   },
   {
-    "name": "hydra",
+    "name": "dirbuster",
     "category": "web-application",
-    "summary": "THC Hydra is a parallel network login cracker. Its http-get, http-post-form and https-post-form modules brute-force web logins, so it is used for password testing against authorized web forms.",
+    "summary": "DirBuster is a multithreaded Java tool that brute-forces directory and file names on web and application servers. It runs with a GUI or headless, and can auto-save a report.",
     "useCases": [
-      "Brute-forcing HTTP basic authentication",
-      "Brute-forcing web login forms",
-      "Testing with user and password lists",
-      "Throttling threads to avoid lockouts",
-      "Resuming interrupted attacks"
+      "Discovering hidden directories and files on a web server",
+      "Brute-forcing names with a custom wordlist",
+      "Running headless on a remote host",
+      "Limiting requests to GET to reduce noise"
     ],
     "commands": [
       {
-        "cmd": "hydra -l <user> -P <wordlist> <host> http-post-form '<path>:<body>:F=<failure text>'",
-        "explanation": "Brute-forces a single user against a POST login form. ^USER^ and ^PASS^ are replaced with each attempt, and F= marks the failure message.",
-        "example": "hydra -l admin -P /usr/share/wordlists/rockyou.txt 192.0.2.10 http-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid password'"
+        "cmd": "java -jar DirBuster-1.0-RC1 -u <url> -l <wordlist> -H",
+        "explanation": "Runs DirBuster headless (-H) against a base URL with a wordlist; the report is saved on exit.",
+        "example": "java -jar DirBuster-1.0-RC1 -u http://192.0.2.10/ -l /usr/share/wordlists/dirb/common.txt -H"
       },
       {
-        "cmd": "hydra -L <users> -P <passwords> <host> http-get <path>",
-        "explanation": "Tests a list of users and passwords against HTTP basic authentication on a path.",
-        "example": "hydra -L users.txt -P passwords.txt 192.0.2.10 http-get /admin/"
+        "cmd": "java -jar DirBuster-1.0-RC1 -u <url> -l <wordlist> -g -H",
+        "explanation": "Adds -g to send only GET requests, which avoids form submissions during discovery.",
+        "example": "java -jar DirBuster-1.0-RC1 -u http://192.0.2.10/ -l /usr/share/wordlists/dirb/common.txt -g -H"
       },
       {
-        "cmd": "hydra -l <user> -P <wordlist> -t <threads> -f <host> https-post-form '<path>:<body>:F=<failure>'",
-        "explanation": "Attacks an HTTPS form with a limited thread count and stops on the first valid password. Keep threads low to reduce lockout risk.",
-        "example": "hydra -l admin -P passwords.txt -t 4 -f 192.0.2.10 https-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid'"
+        "cmd": "java -jar DirBuster-1.0-RC1 -u <url> -e <extensions> -H",
+        "explanation": "Appends file extensions (-e) to each wordlist entry, for example to check for backup or script files.",
+        "example": "java -jar DirBuster-1.0-RC1 -u http://192.0.2.10/ -e php -H"
       },
       {
-        "cmd": "hydra -l <user> -P <wordlist> -s <port> -V <host> http-post-form '<path>:<body>:F=<failure>'",
-        "explanation": "Targets a non-standard port and prints each attempt with -V, which helps confirm the failure string is being matched.",
-        "example": "hydra -l admin -P passwords.txt -s 8080 -V 192.0.2.10 http-post-form '/login.php:user=^USER^&pass=^PASS^:F=Invalid'"
+        "cmd": "dirbuster",
+        "explanation": "Launches the Swing GUI for interactive configuration.",
+        "example": "dirbuster"
       }
     ],
-    "related": ["wpscan", "ffuf", "wfuzz", "burpsuite"]
+    "related": [
+      "gobuster",
+      "ffuf",
+      "dirb",
+      "wfuzz"
+    ],
+    "installation": {
+      "aptPackage": "dirbuster"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dirbuster/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "skipfish",
+    "category": "web-application",
+    "summary": "Skipfish is an active web application reconnaissance tool. It crawls a target recursively and builds an interactive sitemap, then runs security checks and writes an HTML report.",
+    "useCases": [
+      "Building a sitemap of an authorized web application",
+      "Running an automated active recon pass",
+      "Producing an HTML report of findings"
+    ],
+    "commands": [
+      {
+        "cmd": "skipfish -o <output-dir> <url>",
+        "explanation": "Crawls and scans the given URL, writing the HTML report and sitemap to the output directory (-o).",
+        "example": "skipfish -o ./skipfish-out http://192.0.2.10/wordpress"
+      }
+    ],
+    "related": [
+      "nikto",
+      "wapiti",
+      "owasp-zap"
+    ],
+    "installation": {
+      "aptPackage": "skipfish"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/skipfish/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "httrack",
+    "category": "web-application",
+    "summary": "HTTrack is an offline browser utility that mirrors a website into a local directory, recursively fetching pages, images and other assets. It is useful for capturing a copy of a site for offline review.",
+    "useCases": [
+      "Mirroring a site for offline review",
+      "Limiting crawl depth",
+      "Restricting the mirror to chosen hosts or paths with filters"
+    ],
+    "commands": [
+      {
+        "cmd": "httrack <url> -O <output-dir>",
+        "explanation": "Mirrors the site into the output path set by -O.",
+        "example": "httrack http://192.0.2.10/ -O ./mirror"
+      },
+      {
+        "cmd": "httrack <url> -O <output-dir> -r<depth>",
+        "explanation": "Limits recursion depth with -rN, so the mirror does not expand too far.",
+        "example": "httrack http://192.0.2.10/ -O ./mirror -r2"
+      },
+      {
+        "cmd": "httrack <url> -O <output-dir> \"+<filter>\"",
+        "explanation": "Adds a +filter to include only URLs matching the pattern.",
+        "example": "httrack http://192.0.2.10/ -O ./mirror \"+192.0.2.10/*\""
+      }
+    ],
+    "related": [
+      "wget",
+      "wget-mirror",
+      "skipfish"
+    ],
+    "installation": {
+      "aptPackage": "httrack"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/httrack/",
+      "https://manpages.debian.org/testing/httrack/httrack.1.en.html"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "weevely",
+    "category": "web-application",
+    "summary": "Weevely is a PHP web shell generator and client. It creates a password-protected PHP agent and gives a telnet-like session to it for post-exploitation in an authorized engagement.",
+    "useCases": [
+      "Generating a password-protected PHP agent for an authorized test",
+      "Connecting to an agent in an authorized engagement",
+      "Demonstrating post-exploitation impact to a client"
+    ],
+    "commands": [
+      {
+        "cmd": "weevely generate <password>",
+        "explanation": "Creates a password-protected PHP agent (weevely.php) in the current directory. Use only on systems you are authorized to test, and remove the agent afterwards.",
+        "example": "weevely generate s3cr3t"
+      },
+      {
+        "cmd": "weevely <url> <password>",
+        "explanation": "Opens a session to a deployed agent, giving a shell-like prompt over HTTP.",
+        "example": "weevely http://192.0.2.10/weevely.php s3cr3t"
+      }
+    ],
+    "related": [
+      "php-reverse-shell",
+      "antsword",
+      "commix"
+    ],
+    "installation": {
+      "aptPackage": "weevely"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/weevely/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "cadaver",
+    "category": "web-application",
+    "summary": "Cadaver is a command-line WebDAV client. It lets you browse, upload, download and edit resources on a WebDAV server, and it can read commands from a script file.",
+    "useCases": [
+      "Browsing and manipulating a WebDAV share",
+      "Uploading or downloading files during a WebDAV assessment",
+      "Routing WebDAV traffic through an intercepting proxy",
+      "Scripting repeatable WebDAV actions"
+    ],
+    "commands": [
+      {
+        "cmd": "cadaver <url>",
+        "explanation": "Opens an interactive WebDAV session to the given absolute http:// or https:// URL.",
+        "example": "cadaver http://192.0.2.10/webdav/"
+      },
+      {
+        "cmd": "cadaver -p <proxy:port> <url>",
+        "explanation": "Routes requests through a proxy such as Burp, for inspection.",
+        "example": "cadaver -p 127.0.0.1:8080 http://192.0.2.10/webdav/"
+      },
+      {
+        "cmd": "cadaver -t <url>",
+        "explanation": "Allows cd/open into a collection that is not WebDAV-enabled (tolerant mode).",
+        "example": "cadaver -t http://192.0.2.10/uploads/"
+      },
+      {
+        "cmd": "cadaver -r <script-file> <url>",
+        "explanation": "Runs commands from a script file instead of ~/.cadaverrc.",
+        "example": "cadaver -r cmds.txt http://192.0.2.10/webdav/"
+      }
+    ],
+    "related": [
+      "davtest",
+      "burpsuite",
+      "dotdotpwn"
+    ],
+    "installation": {
+      "aptPackage": "cadaver"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/cadaver/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "davtest",
+    "category": "web-application",
+    "summary": "DAVTest tests WebDAV-enabled servers by uploading test files of several types and reporting which ones execute or can be written. It is used to check whether a WebDAV server is misconfigured.",
+    "useCases": [
+      "Checking whether a WebDAV server allows directory creation and file upload",
+      "Testing which file types can be uploaded and executed",
+      "Reporting WebDAV misconfiguration in an authorized test"
+    ],
+    "commands": [
+      {
+        "cmd": "davtest -url <url>",
+        "explanation": "Runs the full WebDAV test sequence against the target: directory creation, uploads and execution checks.",
+        "example": "davtest -url http://192.0.2.10"
+      }
+    ],
+    "related": [
+      "cadaver",
+      "nikto",
+      "nuclei"
+    ],
+    "installation": {
+      "aptPackage": "davtest"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/davtest/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "padbuster",
+    "category": "web-application",
+    "summary": "PadBuster automates padding oracle attacks against CBC-mode encrypted web values. It can decrypt a ciphertext sample, or encrypt chosen plaintext, given a server response that reveals padding errors.",
+    "useCases": [
+      "Confirming a padding oracle in an encrypted cookie or parameter",
+      "Decrypting an encrypted token sample in an authorized test",
+      "Encrypting chosen plaintext to prove impact",
+      "Choosing the right block size and encoding for a sample"
+    ],
+    "commands": [
+      {
+        "cmd": "padbuster <url> <encrypted-sample> <blocksize> -error '<padding-error-text>'",
+        "explanation": "Decrypts the sample. -error gives the padding error string the server returns for invalid padding. Use 8 for DES/3DES and 16 for AES.",
+        "example": "padbuster http://192.0.2.10/page.asp U2FtcGxlQ2lwaGVydGV4dA== 8 -error 'Padding is invalid'"
+      },
+      {
+        "cmd": "padbuster <url> <encrypted-sample> <blocksize> -encoding 1 -error '<padding-error-text>'",
+        "explanation": "Sets the sample encoding with -encoding (0=Base64, 1=lower hex, 2=upper hex, 3=.NET UrlToken, 4=WebSafe Base64).",
+        "example": "padbuster http://192.0.2.10/page.asp 4a6f686e 8 -encoding 1 -error 'Invalid padding'"
+      },
+      {
+        "cmd": "padbuster <url> <encrypted-sample> <blocksize> -plaintext '<text>' -error '<padding-error-text>'",
+        "explanation": "Encrypts the chosen plaintext through the padding oracle instead of decrypting.",
+        "example": "padbuster http://192.0.2.10/page.asp U2FtcGxlQ2lwaGVydGV4dA== 8 -plaintext 'admin' -error 'Invalid padding'"
+      }
+    ],
+    "related": [
+      "sqlmap",
+      "commix",
+      "burpsuite"
+    ],
+    "installation": {
+      "aptPackage": "padbuster"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/padbuster/",
+      "https://raw.githubusercontent.com/AonCyberLabs/PadBuster/master/padBuster.pl"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "dotdotpwn",
+    "category": "web-application",
+    "summary": "DotDotPwn is a directory traversal fuzzer. It sends traversal payloads to HTTP, FTP and TFTP services to detect path-traversal flaws, and writes a report.",
+    "useCases": [
+      "Fuzzing HTTP endpoints for directory traversal",
+      "Checking parameters for path-traversal exposure",
+      "Producing a traversal findings report"
+    ],
+    "commands": [
+      {
+        "cmd": "dotdotpwn -m http -h <host> -M GET",
+        "explanation": "Runs the HTTP module (-m http) against a host using GET requests (-M GET).",
+        "example": "dotdotpwn -m http -h 192.0.2.10 -M GET"
+      }
+    ],
+    "related": [
+      "ffuf",
+      "wfuzz",
+      "nikto"
+    ],
+    "installation": {
+      "aptPackage": "dotdotpwn"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dotdotpwn/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "sslsplit",
+    "category": "web-application",
+    "summary": "SSLsplit is a man-in-the-middle tool for SSL/TLS connections. It transparently intercepts traffic through NAT and logs or saves the decrypted streams, for testing how clients handle certificates in an authorized lab.",
+    "useCases": [
+      "Testing how a client handles untrusted or substituted certificates",
+      "Logging decrypted connections in an authorized lab",
+      "Analyzing TLS-protected application traffic"
+    ],
+    "commands": [
+      {
+        "cmd": "sslsplit -D -l <log-file> -j <chroot-dir> -S <save-dir> -k <ca.key> -c <ca.crt> ssl <listen-ip> <port> tcp <listen-ip> <port>",
+        "explanation": "Runs in debug mode (-D), logs connections, and saves streams. -k and -c supply the CA used to sign certificates. Use only in a lab or an authorized test where the client trusts the CA.",
+        "example": "sslsplit -D -l connections.log -j /tmp/sslsplit/ -S /tmp/ -k ca.key -c ca.crt ssl 0.0.0.0 8443 tcp 0.0.0.0 8080"
+      }
+    ],
+    "related": [
+      "mitmproxy",
+      "burpsuite",
+      "proxychains4"
+    ],
+    "installation": {
+      "aptPackage": "sslsplit"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/sslsplit/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "proxychains4",
+    "category": "web-application",
+    "summary": "proxychains4 (from proxychains-ng) forces programs' TCP connections through a SOCKS4a/5 or HTTP proxy by preloading a library. It lets tools reach internal hosts through a pivot in an authorized engagement.",
+    "useCases": [
+      "Routing a CLI tool through a SOCKS pivot",
+      "Sending scanner or browser traffic through a proxy",
+      "Reaching internal hosts from a compromised foothold in an authorized test"
+    ],
+    "commands": [
+      {
+        "cmd": "proxychains4 -q -f <config-file> <program> [args]",
+        "explanation": "Runs a program through the proxies in the config file. -q suppresses proxychains output and -f selects the config file.",
+        "example": "proxychains4 -q -f /etc/proxychains4.conf curl http://192.0.2.10/"
+      },
+      {
+        "cmd": "proxychains4 -f <config-file> nmap -sT -Pn <target>",
+        "explanation": "Runs a TCP connect scan through the proxy. Only TCP connect scans work through SOCKS, so -sT is used.",
+        "example": "proxychains4 -f ./proxies.conf nmap -sT -Pn 192.0.2.10"
+      }
+    ],
+    "related": [
+      "sslsplit",
+      "hakrawler",
+      "burpsuite"
+    ],
+    "installation": {
+      "aptPackage": "proxychains-ng"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/proxychains-ng/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "hakrawler",
+    "category": "web-application",
+    "summary": "Hakrawler is a fast Go web crawler that discovers endpoints, forms and JavaScript file locations. It is used for quick attack-surface mapping in authorized web assessments.",
+    "useCases": [
+      "Mapping endpoints and JavaScript files quickly",
+      "Crawling with custom headers or cookies for authenticated scope",
+      "Routing crawl traffic through an intercepting proxy",
+      "Emitting machine-readable JSON output"
+    ],
+    "commands": [
+      {
+        "cmd": "hakrawler -d <depth> -s",
+        "explanation": "Crawls to the given depth (-d) and shows the source where each URL was found (-s). Targets are read from stdin.",
+        "example": "echo http://192.0.2.10/ | hakrawler -d 2 -s"
+      },
+      {
+        "cmd": "hakrawler -json -proxy <proxy-url>",
+        "explanation": "Writes JSON output and sends requests through a proxy such as Burp.",
+        "example": "echo http://192.0.2.10/ | hakrawler -json -proxy http://127.0.0.1:8080"
+      },
+      {
+        "cmd": "hakrawler -h \"<Header>;;<Header>\" -insecure",
+        "explanation": "Adds custom headers, separated by ';;' (for example a session cookie), and skips TLS verification for lab targets.",
+        "example": "echo http://192.0.2.10/ | hakrawler -h \"Cookie: session=abc;;Referer: http://192.0.2.10/\" -insecure"
+      }
+    ],
+    "related": [
+      "katana",
+      "gospider",
+      "burpsuite"
+    ],
+    "installation": {
+      "aptPackage": "hakrawler"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/hakrawler/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
   }
 ]

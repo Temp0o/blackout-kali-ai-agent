@@ -43,7 +43,13 @@
         "example": "nmap -Pn -p 22,80,443,8080 example.com"
       }
     ],
-    "related": ["masscan", "rustscan", "netdiscover", "arp-scan", "nikto"]
+    "related": [
+      "masscan",
+      "rustscan",
+      "netdiscover",
+      "arp-scan",
+      "nikto"
+    ]
   },
   {
     "name": "masscan",
@@ -77,7 +83,10 @@
         "example": "masscan --top-ports 100 203.0.113.0/28 --rate 300"
       }
     ],
-    "related": ["nmap", "rustscan"]
+    "related": [
+      "nmap",
+      "rustscan"
+    ]
   },
   {
     "name": "rustscan",
@@ -110,7 +119,10 @@
         "example": "rustscan -a 192.0.2.25 -b 2000 -t 1500"
       }
     ],
-    "related": ["nmap", "masscan"]
+    "related": [
+      "nmap",
+      "masscan"
+    ]
   },
   {
     "name": "netdiscover",
@@ -143,7 +155,10 @@
         "example": "netdiscover -P -r 10.0.0.0/24"
       }
     ],
-    "related": ["arp-scan", "nmap"]
+    "related": [
+      "arp-scan",
+      "nmap"
+    ]
   },
   {
     "name": "arp-scan",
@@ -176,7 +191,10 @@
         "example": "arp-scan -I eth0 --file targets.txt"
       }
     ],
-    "related": ["netdiscover", "nmap"]
+    "related": [
+      "netdiscover",
+      "nmap"
+    ]
   },
   {
     "name": "dnsenum",
@@ -205,7 +223,12 @@
         "example": "dnsenum -f subdomains-top1000.txt example.com"
       }
     ],
-    "related": ["dnsrecon", "fierce", "sublist3r", "amass"]
+    "related": [
+      "dnsrecon",
+      "fierce",
+      "sublist3r",
+      "amass"
+    ]
   },
   {
     "name": "dnsrecon",
@@ -244,7 +267,11 @@
         "example": "dnsrecon -d example.com -t std --json dnsrecon-example.json"
       }
     ],
-    "related": ["dnsenum", "fierce", "amass"]
+    "related": [
+      "dnsenum",
+      "fierce",
+      "amass"
+    ]
   },
   {
     "name": "fierce",
@@ -272,7 +299,11 @@
         "example": "fierce --domain example.com --wide"
       }
     ],
-    "related": ["dnsrecon", "dnsenum", "amass"]
+    "related": [
+      "dnsrecon",
+      "dnsenum",
+      "amass"
+    ]
   },
   {
     "name": "amass",
@@ -311,7 +342,12 @@
         "example": "amass intel -cidr 192.0.2.0/24"
       }
     ],
-    "related": ["sublist3r", "dnsenum", "dnsrecon", "theHarvester"]
+    "related": [
+      "sublist3r",
+      "dnsenum",
+      "dnsrecon",
+      "theHarvester"
+    ]
   },
   {
     "name": "theHarvester",
@@ -345,7 +381,11 @@
         "example": "theHarvester -d example.com -b crtsh -f harvest-example"
       }
     ],
-    "related": ["recon-ng", "amass", "sublist3r"]
+    "related": [
+      "recon-ng",
+      "amass",
+      "sublist3r"
+    ]
   },
   {
     "name": "whois",
@@ -374,7 +414,11 @@
         "example": "whois -h whois.arin.net 192.0.2.1"
       }
     ],
-    "related": ["amass", "theHarvester", "recon-ng"]
+    "related": [
+      "amass",
+      "theHarvester",
+      "recon-ng"
+    ]
   },
   {
     "name": "recon-ng",
@@ -413,7 +457,11 @@
         "example": "recon-ng -w acme-assessment -r run-hackertarget.rc"
       }
     ],
-    "related": ["theHarvester", "amass", "whois"]
+    "related": [
+      "theHarvester",
+      "amass",
+      "whois"
+    ]
   },
   {
     "name": "sublist3r",
@@ -447,45 +495,697 @@
         "example": "sublist3r -d example.com -b"
       }
     ],
-    "related": ["amass", "dnsenum", "theHarvester"]
+    "related": [
+      "amass",
+      "dnsenum",
+      "theHarvester"
+    ]
   },
   {
-    "name": "nikto",
     "category": "recon-scanning",
-    "summary": "A web server scanner that checks for dangerous files, outdated server software, misconfigurations, and known vulnerable components, and can write reports in several formats.",
+    "lastVerified": "2026-12-16",
+    "name": "dmitry",
+    "summary": "DMitry (Deepmagic Information Gathering Tool) is a command-line recon utility that gathers subdomains, email addresses, whois and Netcraft data, and runs basic TCP port scans against a host.",
     "useCases": [
-      "Baseline web server misconfiguration checks",
-      "Finding default files and directories",
-      "Identifying outdated server software",
-      "Producing HTML or CSV reports for web findings"
+      "Passive domain and host information gathering",
+      "Subdomain and email address discovery",
+      "Basic TCP port scanning of a single host"
     ],
     "commands": [
       {
-        "cmd": "nikto -h <host>",
-        "explanation": "Default scan of a web host on port 80. Expect a lot of output and some false positives.",
-        "example": "nikto -h 192.0.2.10"
+        "cmd": "dmitry -winsepo <output-file> <host>",
+        "explanation": "Runs whois (-w domain, -i IP), subdomain search (-s), email search (-e), TCP port scan (-p) and saves results to a file (-o). Flags are combined in one string.",
+        "example": "dmitry -winsepo example.txt example.com"
       },
       {
-        "cmd": "nikto -h <host> -p <port>",
-        "explanation": "Scans a non-standard HTTP port.",
-        "example": "nikto -h 192.0.2.10 -p 8080"
+        "cmd": "dmitry -s <domain>",
+        "explanation": "Searches for possible subdomains of the domain.",
+        "example": "dmitry -s example.com"
       },
       {
-        "cmd": "nikto -h <url>",
-        "explanation": "Accepts a full URL, which is convenient for HTTPS targets. Nikto selects SSL from the scheme.",
-        "example": "nikto -h https://example.com"
+        "cmd": "dmitry -p <host>",
+        "explanation": "TCP port scan of a host, reporting open ports.",
+        "example": "dmitry -p 192.0.2.10"
       },
       {
-        "cmd": "nikto -h <host> -Tuning <codes>",
-        "explanation": "Limits checks to chosen categories, such as 1 for interesting files and 2 for misconfigurations, to reduce noise and run time.",
-        "example": "nikto -h http://192.0.2.10 -Tuning 123b"
-      },
-      {
-        "cmd": "nikto -h <host> -o <file> -Format <fmt>",
-        "explanation": "Writes the report to a file in a chosen format, such as htm, csv, or xml.",
-        "example": "nikto -h http://192.0.2.10 -o nikto-report.html -Format htm"
+        "cmd": "dmitry -f <host>",
+        "explanation": "TCP port scan that also reports filtered ports.",
+        "example": "dmitry -f 192.0.2.10"
       }
     ],
-    "related": ["nmap"]
+    "related": [
+      "whois",
+      "theHarvester",
+      "fierce",
+      "dnsenum"
+    ],
+    "installation": {
+      "aptPackage": "dmitry"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dmitry/"
+    ],
+    "version": "1.3a",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "enum4linux",
+    "summary": "enum4linux enumerates user, group, share and OS information from Windows and Samba systems. It is a Perl wrapper around smbclient, rpcclient, net and nmblookup.",
+    "useCases": [
+      "SMB/NetBIOS enumeration of Windows and Samba hosts",
+      "Listing users and RIDs",
+      "Gathering OS and domain information"
+    ],
+    "commands": [
+      {
+        "cmd": "enum4linux -U -o <target>",
+        "explanation": "Enumerates users (-U) and OS information (-o) from the target.",
+        "example": "enum4linux -U -o 192.168.1.200"
+      },
+      {
+        "cmd": "enum4linux -a <target>",
+        "explanation": "Runs all simple enumeration checks against the target.",
+        "example": "enum4linux -a 192.168.1.200"
+      },
+      {
+        "cmd": "enum4linux -h",
+        "explanation": "Prints the help text with the full list of options.",
+        "example": "enum4linux -h"
+      }
+    ],
+    "related": [
+      "smbmap",
+      "nbtscan",
+      "nmap"
+    ],
+    "installation": {
+      "aptPackage": "enum4linux"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/enum4linux/",
+      "http://labs.portcullis.co.uk/application/enum4linux/"
+    ],
+    "version": "0.9.1",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "metagoofil",
+    "summary": "Metagoofil searches Google for publicly hosted documents belonging to a target domain, downloads them, and extracts their metadata (authors, software, paths) into a report.",
+    "useCases": [
+      "Collecting public documents for a target domain",
+      "Extracting document metadata such as author names and software versions",
+      "OSINT on publicly exposed files"
+    ],
+    "commands": [
+      {
+        "cmd": "metagoofil -d <domain> -t <filetype> -l <results> -n <files> -o <dir> -f <report.html>",
+        "explanation": "Searches for the given file types (-t) on the domain (-d), limits search results (-l) and downloads (-n) into a directory (-o), and writes an HTML report (-f).",
+        "example": "metagoofil -d example.com -t pdf -l 100 -n 25 -o pdf-out -f pdf-report.html"
+      },
+      {
+        "cmd": "metagoofil -h",
+        "explanation": "Prints the usage and option list.",
+        "example": "metagoofil -h"
+      }
+    ],
+    "related": [
+      "theHarvester",
+      "recon-ng",
+      "spiderfoot"
+    ],
+    "installation": {
+      "aptPackage": "metagoofil"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/metagoofil/"
+    ],
+    "version": "1.2.0",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "p0f",
+    "summary": "p0f is a passive OS and network fingerprinting tool. It identifies operating systems and estimates network distance from captured SYN packets without sending any traffic.",
+    "useCases": [
+      "Passive OS fingerprinting of hosts on a network",
+      "Estimating hop distance to remote hosts",
+      "Monitoring traffic without active probing"
+    ],
+    "commands": [
+      {
+        "cmd": "p0f -i <interface> -p -o <logfile>",
+        "explanation": "Listens on an interface (-i), enables promiscuous mode (-p) and writes the fingerprint log to a file (-o).",
+        "example": "p0f -i eth0 -p -o p0f.log"
+      },
+      {
+        "cmd": "p0f -i <interface>",
+        "explanation": "Prints fingerprints for observed SYN traffic on the interface to the console.",
+        "example": "p0f -i eth0"
+      }
+    ],
+    "related": [
+      "nmap",
+      "ettercap",
+      "tcpdump"
+    ],
+    "installation": {
+      "aptPackage": "p0f"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/p0f/"
+    ],
+    "prerequisites": "Needs raw capture privileges on the chosen interface (typically root).",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "smbmap",
+    "summary": "SMBMap enumerates SMB shares across a host or domain, showing drive permissions, share contents, and upload/download capability, and can run remote commands where permitted.",
+    "useCases": [
+      "Enumerating SMB share permissions",
+      "Browsing share contents",
+      "Checking read/write access with supplied credentials"
+    ],
+    "commands": [
+      {
+        "cmd": "smbmap -H <host> -u <user> -p <password>",
+        "explanation": "Connects to the host with the given credentials and lists each share with its permission level.",
+        "example": "smbmap -H 192.168.86.61 -u victim -p examplepass"
+      },
+      {
+        "cmd": "smbmap -H <host> -u <user> -p <password> -r <share>",
+        "explanation": "Lists the contents of a share (-r) once access is confirmed.",
+        "example": "smbmap -H 192.168.86.61 -u victim -p examplepass -r Users"
+      },
+      {
+        "cmd": "smbmap -h",
+        "explanation": "Prints the help text with all options.",
+        "example": "smbmap -h"
+      }
+    ],
+    "related": [
+      "enum4linux",
+      "nbtscan",
+      "crackmapexec"
+    ],
+    "installation": {
+      "aptPackage": "smbmap"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/smbmap/"
+    ],
+    "version": "1.10.7",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "smtp-user-enum",
+    "summary": "smtp-user-enum guesses valid usernames against an SMTP server by abusing the VRFY, EXPN or RCPT TO commands.",
+    "useCases": [
+      "Validating usernames against an SMTP service",
+      "Username enumeration from mail servers",
+      "Testing which SMTP verb leaks account existence"
+    ],
+    "commands": [
+      {
+        "cmd": "smtp-user-enum -M VRFY -u <user> -t <host>",
+        "explanation": "Checks a single username using the VRFY method (-M) against the target (-t).",
+        "example": "smtp-user-enum -M VRFY -u root -t 192.168.1.25"
+      },
+      {
+        "cmd": "smtp-user-enum -M VRFY -U <userfile> -t <host>",
+        "explanation": "Checks every username in a wordlist file (-U) using VRFY.",
+        "example": "smtp-user-enum -M VRFY -U users.txt -t 192.168.1.25"
+      },
+      {
+        "cmd": "smtp-user-enum -M RCPT -U <userfile> -t <host>",
+        "explanation": "Uses the RCPT TO method instead, for servers that disable VRFY.",
+        "example": "smtp-user-enum -M RCPT -U users.txt -t 192.168.1.25"
+      },
+      {
+        "cmd": "smtp-user-enum -h",
+        "explanation": "Prints the help text with all options.",
+        "example": "smtp-user-enum -h"
+      }
+    ],
+    "related": [
+      "dnsrecon",
+      "nmap"
+    ],
+    "installation": {
+      "aptPackage": "smtp-user-enum"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/smtp-user-enum/",
+      "http://pentestmonkey.net/tools/smtp-user-enum"
+    ],
+    "version": "1.2",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "snmpcheck",
+    "summary": "snmp-check (package snmpcheck) enumerates SNMP-enabled devices and prints the results, such as system details, interfaces, routing and listening ports, in a readable format.",
+    "useCases": [
+      "Enumerating devices exposing SNMP with a known community string",
+      "Collecting system and network information from SNMP agents",
+      "Reviewing SNMP exposure during an assessment"
+    ],
+    "commands": [
+      {
+        "cmd": "snmp-check <host> -c <community>",
+        "explanation": "Queries the host with the given community string (-c) and prints system, interface and network information.",
+        "example": "snmp-check 192.168.1.2 -c public"
+      },
+      {
+        "cmd": "snmp-check -h",
+        "explanation": "Prints the help text. The installed binary is named snmp-check, not snmpcheck.",
+        "example": "snmp-check -h"
+      }
+    ],
+    "related": [
+      "onesixtyone",
+      "nmap"
+    ],
+    "installation": {
+      "aptPackage": "snmpcheck"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/snmpcheck/"
+    ],
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "spiderfoot",
+    "summary": "SpiderFoot is an open-source OSINT automation tool. It collects intelligence about a target (IP, domain, subnet, ASN, email or name) by running many modules, and is run with a web UI or from the command line.",
+    "useCases": [
+      "Automated OSINT collection on a domain, IP or email",
+      "Passive-only data gathering",
+      "Correlating findings across many data sources"
+    ],
+    "commands": [
+      {
+        "cmd": "spiderfoot -l <ip>:<port>",
+        "explanation": "Starts the SpiderFoot web interface on the given address and port.",
+        "example": "spiderfoot -l 127.0.0.1:5001"
+      },
+      {
+        "cmd": "spiderfoot -s <target> -u passive",
+        "explanation": "Runs a scan against the target using only passive modules (-u passive).",
+        "example": "spiderfoot -s example.com -u passive"
+      },
+      {
+        "cmd": "spiderfoot -M",
+        "explanation": "Lists the available modules.",
+        "example": "spiderfoot -M"
+      },
+      {
+        "cmd": "spiderfoot -s <target> -o json",
+        "explanation": "Runs a scan and writes output in tab, csv or json format (-o).",
+        "example": "spiderfoot -s example.com -o json"
+      }
+    ],
+    "related": [
+      "theHarvester",
+      "recon-ng",
+      "metagoofil"
+    ],
+    "installation": {
+      "aptPackage": "spiderfoot"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/spiderfoot/"
+    ],
+    "version": "4.0",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "onesixtyone",
+    "summary": "onesixtyone is a fast SNMP scanner. It sends asynchronous sysDescr requests with a list of community strings to find devices that respond and logs their descriptions.",
+    "useCases": [
+      "Finding SNMP-enabled hosts on a network",
+      "Brute-forcing SNMP community strings",
+      "Fingerprinting device software from sysDescr"
+    ],
+    "commands": [
+      {
+        "cmd": "onesixtyone <host> <community>",
+        "explanation": "Checks a single host with a single community string.",
+        "example": "onesixtyone 192.0.2.10 public"
+      },
+      {
+        "cmd": "onesixtyone -c <communityfile> -i <hostfile>",
+        "explanation": "Tries every community string (-c) against every host (-i) in the input file.",
+        "example": "onesixtyone -c community.txt -i targets.txt"
+      },
+      {
+        "cmd": "onesixtyone -c <communityfile> -i <hostfile> -o <logfile>",
+        "explanation": "Same scan with results logged to a file (-o).",
+        "example": "onesixtyone -c community.txt -i targets.txt -o snmp-hits.log"
+      }
+    ],
+    "related": [
+      "snmpcheck",
+      "nmap"
+    ],
+    "installation": {
+      "aptPackage": "onesixtyone"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/onesixtyone/"
+    ],
+    "version": "0.3.4",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "wafw00f",
+    "summary": "wafw00f identifies and fingerprints Web Application Firewall products protecting a site, by sending normal and potentially malicious requests and analysing the responses.",
+    "useCases": [
+      "Identifying WAF products before web testing",
+      "Deciding which evasion or payload approach to plan for",
+      "Recording WAF detection results in csv or json"
+    ],
+    "commands": [
+      {
+        "cmd": "wafw00f <url>",
+        "explanation": "Fingerprints the WAF protecting the URL, stopping at the first match.",
+        "example": "wafw00f http://example.com/"
+      },
+      {
+        "cmd": "wafw00f -a <url>",
+        "explanation": "Finds all WAF signatures that match instead of stopping at the first.",
+        "example": "wafw00f -a http://example.com/"
+      },
+      {
+        "cmd": "wafw00f -o <file> <url>",
+        "explanation": "Writes results to a file (csv, json or text, selected by extension).",
+        "example": "wafw00f -o waf-results.json http://example.com/"
+      }
+    ],
+    "related": [
+      "nikto",
+      "wapiti"
+    ],
+    "installation": {
+      "aptPackage": "wafw00f"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/wafw00f/"
+    ],
+    "version": "2.4.2",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "hping3",
+    "summary": "hping3 is a command-line packet crafter that sends custom ICMP, UDP and TCP packets and reports replies. It is used for firewall rule testing, port probing, traceroute-style path discovery and similar tests.",
+    "useCases": [
+      "Testing firewall rules with custom packets",
+      "Single-port TCP probing",
+      "Traceroute using ICMP or TCP packets"
+    ],
+    "commands": [
+      {
+        "cmd": "hping3 --traceroute -V -1 <host>",
+        "explanation": "Traceroute in ICMP mode (-1) with verbose output (-V).",
+        "example": "hping3 --traceroute -V -1 192.0.2.10"
+      },
+      {
+        "cmd": "hping3 -S -p <port> -c <count> <host>",
+        "explanation": "Sends TCP SYN packets (-S) to a port (-p) a set number of times (-c) and reports the replies.",
+        "example": "hping3 -S -p 443 -c 3 192.0.2.10"
+      }
+    ],
+    "related": [
+      "fping",
+      "nmap",
+      "p0f"
+    ],
+    "prerequisites": "Needs root to craft raw packets.",
+    "installation": {
+      "aptPackage": "hping3"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/hping3/"
+    ],
+    "version": "3.a2.ds2",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "fping",
+    "summary": "fping sends ICMP echo requests to many hosts in parallel, accepting targets on the command line, from a file, or generated from an address range. It is built for scripted host-alive checks.",
+    "useCases": [
+      "Checking which hosts in a range respond to ICMP",
+      "Bulk ping sweeps from a target file",
+      "Scripted reachability checks"
+    ],
+    "commands": [
+      {
+        "cmd": "fping -a -g <cidr>",
+        "explanation": "Generates targets from a CIDR range (-g) and prints only the hosts that are alive (-a).",
+        "example": "fping -a -g 192.0.2.0/24"
+      },
+      {
+        "cmd": "fping -a -f <file>",
+        "explanation": "Reads targets from a file (-f) and prints the alive ones.",
+        "example": "fping -a -f targets.txt"
+      },
+      {
+        "cmd": "fping -c <count> <host>",
+        "explanation": "Sends a fixed number of pings (-c) to one host and prints statistics.",
+        "example": "fping -c 3 192.0.2.10"
+      }
+    ],
+    "related": [
+      "hping3",
+      "nmap",
+      "arp-scan"
+    ],
+    "installation": {
+      "aptPackage": "fping"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/fping/"
+    ],
+    "version": "5.5",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "dnsmap",
+    "summary": "dnsmap brute-forces subdomains of a domain using a built-in or supplied wordlist, and includes a dnsmap-bulk.sh helper for running many domains from a file.",
+    "useCases": [
+      "Subdomain brute-forcing",
+      "Mapping DNS names for a domain using a custom wordlist",
+      "Batch subdomain enumeration across a list of domains"
+    ],
+    "commands": [
+      {
+        "cmd": "dnsmap <domain>",
+        "explanation": "Brute-forces subdomains using the built-in wordlist.",
+        "example": "dnsmap example.com"
+      },
+      {
+        "cmd": "dnsmap <domain> -w <wordlist>",
+        "explanation": "Brute-forces subdomains using an external wordlist (-w).",
+        "example": "dnsmap example.com -w /usr/share/wordlists/dnsmap.txt"
+      },
+      {
+        "cmd": "dnsmap-bulk.sh <domainfile>",
+        "explanation": "Runs dnsmap against each domain listed in a file, one per line.",
+        "example": "dnsmap-bulk.sh domains.txt"
+      }
+    ],
+    "related": [
+      "dnsenum",
+      "dnsrecon",
+      "fierce",
+      "amass"
+    ],
+    "installation": {
+      "aptPackage": "dnsmap"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dnsmap/"
+    ],
+    "version": "0.36",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "ike-scan",
+    "summary": "ike-scan discovers IPsec VPN endpoints by sending IKE requests and can fingerprint them from their responses, including the retransmission backoff pattern.",
+    "useCases": [
+      "Discovering IKE/IPsec VPN gateways",
+      "Fingerprinting VPN implementations",
+      "Checking aggressive-mode responses"
+    ],
+    "commands": [
+      {
+        "cmd": "ike-scan <host>",
+        "explanation": "Sends IKE requests to the host and displays any that respond.",
+        "example": "ike-scan 192.0.2.10"
+      },
+      {
+        "cmd": "ike-scan <network/bits>",
+        "explanation": "Scans every host in a CIDR network.",
+        "example": "ike-scan 192.0.2.0/24"
+      },
+      {
+        "cmd": "ike-scan --file=<hostfile>",
+        "explanation": "Reads target hosts from a file.",
+        "example": "ike-scan --file=targets.txt"
+      },
+      {
+        "cmd": "ike-scan --aggressive <host>",
+        "explanation": "Uses IKE aggressive mode, which exposes more of the handshake to fingerprinting.",
+        "example": "ike-scan --aggressive 192.0.2.10"
+      }
+    ],
+    "related": [
+      "nmap"
+    ],
+    "prerequisites": "Needs root for raw UDP port 500 access.",
+    "installation": {
+      "aptPackage": "ike-scan"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/ike-scan/"
+    ],
+    "version": "1.9.5",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "urlcrazy",
+    "summary": "URLCrazy generates domain typos and variations (omissions, transpositions, keyboard-layout substitutions) and checks which ones resolve. It is used to find typosquatting and look-alike domains.",
+    "useCases": [
+      "Finding typosquatted or look-alike domains for a brand",
+      "Detecting registered variants of a domain",
+      "Assessing phishing exposure from domain variations"
+    ],
+    "commands": [
+      {
+        "cmd": "urlcrazy <domain>",
+        "explanation": "Generates typo variants of the domain and checks them.",
+        "example": "urlcrazy example.com"
+      },
+      {
+        "cmd": "urlcrazy -k <layout> -r <domain>",
+        "explanation": "Uses a keyboard layout (-k) for substitution typos and skips hostname resolution (-r) for a faster offline-style report.",
+        "example": "urlcrazy -k dvorak -r example.com"
+      }
+    ],
+    "related": [
+      "dnsmap",
+      "dnsrecon"
+    ],
+    "installation": {
+      "aptPackage": "urlcrazy"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/urlcrazy/"
+    ],
+    "version": "0.8.2",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "nbtscan",
+    "summary": "nbtscan scans IP ranges for NetBIOS name information and reports computer names, logged-in users and MAC addresses for hosts that respond.",
+    "useCases": [
+      "Identifying Windows hosts and NetBIOS names on a subnet",
+      "Collecting logged-in user and MAC data from NetBIOS replies",
+      "Generating hosts-file output from NetBIOS results"
+    ],
+    "commands": [
+      {
+        "cmd": "nbtscan <cidr>",
+        "explanation": "Scans every host in the range and lists NetBIOS names and MAC addresses.",
+        "example": "nbtscan 192.168.1.0/24"
+      },
+      {
+        "cmd": "nbtscan -v <host>",
+        "explanation": "Verbose mode (-v) prints all names received from each host.",
+        "example": "nbtscan -v 192.168.1.10"
+      },
+      {
+        "cmd": "nbtscan -e <cidr>",
+        "explanation": "Formats output in /etc/hosts format (-e).",
+        "example": "nbtscan -e 192.168.1.0/24"
+      },
+      {
+        "cmd": "nbtscan -r <cidr>",
+        "explanation": "Uses local port 137 for scans (-r), which some older Windows hosts require. Needs root.",
+        "example": "nbtscan -r 192.168.1.0/24"
+      }
+    ],
+    "related": [
+      "enum4linux",
+      "smbmap"
+    ],
+    "installation": {
+      "aptPackage": "nbtscan"
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/nbtscan/"
+    ],
+    "version": "1.7.2",
+    "confidence": "verified"
+  },
+  {
+    "category": "recon-scanning",
+    "lastVerified": "2026-12-16",
+    "name": "ncat",
+    "summary": "Ncat is a general-purpose network connector (a Netcat successor from the Nmap project) that can connect to, or listen on, TCP, UDP and Unix sockets for banner grabbing, testing and simple data transfer.",
+    "useCases": [
+      "Manual banner grabbing and service interaction",
+      "Opening a simple listener for testing",
+      "Quick connectivity checks on a port"
+    ],
+    "commands": [
+      {
+        "cmd": "ncat <host> <port>",
+        "explanation": "Opens a TCP connection to the host and port, then reads and writes interactively.",
+        "example": "ncat 192.0.2.10 80"
+      },
+      {
+        "cmd": "ncat -l <port>",
+        "explanation": "Listens on a local port and accepts one incoming connection.",
+        "example": "ncat -l 4444"
+      }
+    ],
+    "related": [
+      "nmap",
+      "socat"
+    ],
+    "installation": {
+      "aptPackage": "nmap"
+    },
+    "sourceUrls": [
+      "https://nmap.org/ncat/guide/"
+    ],
+    "confidence": "unverified"
   }
 ]

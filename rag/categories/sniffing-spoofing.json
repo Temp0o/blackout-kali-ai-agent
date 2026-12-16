@@ -3,7 +3,13 @@
     "name": "wireshark",
     "category": "sniffing-spoofing",
     "summary": "Graphical packet capture and protocol analyzer. Used to inspect live traffic or saved captures down to individual fields, streams, and protocol decodes.",
-    "useCases": ["Live traffic inspection", "Reviewing pcap captures", "Following TCP/HTTP streams", "Extracting credentials from cleartext protocols", "Diagnosing protocol behavior"],
+    "useCases": [
+      "Live traffic inspection",
+      "Reviewing pcap captures",
+      "Following TCP/HTTP streams",
+      "Extracting credentials from cleartext protocols",
+      "Diagnosing protocol behavior"
+    ],
     "commands": [
       {
         "cmd": "wireshark -k -i <interface> -f \"<capture filter>\"",
@@ -26,42 +32,23 @@
         "example": "http.request.method == \"POST\" && ip.addr == 10.0.0.5"
       }
     ],
-    "related": ["tshark", "tcpdump", "ngrep", "bettercap"]
-  },
-  {
-    "name": "tshark",
-    "category": "sniffing-spoofing",
-    "summary": "Command-line version of Wireshark. Captures and dissects traffic and prints selected fields, making it suitable for scripting and remote or headless sniffing.",
-    "useCases": ["Headless packet capture", "Field extraction from pcaps", "Scripted protocol statistics", "Ring-buffer captures on long sessions"],
-    "commands": [
-      {
-        "cmd": "tshark -i <interface> -f \"<capture filter>\"",
-        "explanation": "Captures live packets on an interface using a BPF capture filter and prints a one-line summary per packet.",
-        "example": "tshark -i eth0 -f \"host 10.0.0.5\""
-      },
-      {
-        "cmd": "tshark -r <capture.pcap> -Y \"<display filter>\" -T fields -e <field> -e <field>",
-        "explanation": "Reads a capture, applies a display filter, and prints the chosen fields one row per packet. Good for quickly pulling hosts, DNS names, or HTTP hosts.",
-        "example": "tshark -r lab.pcap -Y \"dns.flags.response == 1\" -T fields -e ip.dst -e dns.qry.name"
-      },
-      {
-        "cmd": "tshark -i <interface> -w <out.pcap> -b filesize:<KB> -b files:<count>",
-        "explanation": "Writes a rotating ring buffer of capture files, capping each file's size and the total number kept. Useful for long unattended captures.",
-        "example": "tshark -i eth0 -w /home/kali/captures/ring.pcap -b filesize:51200 -b files:10"
-      },
-      {
-        "cmd": "tshark -r <capture.pcap> -q -z <statistic>",
-        "explanation": "Prints a summary statistic instead of packets, such as conversations, endpoints, or protocol hierarchy.",
-        "example": "tshark -r lab.pcap -q -z conv,tcp"
-      }
-    ],
-    "related": ["wireshark", "tcpdump", "ngrep"]
+    "related": [
+      "tshark",
+      "tcpdump",
+      "ngrep",
+      "bettercap"
+    ]
   },
   {
     "name": "tcpdump",
     "category": "sniffing-spoofing",
     "summary": "Lightweight command-line packet capture tool. Standard for quick captures on servers and minimal systems, using BPF filters to select traffic.",
-    "useCases": ["Quick capture on a host", "Writing captures for later analysis in Wireshark", "Filtering noisy networks with BPF", "Checking whether traffic reaches an interface"],
+    "useCases": [
+      "Quick capture on a host",
+      "Writing captures for later analysis in Wireshark",
+      "Filtering noisy networks with BPF",
+      "Checking whether traffic reaches an interface"
+    ],
     "commands": [
       {
         "cmd": "sudo tcpdump -i <interface> -nn -s0 -w <file.pcap> <filter>",
@@ -84,13 +71,23 @@
         "example": "sudo tcpdump -i eth0 -nn -c 50 arp"
       }
     ],
-    "related": ["tshark", "wireshark", "ngrep", "arpspoof"]
+    "related": [
+      "tshark",
+      "wireshark",
+      "ngrep",
+      "arpspoof"
+    ]
   },
   {
     "name": "ettercap",
     "category": "sniffing-spoofing",
     "summary": "Multipurpose MITM suite. Performs ARP poisoning to place itself between hosts, then sniffs, filters, and can inject content through plugins such as DNS spoofing.",
-    "useCases": ["ARP poisoning in a lab network", "Sniffing traffic between two hosts", "DNS spoofing via plugin", "Injecting or filtering packets on a MITM path"],
+    "useCases": [
+      "ARP poisoning in a lab network",
+      "Sniffing traffic between two hosts",
+      "DNS spoofing via plugin",
+      "Injecting or filtering packets on a MITM path"
+    ],
     "commands": [
       {
         "cmd": "sudo ettercap -T -q -i <interface> -M arp:remote /<target1>// /<target2>//",
@@ -113,13 +110,24 @@
         "example": "sudo ettercap -T -i eth0 -M arp:remote -w mitm-lab.pcap /10.0.0.1// /10.0.0.5//"
       }
     ],
-    "related": ["bettercap", "arpspoof", "dnschef", "dsniff"]
+    "related": [
+      "bettercap",
+      "arpspoof",
+      "dnschef",
+      "dsniff"
+    ]
   },
   {
     "name": "bettercap",
     "category": "sniffing-spoofing",
     "summary": "Modern, modular network attack and MITM framework with an interactive shell and caplets. Covers ARP and DNS spoofing, sniffing, and proxying across Wi-Fi, BLE, and IP networks.",
-    "useCases": ["ARP spoofing with sniffing", "Network host discovery", "DNS spoofing", "Scripted MITM setups with caplets", "Credential sniffing from cleartext traffic"],
+    "useCases": [
+      "ARP spoofing with sniffing",
+      "Network host discovery",
+      "DNS spoofing",
+      "Scripted MITM setups with caplets",
+      "Credential sniffing from cleartext traffic"
+    ],
     "commands": [
       {
         "cmd": "sudo bettercap -iface <interface>",
@@ -142,13 +150,24 @@
         "example": "sudo bettercap -iface eth0 -caplet lab-arp-sniff"
       }
     ],
-    "related": ["ettercap", "arpspoof", "dnschef", "responder", "mitmproxy"]
+    "related": [
+      "ettercap",
+      "arpspoof",
+      "dnschef",
+      "responder",
+      "mitmproxy"
+    ]
   },
   {
     "name": "dsniff",
     "category": "sniffing-spoofing",
     "summary": "Collection of classic network auditing and sniffing tools, including dsniff for password capture, arpspoof for ARP poisoning, and urlsnarf for URL logging.",
-    "useCases": ["Capturing cleartext credentials", "ARP poisoning with arpspoof", "Logging visited URLs", "Legacy protocol sniffing on lab networks"],
+    "useCases": [
+      "Capturing cleartext credentials",
+      "ARP poisoning with arpspoof",
+      "Logging visited URLs",
+      "Legacy protocol sniffing on lab networks"
+    ],
     "commands": [
       {
         "cmd": "sudo dsniff -i <interface> -w <output.txt>",
@@ -171,13 +190,23 @@
         "example": "sudo dsniff -r lab.pcap"
       }
     ],
-    "related": ["ettercap", "bettercap", "tcpdump", "macchanger"]
+    "related": [
+      "ettercap",
+      "bettercap",
+      "tcpdump",
+      "macchanger"
+    ]
   },
   {
     "name": "macchanger",
     "category": "sniffing-spoofing",
     "summary": "Shows and changes the MAC address of a network interface. Used to test MAC-based access control, to manage identity in lab work, and to restore the original hardware address afterward.",
-    "useCases": ["Viewing the current and permanent MAC", "Testing MAC-based access controls", "Assigning a random or chosen MAC", "Restoring the hardware MAC after testing"],
+    "useCases": [
+      "Viewing the current and permanent MAC",
+      "Testing MAC-based access controls",
+      "Assigning a random or chosen MAC",
+      "Restoring the hardware MAC after testing"
+    ],
     "commands": [
       {
         "cmd": "sudo macchanger -s <interface>",
@@ -200,13 +229,23 @@
         "example": "sudo macchanger -p eth0"
       }
     ],
-    "related": ["ip", "arpspoof", "dsniff", "netdiscover"]
+    "related": [
+      "ip",
+      "arpspoof",
+      "dsniff",
+      "netdiscover"
+    ]
   },
   {
     "name": "dnschef",
     "category": "sniffing-spoofing",
     "summary": "Highly configurable fake DNS server for testing. Answers queries for chosen domains with attacker-controlled addresses and forwards everything else to real resolvers.",
-    "useCases": ["DNS spoofing in a lab", "Redirecting domains to a test server", "Testing how clients handle spoofed DNS", "Proxying non-matching queries to real resolvers"],
+    "useCases": [
+      "DNS spoofing in a lab",
+      "Redirecting domains to a test server",
+      "Testing how clients handle spoofed DNS",
+      "Proxying non-matching queries to real resolvers"
+    ],
     "commands": [
       {
         "cmd": "sudo dnschef --fakeip <ip> --fakedomains <domain1>,<domain2> --interface <ip>",
@@ -229,13 +268,24 @@
         "example": "sudo dnschef --fakeip 192.0.2.10 --fakedomains example.com --logfile dns-lab.log --interface 10.0.0.2"
       }
     ],
-    "related": ["ettercap", "bettercap", "responder", "dsniff"]
+    "related": [
+      "ettercap",
+      "bettercap",
+      "responder",
+      "dsniff"
+    ]
   },
   {
     "name": "scapy",
     "category": "sniffing-spoofing",
     "summary": "Python library and interactive shell for crafting, sending, sniffing, and dissecting packets. Used when the built-in tools do not cover a custom protocol or a specific test case.",
-    "useCases": ["Crafting custom packets", "Sniffing with Python callbacks", "Sending ARP or DNS test packets", "Writing reproducible protocol tests", "Dissecting pcap files in code"],
+    "useCases": [
+      "Crafting custom packets",
+      "Sniffing with Python callbacks",
+      "Sending ARP or DNS test packets",
+      "Writing reproducible protocol tests",
+      "Dissecting pcap files in code"
+    ],
     "commands": [
       {
         "cmd": "sudo scapy",
@@ -258,13 +308,23 @@
         "example": "pkts = rdpcap(\"/home/kali/captures/lab.pcap\")"
       }
     ],
-    "related": ["tshark", "tcpdump", "arpspoof", "wireshark"]
+    "related": [
+      "tshark",
+      "tcpdump",
+      "arpspoof",
+      "wireshark"
+    ]
   },
   {
     "name": "responder",
     "category": "sniffing-spoofing",
     "summary": "LLMNR, NBT-NS, and mDNS poisoner that answers name-resolution requests on a local network. Captures NTLM authentication hashes from Windows hosts during authorized lab tests.",
-    "useCases": ["LLMNR and NBT-NS poisoning in a lab", "Capturing NTLMv2 challenge responses", "Passive analysis of name-resolution traffic", "Rogue WPAD proxy testing"],
+    "useCases": [
+      "LLMNR and NBT-NS poisoning in a lab",
+      "Capturing NTLMv2 challenge responses",
+      "Passive analysis of name-resolution traffic",
+      "Rogue WPAD proxy testing"
+    ],
     "commands": [
       {
         "cmd": "sudo responder -I <interface>",
@@ -287,13 +347,23 @@
         "example": "sudo responder -I eth0 -v"
       }
     ],
-    "related": ["bettercap", "ettercap", "dnschef", "tcpdump"]
+    "related": [
+      "bettercap",
+      "ettercap",
+      "dnschef",
+      "tcpdump"
+    ]
   },
   {
     "name": "mitmproxy",
     "category": "sniffing-spoofing",
     "summary": "Interactive and scriptable HTTP and HTTPS intercepting proxy. Lets a tester view, modify, and replay traffic between a client and server, and automate changes with Python addons.",
-    "useCases": ["Intercepting HTTP and HTTPS traffic", "Inspecting and editing requests", "Recording flows for later replay", "Scripting response modifications"],
+    "useCases": [
+      "Intercepting HTTP and HTTPS traffic",
+      "Inspecting and editing requests",
+      "Recording flows for later replay",
+      "Scripting response modifications"
+    ],
     "commands": [
       {
         "cmd": "mitmproxy --mode regular --listen-host <ip> --listen-port <port>",
@@ -316,13 +386,23 @@
         "example": "mitmdump -s modify_headers.py -p 8080"
       }
     ],
-    "related": ["bettercap", "ettercap", "wireshark", "tshark"]
+    "related": [
+      "bettercap",
+      "ettercap",
+      "wireshark",
+      "tshark"
+    ]
   },
   {
     "name": "ngrep",
     "category": "sniffing-spoofing",
     "summary": "Network grep. Matches regular expressions against packet payloads on a live interface or saved capture, which makes it quick for finding cleartext strings.",
-    "useCases": ["Searching traffic for cleartext strings", "Spotting login attempts on FTP or HTTP", "Quick payload matching on a live interface", "Searching saved pcap files"],
+    "useCases": [
+      "Searching traffic for cleartext strings",
+      "Spotting login attempts on FTP or HTTP",
+      "Quick payload matching on a live interface",
+      "Searching saved pcap files"
+    ],
     "commands": [
       {
         "cmd": "sudo ngrep -d <interface> -q '<regex>'",
@@ -345,6 +425,264 @@
         "example": "sudo ngrep -d eth0 -q -x 'SMB'"
       }
     ],
-    "related": ["tcpdump", "tshark", "dsniff", "wireshark"]
+    "related": [
+      "tcpdump",
+      "tshark",
+      "dsniff",
+      "wireshark"
+    ]
+  },
+  {
+    "name": "netsniff-ng",
+    "category": "sniffing-spoofing",
+    "summary": "High-performance Linux packet capture and analysis toolkit using zero-copy techniques. Used in authorized network assessments for capturing traffic to pcap, replaying traces, and protocol analysis.",
+    "useCases": [
+      "Capture traffic to pcap on an authorized lab or assessment segment",
+      "Compute traffic statistics from an existing capture",
+      "Analyze protocol behaviour and debug network issues"
+    ],
+    "commands": [
+      {
+        "cmd": "netsniff-ng --in eth0 --out capture.pcap",
+        "explanation": "Capture packets from eth0 and write them to a pcap file.",
+        "example": "netsniff-ng --in eth0 --out capture.pcap"
+      },
+      {
+        "cmd": "netsniff-ng --in capture.pcap --mode stats",
+        "explanation": "Read an existing pcap and print traffic statistics without live capture.",
+        "example": "netsniff-ng --in capture.pcap --mode stats"
+      },
+      {
+        "cmd": "netsniff-ng --in eth0 --out /var/captures/",
+        "explanation": "Write captures to a directory, rotating files, for longer assessments.",
+        "example": "netsniff-ng --in eth0 --out /var/captures/"
+      }
+    ],
+    "related": [
+      "tcpdump",
+      "wireshark",
+      "tshark"
+    ],
+    "installation": {
+      "aptPackage": "netsniff-ng",
+      "preinstalledOnKali": true
+    },
+    "prerequisites": "Root or CAP_NET_RAW to capture. Only capture on networks you are authorized to monitor.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/netsniff-ng/"
+    ],
+    "version": "0.6.9",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "driftnet",
+    "category": "sniffing-spoofing",
+    "summary": "Listens to network traffic and extracts images from TCP streams for display or saving. Used in authorized assessments to show exposure of unencrypted image traffic and to review captured content during a lab exercise.",
+    "useCases": [
+      "Show unencrypted image exposure on an authorized network",
+      "Extract images from a saved pcap for review",
+      "Demonstrate privacy risk of plaintext HTTP to a client"
+    ],
+    "commands": [
+      {
+        "cmd": "driftnet -i eth0",
+        "explanation": "Listen on eth0 and display images found in observed TCP streams.",
+        "example": "driftnet -i eth0"
+      },
+      {
+        "cmd": "driftnet -f capture.pcap",
+        "explanation": "Read images from a saved pcap file instead of a live interface.",
+        "example": "driftnet -f capture.pcap"
+      },
+      {
+        "cmd": "driftnet -i eth0 -d /tmp/driftnet-out",
+        "explanation": "Save extracted images to a directory.",
+        "example": "driftnet -i eth0 -d /tmp/driftnet-out"
+      }
+    ],
+    "related": [
+      "ettercap",
+      "wireshark",
+      "netsniff-ng"
+    ],
+    "installation": {
+      "aptPackage": "driftnet",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Requires a GUI (X11) for display mode. Use only on authorized networks; captured images may be sensitive.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/driftnet/"
+    ],
+    "version": "1.5.0",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "darkstat",
+    "category": "sniffing-spoofing",
+    "summary": "Lightweight background packet sniffer that serves per-host, per-port and per-protocol traffic statistics through a built-in web UI. Used in authorized assessments and for monitoring traffic volume on a lab or assessment segment.",
+    "useCases": [
+      "Monitor per-host and per-port traffic on an authorized segment",
+      "Review traffic totals from a saved pcap",
+      "Lightweight alternative to heavier traffic analyzers"
+    ],
+    "commands": [
+      {
+        "cmd": "darkstat -i eth0",
+        "explanation": "Start darkstat on eth0; the statistics web UI listens on its default port.",
+        "example": "darkstat -i eth0"
+      },
+      {
+        "cmd": "darkstat -i eth0 -p 8667",
+        "explanation": "Start darkstat and serve the web UI on a custom port.",
+        "example": "darkstat -i eth0 -p 8667"
+      },
+      {
+        "cmd": "darkstat -r capture.pcap",
+        "explanation": "Build statistics from a saved pcap file instead of a live interface.",
+        "example": "darkstat -r capture.pcap"
+      }
+    ],
+    "related": [
+      "netsniff-ng",
+      "tcpdump",
+      "ntopng"
+    ],
+    "installation": {
+      "aptPackage": "darkstat",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Root or CAP_NET_RAW for live capture. Bind the web UI to localhost or a trusted interface only.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/darkstat/"
+    ],
+    "version": "3.0.722",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "hexinject",
+    "category": "sniffing-spoofing",
+    "summary": "Command-line raw packet injector and sniffer that builds and sends hex-specified packets. Used in authorized lab work to craft and inject test frames when validating network stack behaviour and IDS detections.",
+    "useCases": [
+      "Craft and inject raw test frames in a lab",
+      "Validate IDS or firewall rules with crafted packets",
+      "Script packet tests that compose with other CLI tools"
+    ],
+    "commands": [
+      {
+        "cmd": "hexinject -h",
+        "explanation": "Show the help output to confirm the injection and sniffing options for this version before use.",
+        "example": "hexinject -h"
+      },
+      {
+        "cmd": "hexinject -i eth0",
+        "explanation": "Select eth0 as the interface for injection or sniffing. Confirm the exact mode flags with -h first.",
+        "example": "hexinject -i eth0"
+      }
+    ],
+    "related": [
+      "scapy",
+      "netsniff-ng",
+      "tcpdump"
+    ],
+    "installation": {
+      "aptPackage": "hexinject",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Root for raw socket access. Inject only on isolated lab segments you are authorized to test.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/hexinject/"
+    ],
+    "version": "1.6",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "isr-evilgrade",
+    "category": "sniffing-spoofing",
+    "summary": "Modular framework that demonstrates insecure software update mechanisms by serving fake update payloads to test clients in a lab. Used in authorized assessments to show that update channels lack integrity checks (signing, HTTPS pinning).",
+    "useCases": [
+      "Demonstrate insecure software update channels in a lab",
+      "Test whether client updaters verify code signatures",
+      "Validate HTTPS/certificate pinning on update endpoints"
+    ],
+    "commands": [
+      {
+        "cmd": "evilgrade",
+        "explanation": "Launch the interactive Evilgrade console (the Kali binary name for isr-evilgrade).",
+        "example": "evilgrade"
+      },
+      {
+        "cmd": "show modules",
+        "explanation": "Inside the console, list the available vendor update modules.",
+        "example": "show modules"
+      },
+      {
+        "cmd": "configure <module>",
+        "explanation": "Inside the console, load a module's configuration for the lab target being tested.",
+        "example": "configure example-module"
+      },
+      {
+        "cmd": "start",
+        "explanation": "Inside the console, start the configured web and DNS servers for the lab test.",
+        "example": "start"
+      }
+    ],
+    "related": [
+      "bettercap",
+      "ettercap",
+      "dnschef"
+    ],
+    "installation": {
+      "aptPackage": "isr-evilgrade",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Isolated lab with test clients only. Redirecting real update traffic on production networks is out of scope.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/isr-evilgrade/"
+    ],
+    "version": "3.0.0",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "fiked",
+    "category": "sniffing-spoofing",
+    "summary": "Fake IKE daemon that tests Cisco VPN IPsec setups using pre-shared keys with XAUTH. Used in authorized VPN assessments to check whether an aggressive-mode PSK handshake leaks material that makes weak secrets crackable.",
+    "useCases": [
+      "Test Cisco IPsec PSK+XAUTH configurations in an authorized assessment",
+      "Check whether IKE aggressive mode leaks handshake material",
+      "Validate VPN hardening (group PSK, strong secrets)"
+    ],
+    "commands": [
+      {
+        "cmd": "fiked -h",
+        "explanation": "Show the help output to confirm the interface, target, and mode options for this version before use.",
+        "example": "fiked -h"
+      },
+      {
+        "cmd": "fiked -i eth0",
+        "explanation": "Select the interface the fake IKE daemon uses. Confirm target flags with -h first.",
+        "example": "fiked -i eth0"
+      }
+    ],
+    "related": [
+      "ike-scan",
+      "ettercap",
+      "wireshark"
+    ],
+    "installation": {
+      "aptPackage": "fiked",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Written authorization for the VPN under test. Run only against endpoints in scope.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/fiked/"
+    ],
+    "version": "0.0.5",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
   }
 ]

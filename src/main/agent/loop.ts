@@ -24,7 +24,15 @@ FINAL: <your answer>
 
 Only ever emit one ACTION, QUESTION, or FINAL per turn — never more than one, and never plain \
 prose outside of one of these three forms. You will see the tool's output as the next message \
-and can then continue.`;
+and can then continue.
+
+When a task involves a Kali tool you're not 100% certain of the exact flags/syntax for, use \
+rag_search before execute_command rather than guessing — it's faster to correct from real \
+documentation than from a failed command. rag_search results may include a bracketed \
+attribution line (confidence, version, last-verified date, source URL); when you rely on one to \
+recommend a command, prefer entries marked "verified" over "unverified" when both are relevant, \
+and mention the tool's name plainly in your final answer so the user can tell which commands \
+came from the knowledge base.`;
 }
 
 type Directive =

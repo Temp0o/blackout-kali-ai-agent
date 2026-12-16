@@ -31,7 +31,12 @@
         "example": "airmon-ng stop wlan0mon"
       }
     ],
-    "related": ["airodump-ng", "aireplay-ng", "iw", "wifite"]
+    "related": [
+      "airodump-ng",
+      "aireplay-ng",
+      "iw",
+      "wifite"
+    ]
   },
   {
     "name": "airodump-ng",
@@ -65,7 +70,13 @@
         "example": "airodump-ng --wps -w labcap wlan0mon"
       }
     ],
-    "related": ["airmon-ng", "aireplay-ng", "aircrack-ng", "kismet", "wash"]
+    "related": [
+      "airmon-ng",
+      "aireplay-ng",
+      "aircrack-ng",
+      "kismet",
+      "wash"
+    ]
   },
   {
     "name": "aireplay-ng",
@@ -99,7 +110,12 @@
         "example": "aireplay-ng -0 5 -a 00:11:22:33:44:55 -c 66:77:88:99:AA:BB wlan0mon"
       }
     ],
-    "related": ["airodump-ng", "airmon-ng", "aircrack-ng", "mdk4"]
+    "related": [
+      "airodump-ng",
+      "airmon-ng",
+      "aircrack-ng",
+      "mdk4"
+    ]
   },
   {
     "name": "aircrack-ng",
@@ -133,7 +149,12 @@
         "example": "aircrack-ng -J labhash labcap-01.cap"
       }
     ],
-    "related": ["hashcat", "hcxpcapngtool", "airodump-ng", "wifite"]
+    "related": [
+      "hashcat",
+      "hcxpcapngtool",
+      "airodump-ng",
+      "wifite"
+    ]
   },
   {
     "name": "wifite",
@@ -162,7 +183,12 @@
         "example": "wifite -i wlan0mon --pmkid"
       }
     ],
-    "related": ["aircrack-ng", "reaver", "bully", "hcxdumptool"]
+    "related": [
+      "aircrack-ng",
+      "reaver",
+      "bully",
+      "hcxdumptool"
+    ]
   },
   {
     "name": "reaver",
@@ -191,7 +217,12 @@
         "example": "reaver -i wlan0mon -b 00:11:22:33:44:55 -c 6 -d 5 -vv"
       }
     ],
-    "related": ["bully", "wash", "pixiewps", "wifite"]
+    "related": [
+      "bully",
+      "wash",
+      "pixiewps",
+      "wifite"
+    ]
   },
   {
     "name": "bully",
@@ -220,7 +251,11 @@
         "example": "bully -b 00:11:22:33:44:55 -c 6 -p 12345670 wlan0mon"
       }
     ],
-    "related": ["reaver", "wash", "pixiewps"]
+    "related": [
+      "reaver",
+      "wash",
+      "pixiewps"
+    ]
   },
   {
     "name": "wash",
@@ -249,7 +284,11 @@
         "example": "wash -f labcap-01.cap"
       }
     ],
-    "related": ["reaver", "bully", "airodump-ng"]
+    "related": [
+      "reaver",
+      "bully",
+      "airodump-ng"
+    ]
   },
   {
     "name": "hcxdumptool",
@@ -278,7 +317,12 @@
         "example": "hcxdumptool -i wlan0mon -o scoped.pcapng --filterlist_ap=scope.txt --filtermode=2"
       }
     ],
-    "related": ["hcxpcapngtool", "hashcat", "wifite", "airodump-ng"]
+    "related": [
+      "hcxpcapngtool",
+      "hashcat",
+      "wifite",
+      "airodump-ng"
+    ]
   },
   {
     "name": "hcxpcapngtool",
@@ -312,41 +356,11 @@
         "example": "hcxpcapngtool --info=stdout labcap.pcapng"
       }
     ],
-    "related": ["hcxdumptool", "hashcat", "aircrack-ng"]
-  },
-  {
-    "name": "hashcat",
-    "category": "wireless",
-    "summary": "GPU-accelerated password recovery tool. For wireless work it cracks WPA-PBKDF2-PMKID+EAPOL hashes (mode 22000) captured by hcxdumptool, hcxpcapngtool, or aircrack-ng conversions.",
-    "useCases": [
-      "Crack WPA/WPA2-PSK hashes with a wordlist",
-      "Apply rule-based mutations to a wordlist",
-      "Run a numeric mask attack against a passphrase policy",
-      "Display recovered passwords from previous runs"
-    ],
-    "commands": [
-      {
-        "cmd": "hashcat -m 22000 <hashfile> <wordlist>",
-        "explanation": "Dictionary attack against WPA-PBKDF2 hashes in mode 22000. Covers both PMKID and EAPOL hashes produced by hcxpcapngtool.",
-        "example": "hashcat -m 22000 labhash.hc22000 /usr/share/wordlists/rockyou.txt"
-      },
-      {
-        "cmd": "hashcat -m 22000 <hashfile> <wordlist> -r <rulefile>",
-        "explanation": "Applies hashcat rules to each wordlist entry, expanding coverage with common mutations such as case changes and appended digits.",
-        "example": "hashcat -m 22000 labhash.hc22000 /usr/share/wordlists/rockyou.txt -r /usr/share/hashcat/rules/best64.rule"
-      },
-      {
-        "cmd": "hashcat -m 22000 <hashfile> -a 3 <mask>",
-        "explanation": "Brute-force mask attack. The example tries all 8-digit numeric passphrases, which is a useful test when a site policy suggests numeric-only keys. Keep the mask quoted so the shell does not expand it.",
-        "example": "hashcat -m 22000 labhash.hc22000 -a 3 '?d?d?d?d?d?d?d?d'"
-      },
-      {
-        "cmd": "hashcat -m 22000 <hashfile> --show",
-        "explanation": "Shows passwords already recovered for the hashes in the file from the potfile, without running a new attack.",
-        "example": "hashcat -m 22000 labhash.hc22000 --show"
-      }
-    ],
-    "related": ["hcxpcapngtool", "aircrack-ng", "john"]
+    "related": [
+      "hcxdumptool",
+      "hashcat",
+      "aircrack-ng"
+    ]
   },
   {
     "name": "hostapd",
@@ -380,7 +394,12 @@
         "example": "hostapd_cli -i wlan0 all_sta"
       }
     ],
-    "related": ["mdk4", "dnsmasq", "airbase-ng", "wifiphisher"]
+    "related": [
+      "mdk4",
+      "dnsmasq",
+      "airbase-ng",
+      "wifiphisher"
+    ]
   },
   {
     "name": "mdk4",
@@ -414,6 +433,681 @@
         "example": "mdk4 wlan0mon a -a 00:11:22:33:44:55"
       }
     ],
-    "related": ["aireplay-ng", "airodump-ng", "hostapd"]
+    "related": [
+      "aireplay-ng",
+      "airodump-ng",
+      "hostapd"
+    ]
+  },
+  {
+    "name": "airgeddon",
+    "category": "wireless",
+    "summary": "Menu-driven Bash wrapper that bundles many aircrack-ng and other Wi-Fi auditing tools behind one interactive interface. It is a convenience layer over tools already covered in this file, not a separate attack engine.",
+    "useCases": [
+      "Guided Wi-Fi auditing workflow for a lab or authorized engagement",
+      "Interface setup and monitor-mode management from one menu",
+      "Handshake capture and cracking via menu-driven wrappers"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo airgeddon",
+        "explanation": "Launches the interactive menu. It prompts for the wireless interface and offers modules for capture, deauth testing and cracking. Run only against networks you are authorized to test.",
+        "example": "sudo airgeddon"
+      }
+    ],
+    "related": [
+      "airmon-ng",
+      "aircrack-ng",
+      "wifite"
+    ],
+    "installation": {
+      "aptPackage": "airgeddon",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/airgeddon/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "12.10"
+  },
+  {
+    "name": "cowpatty",
+    "category": "wireless",
+    "summary": "Offline brute-force tool for WPA-PSK and WPA2-PSK passphrases. It checks a dictionary against a captured four-way handshake, and genpmk can precompute a hash file to speed up repeated attacks on the same SSID.",
+    "useCases": [
+      "Test WPA-PSK passphrase strength against a wordlist",
+      "Precompute PMK hash files for a known SSID",
+      "Verify a captured handshake is crackable in a lab"
+    ],
+    "commands": [
+      {
+        "cmd": "cowpatty -r <capture> -f <wordlist> -s <ssid>",
+        "explanation": "Runs a dictionary attack against a handshake capture using the given SSID. The -r flag names the capture file.",
+        "example": "cowpatty -r lab-handshake.cap -f wordlist.txt -s LabNet"
+      },
+      {
+        "cmd": "genpmk -s <ssid> -f <wordlist> -d <hashfile>",
+        "explanation": "Precomputes the PMK hash file for an SSID and wordlist. Reuse the hash file with -d to skip recomputation.",
+        "example": "genpmk -s LabNet -f wordlist.txt -d labnet-hashes"
+      },
+      {
+        "cmd": "cowpatty -r <capture> -d <hashfile> -s <ssid>",
+        "explanation": "Attacks a handshake using a precomputed hash file from genpmk instead of a wordlist.",
+        "example": "cowpatty -r lab-handshake.cap -d labnet-hashes -s LabNet"
+      }
+    ],
+    "related": [
+      "aircrack-ng",
+      "hashcat",
+      "asleap"
+    ],
+    "installation": {
+      "aptPackage": "cowpatty",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/cowpatty/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "4.8",
+    "prerequisites": "Requires a captured WPA 4-way handshake from an authorized test network."
+  },
+  {
+    "name": "pixiewps",
+    "category": "wireless",
+    "summary": "Offline WPS PIN recovery tool for the pixie dust attack. It takes the WPS exchange values captured from an access point and computes the PIN without online brute forcing. Its use is limited to APs you are authorized to test.",
+    "useCases": [
+      "Offline WPS PIN recovery for a lab AP with weak WPS entropy",
+      "Validate WPS hardening on owned equipment",
+      "Quick check whether an AP is vulnerable to pixie dust"
+    ],
+    "commands": [
+      {
+        "cmd": "pixiewps -e <pke> -r <pkr> -s <e-hash1> -z <e-hash2> -a <authkey> -n <e-nonce>",
+        "explanation": "Supplies the WPS exchange values captured by reaver or a similar tool. pixiewps then computes the PIN offline.",
+        "example": "pixiewps -e 1a2b3c -r 4d5e6f -s 7a8b9c -z 0d1e2f -a 3c4d5e -n 6f7a8b"
+      },
+      {
+        "cmd": "pixiewps --help",
+        "explanation": "Lists all accepted options and their long forms.",
+        "example": "pixiewps --help"
+      }
+    ],
+    "related": [
+      "reaver",
+      "bully",
+      "wash"
+    ],
+    "installation": {
+      "aptPackage": "pixiewps",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/pixiewps/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "1.4.2",
+    "prerequisites": "Needs WPS exchange values captured from the target AP (for example with reaver)."
+  },
+  {
+    "name": "ubertooth",
+    "category": "wireless",
+    "summary": "Open-source 2.4 GHz wireless development platform for Bluetooth and BLE experimentation. Its tools include a spectrum analyzer, a BLE sniffer and utilities for managing the device.",
+    "useCases": [
+      "Survey the 2.4 GHz band for Bluetooth activity",
+      "Sniff BLE advertising and connection traffic in a lab",
+      "Check firmware and device status before a Bluetooth test"
+    ],
+    "commands": [
+      {
+        "cmd": "ubertooth-util -v",
+        "explanation": "Prints the firmware version and confirms the device is attached.",
+        "example": "ubertooth-util -v"
+      },
+      {
+        "cmd": "ubertooth-specan",
+        "explanation": "Runs the spectrum analyzer across the 2.4 GHz band to show channel activity.",
+        "example": "ubertooth-specan"
+      },
+      {
+        "cmd": "ubertooth-btle -f",
+        "explanation": "Follows BLE connections seen by the device. Use only on devices and traffic you are authorized to test.",
+        "example": "ubertooth-btle -f"
+      }
+    ],
+    "related": [
+      "blue-hydra",
+      "btscanner",
+      "bluez"
+    ],
+    "installation": {
+      "aptPackage": "ubertooth",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/ubertooth/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "2020.12.R1"
+  },
+  {
+    "name": "proxmark3",
+    "category": "wireless",
+    "summary": "Client and firmware toolkit for the Proxmark3 RFID and NFC research device. It reads, analyzes and emulates low-frequency and high-frequency tags, and is used to test access-control systems you are authorized to assess.",
+    "useCases": [
+      "Read and analyze RFID/NFC tags in an authorized access-control assessment",
+      "Dump the command list for the Proxmark3 client",
+      "Diagnose serial connection problems with the device"
+    ],
+    "commands": [
+      {
+        "cmd": "proxmark3 -p <port> -w",
+        "explanation": "Connects the client to the device on the given serial port. -w waits up to 20 seconds for the port to appear.",
+        "example": "proxmark3 -p /dev/ttyACM0 -w"
+      },
+      {
+        "cmd": "proxmark3 -t",
+        "explanation": "Dumps the full interactive command list at once, useful for offline reference.",
+        "example": "proxmark3 -t"
+      },
+      {
+        "cmd": "proxmark3 -d <0|1|2> -p <port>",
+        "explanation": "Sets debug verbosity while connecting, for troubleshooting.",
+        "example": "proxmark3 -d 1 -p /dev/ttyACM0"
+      }
+    ],
+    "related": [
+      "hackrf",
+      "ubertooth",
+      "mdk4"
+    ],
+    "installation": {
+      "aptPackage": "proxmark3",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/proxmark3/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "4.21611",
+    "prerequisites": "Requires the Proxmark3 hardware attached over USB."
+  },
+  {
+    "name": "hackrf",
+    "category": "wireless",
+    "summary": "Software-defined radio peripheral with utilities for receiving and transmitting across roughly 30 MHz to 6 GHz. Its tools cover device probing, sweeping and file-based capture. Transmitting is regulated, so use it only where you hold the appropriate authorization.",
+    "useCases": [
+      "Probe the attached HackRF and confirm firmware and board details",
+      "Sweep a band to find active signals in a test environment",
+      "Record raw IQ samples from a known frequency for later analysis"
+    ],
+    "commands": [
+      {
+        "cmd": "hackrf_info",
+        "explanation": "Probes the attached device and prints board and firmware information.",
+        "example": "hackrf_info"
+      },
+      {
+        "cmd": "hackrf_sweep -f <start>:<stop>",
+        "explanation": "Sweeps a frequency range in MHz and prints power per bin. Receive-only.",
+        "example": "hackrf_sweep -f 2400:2500"
+      },
+      {
+        "cmd": "hackrf_transfer -r <file> -f <hz> -s <samplerate>",
+        "explanation": "Receives IQ samples at a frequency and sample rate, writing them to a file for analysis in inspectrum or similar tools.",
+        "example": "hackrf_transfer -r capture.iq -f 433920000 -s 2000000"
+      }
+    ],
+    "related": [
+      "inspectrum",
+      "kalibrate-rtl",
+      "proxmark3"
+    ],
+    "installation": {
+      "aptPackage": "hackrf",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/hackrf/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "2026.01.3"
+  },
+  {
+    "name": "inspectrum",
+    "category": "wireless",
+    "summary": "Visualizer for captured radio signals, mainly IQ recordings from software-defined radio receivers. It shows waveforms and spectra so an analyst can inspect symbol timing and modulation.",
+    "useCases": [
+      "Inspect IQ recordings from HackRF or RTL-SDR captures",
+      "Visualize symbol timing for a captured digital signal",
+      "Review protocol captures before decoding"
+    ],
+    "commands": [
+      {
+        "cmd": "inspectrum -r <samplerate> <file>",
+        "explanation": "Opens an IQ recording at the given sample rate for visual analysis.",
+        "example": "inspectrum -r 2000000 capture.cfile"
+      }
+    ],
+    "related": [
+      "hackrf",
+      "multimon-ng",
+      "kalibrate-rtl"
+    ],
+    "installation": {
+      "aptPackage": "inspectrum",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/inspectrum/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "0.4.0"
+  },
+  {
+    "name": "kalibrate-rtl",
+    "category": "wireless",
+    "summary": "Calculates the local oscillator frequency offset of an RTL-SDR dongle by scanning for nearby GSM base stations. Its output is used to correct the frequency error of the receiver before other SDR work.",
+    "useCases": [
+      "Calibrate an RTL-SDR dongle's frequency error",
+      "Scan a GSM band for nearby base-station channels",
+      "Calibrate before decoding narrowband signals"
+    ],
+    "commands": [
+      {
+        "cmd": "kal -s <band> -g <gain>",
+        "explanation": "Scans the named GSM band for base-station channels. Receive-only.",
+        "example": "kal -s GSM850 -g 40"
+      },
+      {
+        "cmd": "kal -c <channel> -d <device>",
+        "explanation": "Measures frequency offset on a known channel using a given RTL-SDR device index.",
+        "example": "kal -c 128 -d 0"
+      },
+      {
+        "cmd": "kal -f <freq> -e <ppm>",
+        "explanation": "Starts from an initial ppm error estimate to speed up convergence.",
+        "example": "kal -s GSM900 -e 50"
+      }
+    ],
+    "related": [
+      "rtl-sdr",
+      "inspectrum",
+      "multimon-ng"
+    ],
+    "installation": {
+      "aptPackage": "kalibrate-rtl",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/kalibrate-rtl/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "0.4.1",
+    "prerequisites": "Needs an RTL-SDR dongle and the rtl-sdr library."
+  },
+  {
+    "name": "multimon-ng",
+    "category": "wireless",
+    "summary": "Decoder for digital radio transmissions such as POCSAG pager messages and other legacy protocols. It reads audio or raw sample input and prints decoded messages to stdout.",
+    "useCases": [
+      "Decode POCSAG pager traffic from a recorded capture",
+      "Decode live signals from an SDR pipeline",
+      "Review legacy digital radio protocols in a lab"
+    ],
+    "commands": [
+      {
+        "cmd": "multimon-ng -t raw -a <demod> <file>",
+        "explanation": "Decodes a raw 8-bit sample file using the named demodulator. Add -a for each demodulator to enable.",
+        "example": "multimon-ng -t raw -a POCSAG512 -a POCSAG1200 -a POCSAG2400 capture.raw"
+      },
+      {
+        "cmd": "rtl_fm -f <freq> -s <rate> - | multimon-ng -t raw -a <demod> -f alpha",
+        "explanation": "Pipes live RTL-SDR audio into multimon-ng to decode POCSAG messages as text.",
+        "example": "rtl_fm -f 153.350M -s 22050 - | multimon-ng -t raw -a POCSAG1200 -f alpha"
+      },
+      {
+        "cmd": "multimon-ng -q -a <demod> <file>",
+        "explanation": "Quiet mode, suppressing status output so only decoded messages print.",
+        "example": "multimon-ng -q -a POCSAG1200 capture.raw"
+      }
+    ],
+    "related": [
+      "kalibrate-rtl",
+      "inspectrum",
+      "hackrf"
+    ],
+    "installation": {
+      "aptPackage": "multimon-ng",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/multimon-ng/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "1.3.1",
+    "prerequisites": "The live example needs rtl_fm from the rtl-sdr package."
+  },
+  {
+    "name": "bluez",
+    "category": "wireless",
+    "summary": "Linux Bluetooth protocol stack and tooling. Its command-line tools manage adapters, pairing and device discovery, and they are the baseline interface for Bluetooth testing on Kali.",
+    "useCases": [
+      "List and configure local Bluetooth adapters",
+      "Scan for nearby classic and LE devices",
+      "Inspect adapter state before a Bluetooth test"
+    ],
+    "commands": [
+      {
+        "cmd": "bluetoothctl show",
+        "explanation": "Shows the default controller's address, powered state and capabilities.",
+        "example": "bluetoothctl show"
+      },
+      {
+        "cmd": "bluetoothctl scan on",
+        "explanation": "Starts device discovery in the interactive shell.",
+        "example": "bluetoothctl scan on"
+      },
+      {
+        "cmd": "hcitool -i <hci> scan",
+        "explanation": "Runs a classic Bluetooth inquiry scan on the given adapter. hcitool is deprecated upstream but still present.",
+        "example": "hcitool -i hci0 scan"
+      },
+      {
+        "cmd": "btmgmt -i <hci> info",
+        "explanation": "Prints management-interface information for the controller.",
+        "example": "btmgmt -i hci0 info"
+      }
+    ],
+    "related": [
+      "btscanner",
+      "bluesnarfer",
+      "spooftooph"
+    ],
+    "installation": {
+      "aptPackage": "bluez",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/bluez/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "5.88"
+  },
+  {
+    "name": "btscanner",
+    "category": "wireless",
+    "summary": "Ncurses-based scanner that gathers information from nearby Bluetooth devices without pairing. It reports addresses, names, classes and profiles in a terminal view.",
+    "useCases": [
+      "Enumerate nearby Bluetooth devices during a survey",
+      "Collect device class and profile data without pairing",
+      "Audit Bluetooth exposure in an authorized area"
+    ],
+    "commands": [
+      {
+        "cmd": "btscanner",
+        "explanation": "Starts the ncurses scanner using the default configuration.",
+        "example": "btscanner"
+      },
+      {
+        "cmd": "btscanner --no-reset",
+        "explanation": "Skips resetting the Bluetooth adapter before scanning. Useful when the adapter is shared.",
+        "example": "btscanner --no-reset"
+      },
+      {
+        "cmd": "btscanner --cfg=<file>",
+        "explanation": "Loads a custom configuration file.",
+        "example": "btscanner --cfg=lab-bt.conf"
+      }
+    ],
+    "related": [
+      "bluez",
+      "blue-hydra",
+      "ubertooth"
+    ],
+    "installation": {
+      "aptPackage": "btscanner",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/btscanner/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "2.1"
+  },
+  {
+    "name": "blue-hydra",
+    "category": "wireless",
+    "summary": "Bluetooth device discovery service built on the BlueZ library. It tracks classic and LE devices over time and can use Ubertooth where available to improve coverage.",
+    "useCases": [
+      "Passively track nearby Bluetooth devices over time",
+      "Run continuous discovery for an authorized survey",
+      "Feed discovered-device data to another service"
+    ],
+    "commands": [
+      {
+        "cmd": "blue-hydra",
+        "explanation": "Starts discovery in the foreground with the interactive display.",
+        "example": "sudo blue-hydra"
+      },
+      {
+        "cmd": "blue-hydra --no-db",
+        "explanation": "Keeps the database in RAM only, so no records persist after the run.",
+        "example": "sudo blue-hydra --no-db"
+      },
+      {
+        "cmd": "blue-hydra -d",
+        "explanation": "Runs in daemon mode with output suppressed.",
+        "example": "sudo blue-hydra -d"
+      },
+      {
+        "cmd": "blue-hydra -v",
+        "explanation": "Prints the version and exits.",
+        "example": "blue-hydra -v"
+      }
+    ],
+    "related": [
+      "bluez",
+      "btscanner",
+      "ubertooth"
+    ],
+    "installation": {
+      "aptPackage": "blue-hydra",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/blue-hydra/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "1.9.21"
+  },
+  {
+    "name": "bluesnarfer",
+    "category": "wireless",
+    "summary": "Legacy Bluetooth utility that attempts to read phonebook and other AT-command data from devices vulnerable to the bluesnarfing flaw. Modern devices are generally not affected, and it should only be used against equipment you own or are authorized to test.",
+    "useCases": [
+      "Demonstrate legacy bluesnarfing in a lab on owned devices",
+      "Enumerate phonebook storage on a test device",
+      "Check whether a legacy device accepts AT commands over RFCOMM"
+    ],
+    "commands": [
+      {
+        "cmd": "bluesnarfer -l -b <bdaddr>",
+        "explanation": "Lists available phonebook memory storage on the target device.",
+        "example": "bluesnarfer -l -b 00:11:22:33:44:55"
+      },
+      {
+        "cmd": "bluesnarfer -b <bdaddr> -C <chan> -r <N-M>",
+        "explanation": "Reads phonebook entries N to M over the given RFCOMM channel.",
+        "example": "bluesnarfer -b 00:11:22:33:44:55 -C 1 -r 1-10"
+      },
+      {
+        "cmd": "bluesnarfer -b <bdaddr> -i",
+        "explanation": "Interactive mode for sending custom AT commands to the device.",
+        "example": "bluesnarfer -b 00:11:22:33:44:55 -i"
+      }
+    ],
+    "related": [
+      "bluez",
+      "spooftooph",
+      "btscanner"
+    ],
+    "installation": {
+      "aptPackage": "bluesnarfer",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/bluesnarfer/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "0.1",
+    "prerequisites": "Only for devices you own or are authorized to test."
+  },
+  {
+    "name": "spooftooph",
+    "category": "wireless",
+    "summary": "Automates spoofing or cloning of a Bluetooth adapter's name, class and address. It is used to test how devices and scanners respond to a changed identity during an authorized assessment.",
+    "useCases": [
+      "Test how scanners react to a changed Bluetooth name or address in a lab",
+      "Clone a device identity for an authorized pairing test",
+      "Select among multiple adapters for spoofing"
+    ],
+    "commands": [
+      {
+        "cmd": "spooftooph -i <hci> -a <address>",
+        "explanation": "Sets a new Bluetooth address on the given adapter.",
+        "example": "spooftooph -i hci1 -a 00803789EE76"
+      },
+      {
+        "cmd": "spooftooph -i <hci> -n <name>",
+        "explanation": "Sets a new advertised device name.",
+        "example": "spooftooph -i hci1 -n TestDevice"
+      },
+      {
+        "cmd": "spooftooph -i <hci> -m",
+        "explanation": "Lets you select multiple adapters interactively during spoofing.",
+        "example": "spooftooph -i hci1 -m"
+      }
+    ],
+    "related": [
+      "bluez",
+      "bluesnarfer",
+      "btscanner"
+    ],
+    "installation": {
+      "aptPackage": "spooftooph",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/spooftooph/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "0.5.2",
+    "prerequisites": "Requires an adapter that accepts address changes."
+  },
+  {
+    "name": "asleap",
+    "category": "wireless",
+    "summary": "Tool for recovering passwords from Cisco LEAP authentication exchanges. It uses captured challenge and response values, or a libpcap capture, with a wordlist or a precomputed dictionary to test password strength.",
+    "useCases": [
+      "Test password strength on a captured Cisco LEAP exchange",
+      "Precompute LEAP dictionary files with genkeys",
+      "Check a legacy Wi-Fi authentication capture in a lab"
+    ],
+    "commands": [
+      {
+        "cmd": "asleap -r <pcap>",
+        "explanation": "Reads the LEAP exchange from a libpcap capture file.",
+        "example": "asleap -r leap-capture.pcap"
+      },
+      {
+        "cmd": "asleap -C <challenge> -R <response> -W <wordlist>",
+        "explanation": "Attacks a given challenge and response pair using a wordlist.",
+        "example": "asleap -C 58:16:d5:ac:4b:dc:e4:0f -R 50:ae:a3:0a:10:9e:28:f9:33:1b:44:b1:3d:9e:20:91:85:e8:2e:c3:c5:4c:00:23 -W password.lst"
+      },
+      {
+        "cmd": "genkeys -r <wordlist> -f <datfile> -n <idxfile>",
+        "explanation": "Precomputes the dictionary files so later attacks run quickly.",
+        "example": "genkeys -r password.lst -f asleap.dat -n asleap.idx"
+      }
+    ],
+    "related": [
+      "cowpatty",
+      "aircrack-ng",
+      "freeradius-wpe"
+    ],
+    "installation": {
+      "aptPackage": "asleap",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/asleap/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "2.5",
+    "prerequisites": "Only against captures from networks you are authorized to test."
+  },
+  {
+    "name": "freeradius-wpe",
+    "category": "wireless",
+    "summary": "FreeRADIUS build with Wireless Pawn Edition patches, used to stand up a rogue RADIUS server in a lab. It logs EAP credential exchanges from clients that connect to it, so it is for controlled tests with your own devices only.",
+    "useCases": [
+      "Stand up a lab RADIUS server to test enterprise Wi-Fi client behavior",
+      "Check configuration of a rogue RADIUS setup before a test",
+      "Review how clients handle certificate validation in a lab"
+    ],
+    "commands": [
+      {
+        "cmd": "freeradius -C",
+        "explanation": "Checks the configuration and exits without starting the server.",
+        "example": "freeradius -C"
+      },
+      {
+        "cmd": "freeradius -i <ipaddr> -p <port>",
+        "explanation": "Listens on one address and port only, which keeps a lab server contained.",
+        "example": "freeradius -i 192.0.2.10 -p 1812"
+      },
+      {
+        "cmd": "freeradius -f -l <logfile>",
+        "explanation": "Runs in the foreground and writes output to a log file.",
+        "example": "freeradius -f -l /var/log/freeradius-wpe.log"
+      },
+      {
+        "cmd": "freeradius -n <name>",
+        "explanation": "Loads an alternate configuration named raddb/<name>.conf.",
+        "example": "freeradius -n lab"
+      }
+    ],
+    "related": [
+      "asleap",
+      "hostapd",
+      "airodump-ng"
+    ],
+    "installation": {
+      "aptPackage": "freeradius-wpe",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/freeradius-wpe/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "3.2.10",
+    "prerequisites": "Lab use only, with test clients you control and an isolated network."
   }
 ]

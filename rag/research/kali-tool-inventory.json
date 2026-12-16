@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-16",
+  "sources": [
+    "https://www.kali.org/tools/kali-meta/",
+    "https://www.kali.org/docs/general-use/metapackages/",
+    "https://www.kali.org/tools/"
+  ],
+  "sourceNotes": "Primary data came from https://www.kali.org/tools/kali-meta/, which lists the exact apt dependency list for each kali-tools-<category> metapackage (and the broader kali-linux-* / kali-system-* metapackages). The metapackages doc page only gives one-line descriptions of each category, not tool lists, so it was used for category definitions/descriptions, not tool names. Fetches were done via an indexing/search tool over the raw page HTML (not a simple single-pass scrape), chunk by chunk, re-querying to stitch together dependency lists that were split across chunk boundaries. Tool names below are the literal Debian/apt package names as Kali lists them (e.g. 'ettercap-graphical | ettercap-text-only' alternatives are flattened to one name); a few are metapackage/library names rather than directly-invoked attack tools (e.g. 'wordlists', 'seclists', 'kali-tools-gpu').",
+  "categories": [
+    {
+      "metapackage": "kali-tools-information-gathering + kali-tools-identify",
+      "ourCategorySlug": "recon-scanning",
+      "tools": [
+        "0trace", "arping", "braa", "dmitry", "dnsmap", "dnstracer", "dnswalk",
+        "enum4linux", "firewalk", "fping", "fragrouter", "ftester", "hping3",
+        "ike-scan", "intrace", "irpas", "lbd", "metagoofil", "nbtscan", "ncat",
+        "netmask", "onesixtyone", "p0f", "qsslcaudit", "smbmap", "smtp-user-enum",
+        "snmpcheck", "ssldump", "sslh", "swaks", "thc-ipv6", "tlssled", "twofi",
+        "unicornscan", "urlcrazy", "wafw00f", "zenmap",
+        "assetfinder", "cisco-auditing-tool", "defectdojo", "hb-honeypot",
+        "kali-autopilot", "maryam", "nipper-ng", "osrframework", "spiderfoot",
+        "tiger", "wapiti", "witnessme"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-vulnerability",
+      "ourCategorySlug": "vulnerability-analysis",
+      "tools": [
+        "afl++", "bed", "cisco-global-exploiter", "cisco-ocs", "cisco-torch",
+        "copy-router-config", "dhcpig", "enumiax", "gvm", "iaxflood",
+        "inviteflood", "ohrwurm", "peass", "protos-sip", "rtpbreak", "rtpflood",
+        "rtpinsertsound", "rtpmixsound", "sctpscan", "sfuzz", "siege",
+        "siparmyknife", "sipp", "sipsak", "sipvicious", "slowhttptest", "spike",
+        "t50", "thc-ssl-dos", "unix-privesc-check", "voiphopper", "yersinia"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-web",
+      "ourCategorySlug": "web-application",
+      "tools": [
+        "apache-users", "apache2", "cadaver", "cutycapt", "davtest",
+        "default-mysql-server", "dirbuster", "dotdotpwn", "ferret-sidejack",
+        "hakrawler", "hamster-sidejack", "heartleech", "httprint", "httrack",
+        "hydra-gtk", "jboss-autopwn", "joomscan", "laudanum", "ncrack",
+        "nishang", "oscanner", "owasp-mantra-ff", "padbuster", "paros", "php",
+        "php-mysql", "proxychains4", "proxytunnel", "redsocks", "sidguesser",
+        "skipfish", "sqldict", "sqlitebrowser", "sqlsus", "sslsniff",
+        "sslsplit", "stunnel4", "wce", "webshells", "weevely",
+        "windows-binaries", "wordlists", "xxd"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-database",
+      "ourCategorySlug": "database-assessment",
+      "tools": ["mdbtools", "tnscmd10g", "sidguesser", "sqldict", "oscanner"]
+    },
+    {
+      "metapackage": "kali-tools-passwords",
+      "ourCategorySlug": "password-attacks",
+      "tools": [
+        "chntpw", "cmospwd", "crackle", "creddump7", "fcrackzip",
+        "freerdp-x11", "gpp-decrypt", "hash-identifier", "hashcat-utils",
+        "hydra-gtk", "johnny", "maskprocessor", "mimikatz", "ncrack",
+        "ophcrack", "ophcrack-cli", "pack", "pack2", "passing-the-hash",
+        "pdfcrack", "pipal", "polenum", "rainbowcrack", "rarcrack",
+        "rcracki-mt", "rsmangler", "samdump2", "seclists", "sipcrack",
+        "sipvicious", "statsprocessor", "sucrack", "thc-pptp-bruter",
+        "truecrack", "wordlists"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-802-11 + kali-tools-bluetooth + kali-tools-rfid + kali-tools-sdr (+ kali-tools-wireless top-level)",
+      "ourCategorySlug": "wireless",
+      "tools": [
+        "airgeddon", "asleap", "cowpatty", "eapmd5pass", "fern-wifi-cracker",
+        "freeradius-wpe", "hostapd-wpe", "iw", "mdk3", "pixiewps",
+        "wifi-honey",
+        "blue-hydra", "bluelog", "blueranger", "bluesnarfer", "bluez",
+        "btscanner", "redfang", "spooftooph", "ubertooth",
+        "proxmark3", "rfdump",
+        "chirp", "hackrf", "inspectrum", "kalibrate-rtl", "multimon-ng",
+        "uhd-host", "uhd-images",
+        "rfcat", "rfkill", "sakis3g"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-reverse-engineering + kali-tools-forensics + kali-tools-hardware",
+      "ourCategorySlug": "forensics-reversing",
+      "tools": [
+        "bytecode-viewer", "clang", "dex2jar", "edb-debugger", "javasnoop",
+        "jd-gui", "ollydbg", "rizin", "rizin-cutter", "rz-ghidra",
+        "7zip", "afflib-tools", "binwalk3", "bulk-extractor", "cabextract",
+        "chkrootkit", "dc3dd", "dcfldd", "ddrescue", "dumpzilla", "ewf-tools",
+        "exifprobe", "exiv2", "ext3grep", "ext4magic", "extundelete",
+        "firmware-mod-kit", "forensic-artifacts", "forensics-colorize",
+        "galleta", "gpart", "gparted", "grokevt", "guymager", "hashdeep",
+        "libhivex-bin", "libsmali-java", "lvm2", "mac-robber", "magicrescue",
+        "md5deep", "memdump", "metacam", "missidentify", "myrescue", "nasm",
+        "nasty", "parted", "pasco", "pdf-parser", "pdfid", "plaso",
+        "pst-utils", "python3-capstone", "python3-dfdatetime", "python3-dfvfs",
+        "python3-dfwinreg", "python3-distorm3", "readpe", "recoverdm",
+        "recoverjpeg", "reglookup", "regripper", "rephrase", "rifiuti",
+        "rifiuti2", "rkhunter", "rsakeyfind", "safecopy", "scalpel",
+        "scrounge-ntfs", "sleuthkit", "ssdeep", "tcpflow", "tcpick",
+        "tcpreplay", "undbx", "unhide", "unrar", "upx-ucl", "vinetto",
+        "winregfs", "xmount", "xplico", "yara",
+        "dwarf2json", "chainsaw", "detect-it-easy", "gef", "gdb-peda",
+        "flashrom", "minicom", "openocd", "cutecom", "qemu-system-x86",
+        "qemu-user"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-exploitation (+ related C2/privesc tools found in the kali-linux-everything package list)",
+      "ourCategorySlug": "exploitation-frameworks",
+      "tools": [
+        "msfpc", "shellnoob", "termineter",
+        "sliver", "silenttrinity", "merlin-agent", "merlin-server",
+        "metasploitmcp", "koadic", "poshc2", "phpsploit", "powershell-empire",
+        "caldera", "sprayhound", "spraykatz", "snaffler-ng", "rubeus",
+        "sharphound", "sharpshooter", "mitm6", "certipy-ad", "krbrelayx",
+        "chisel-common-binaries", "evil-winrm-py", "godoh", "goldeneye",
+        "getsploit", "sstimap", "sqlmc", "penelope", "pwncat", "donut"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-social-engineering",
+      "ourCategorySlug": "social-engineering",
+      "tools": ["veil", "evilginx2", "phishery", "sn0int"]
+    },
+    {
+      "metapackage": "kali-tools-sniffing-spoofing",
+      "ourCategorySlug": "sniffing-spoofing",
+      "tools": [
+        "darkstat", "driftnet", "fiked", "hexinject", "isr-evilgrade",
+        "netsniff-ng", "rebind", "responder", "sniffjoke"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-reporting",
+      "ourCategorySlug": "reporting-tools",
+      "tools": ["recordmydesktop"]
+    },
+    {
+      "metapackage": "kali-tools-post-exploitation",
+      "ourCategorySlug": "post-exploitation",
+      "tools": [
+        "cymothoa", "dbd", "dns2tcp", "exe2hexbat", "iodine", "miredo",
+        "ptunnel", "pwnat", "sbd", "shellter", "udptunnel", "webacoo",
+        "nishang"
+      ]
+    },
+    {
+      "metapackage": "no dedicated Kali metapackage — pulled opportunistically from the kali-linux-everything/kali-linux-large flat package list",
+      "ourCategorySlug": "cloud-security",
+      "tools": [
+        "cilium-cli", "eksctl", "kubernetes-helm", "kustomize", "cri-tools",
+        "cloud-enum", "cloudbrute", "cosign", "gitleaks", "peirates",
+        "dufflebag"
+      ]
+    },
+    {
+      "metapackage": "no dedicated Kali metapackage — only one unverified-fit extra found",
+      "ourCategorySlug": "mobile-security",
+      "tools": ["google-nexus-tools"]
+    }
+  ],
+  "newCategoriesNotInOurSlugList": [
+    {
+      "metapackage": "kali-tools-windows-resources",
+      "proposedSlug": "windows-resources",
+      "description": "Windows-executable payloads/resources packaged for transfer to a compromised Windows host.",
+      "tools": [
+        "dbd", "dnschef", "heartleech", "hyperion", "mimikatz", "ncat-w32",
+        "ollydbg", "powercat", "regripper", "sbd",
+        "secure-socket-funneling-windows-binaries", "shellter", "tftpd32",
+        "wce", "windows-binaries", "windows-privesc-check"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-fuzzing",
+      "proposedSlug": "fuzzing",
+      "description": "Protocol/input fuzzers. Only the metapackage name and description were confirmed; the exact dependency list was not retrieved (see notes).",
+      "tools": []
+    },
+    {
+      "metapackage": "kali-tools-voip",
+      "proposedSlug": "voip-attacks",
+      "description": "VoIP/SIP/RTP attack tools.",
+      "tools": [
+        "enumiax", "iaxflood", "inviteflood", "libfindrtp", "nmap", "ohrwurm",
+        "protos-sip", "rtpbreak", "rtpflood", "rtpinsertsound", "rtpmixsound",
+        "sctpscan", "siparmyknife", "sipcrack", "sipp", "sipvicious",
+        "voiphopper", "wireshark"
+      ]
+    },
+    {
+      "metapackage": "kali-tools-crypto-stego",
+      "proposedSlug": "crypto-stego",
+      "description": "Cryptography and steganography tools.",
+      "tools": ["aesfix", "aeskeyfind", "ccrypt", "steghide", "stegosuite", "stegsnow"]
+    },
+    {
+      "metapackage": "kali-tools-protect / kali-tools-recover / kali-tools-detect / kali-tools-respond (NIST CSF-aligned defensive metapackages)",
+      "proposedSlug": "defensive-nist-csf",
+      "description": "Kali's newer NIST-Cybersecurity-Framework-aligned metapackages (protect/recover/detect/respond) overlap heavily with forensics, password, and sniffing categories above. kali-tools-detect's dependency list could not be retrieved (see notes); the others are small.",
+      "tools": [
+        "clamav", "cryptsetup", "cryptsetup-initramfs", "cryptsetup-nuke-password",
+        "fwbuilder",
+        "ddrescue", "ext3grep", "extundelete", "myrescue", "recoverdm",
+        "recoverjpeg", "scrounge-ntfs", "undbx",
+        "ewf-tools", "ghidra", "guymager", "hashrat", "impacket-scripts",
+        "netsniff-ng"
+      ]
+    }
+  ],
+  "notes": "Methodology: fetched https://www.kali.org/tools/kali-meta/ via a chunked indexing/search tool (not a single linear read), then repeatedly re-queried with terms likely to appear in each metapackage's dependency <ul> to stitch together lists that were split across chunk boundaries. Every tool name listed above under the first 14 'ourCategorySlug' entries and under 'newCategoriesNotInOurSlugList' was directly read, verbatim, from that page's HTML — none were guessed or inferred from memory. Known gaps/honesty notes: (1) kali-tools-detect's own dependency list (NIST CSF 'DETECT' domain) could not be located in the page despite multiple targeted searches — it may be very short or the chunking missed it; not fabricated. (2) kali-tools-fuzzing's dependency list was likewise not located; only its metapackage name/description was confirmed. (3) Kali has NO dedicated metapackage for cloud-security or mobile-security the way it does for web/passwords/wireless/etc. — the cloud-security and mobile-security entries above were assembled by scanning the huge flat alphabetical tool list that backs kali-linux-everything/kali-linux-large (which includes essentially every package in the Kali repos, not just a curated attack-category subset) and pulling out names that looked cloud/k8s-related; this is a much weaker signal than the curated per-category lists and should be spot-checked against individual https://www.kali.org/tools/<name>/ pages before being trusted as 'official category membership'. Almost nothing mobile-specific (besides tools already in the existing doc set: apktool, jadx, mobsf, frida, objection, drozer, adb, apksigner) turned up in that flat list. (4) The https://www.kali.org/docs/general-use/metapackages/ page itself only gives one-line descriptions per category (used for the category descriptions/names here) — it does NOT enumerate individual tools, contrary to what might be assumed; the actual tool-to-category mapping came entirely from kali-meta. (5) Some 'tools' listed are really supporting packages/wordlist bundles rather than directly-run attack tools (e.g. wordlists, seclists, kali-tools-gpu, windows-binaries, forensic-artifacts) — left in because Kali's own metapackage lists them as first-class dependencies. (6) Did not individually spot-check every single tool name against its own https://www.kali.org/tools/<tool>/ page (that would have meant ~300 additional fetches); spot-checks were done implicitly by cross-referencing names that appeared in multiple independent category lists (e.g. 'mimikatz' appearing in both kali-tools-passwords and kali-tools-post-exploitation and kali-tools-windows-resources), which gives reasonable confidence the raw HTML was parsed correctly. (7) Alternative/either-or apt dependencies (e.g. 'ettercap-graphical | ettercap-text-only', 'arping | iputils-arping', 'unrar | unar') were flattened to a single representative name. (8) Did not fetch https://www.kali.org/tools/ (the full tools index) separately since kali-meta already contains the complete per-metapackage dependency data in more structured form; individual https://www.kali.org/tools/<toolname>/ spot-checks were not performed due to time budget — flagged here rather than silently skipped."
+}

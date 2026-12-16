@@ -1,45 +1,5 @@
 [
   {
-    "name": "sqlmap",
-    "category": "database-assessment",
-    "summary": "Open-source automated SQL injection detection and exploitation tool. It fingerprints the back-end DBMS, enumerates databases, tables and columns, and dumps data across many injection techniques.",
-    "useCases": [
-      "Confirming and exploiting SQL injection in web parameters",
-      "Fingerprinting DBMS type, version, current user and privileges",
-      "Enumerating databases, tables and columns after injection is confirmed",
-      "Replaying captured Burp requests with injection testing",
-      "Dumping specific tables for evidence in a report"
-    ],
-    "commands": [
-      {
-        "cmd": "sqlmap -u \"<url>\" --batch --banner --current-user --current-db",
-        "explanation": "Non-interactive first pass: confirms injection, then reports DBMS banner, current DB user and current database.",
-        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" --batch --banner --current-user --current-db"
-      },
-      {
-        "cmd": "sqlmap -u \"<url>\" --batch --dbs",
-        "explanation": "Enumerates all databases the injected account can see.",
-        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" --batch --dbs"
-      },
-      {
-        "cmd": "sqlmap -u \"<url>\" -D <database> --tables --batch",
-        "explanation": "Lists tables in a chosen database once it is known from --dbs.",
-        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" -D shop --tables --batch"
-      },
-      {
-        "cmd": "sqlmap -u \"<url>\" -D <database> -T <table> --dump --batch",
-        "explanation": "Dumps the contents of one table; keep it narrow to limit data collected during an assessment.",
-        "example": "sqlmap -u \"http://192.0.2.10/item.php?id=1\" -D shop -T users -C username,role --dump --batch"
-      },
-      {
-        "cmd": "sqlmap -r <request-file> --batch --level=3 --risk=2",
-        "explanation": "Tests a saved raw HTTP request (for example from Burp) with broader payload coverage; useful when cookies, headers or JSON bodies are involved.",
-        "example": "sqlmap -r login-request.txt --batch --level=3 --risk=2"
-      }
-    ],
-    "related": ["sqlninja", "nmap", "hydra"]
-  },
-  {
     "name": "sqlninja",
     "category": "database-assessment",
     "summary": "Legacy command-line tool for exploiting SQL injection in Microsoft SQL Server. It is driven by a configuration file and runs in modes for testing, fingerprinting and dumping database contents.",
@@ -66,92 +26,10 @@
         "example": "sqlninja -m dumpdb -f sqlninja.conf"
       }
     ],
-    "related": ["sqlmap", "mssqlclient.py"]
-  },
-  {
-    "name": "hydra",
-    "category": "database-assessment",
-    "summary": "Fast parallel network login brute-forcer. Its service modules include several database protocols, which makes it useful for checking default and weak credentials on database listeners.",
-    "useCases": [
-      "Testing default or weak credentials on MySQL, PostgreSQL and Redis",
-      "Password spraying against database services with a controlled wordlist",
-      "Verifying lockout and rate-limit behaviour on database authentication"
-    ],
-    "commands": [
-      {
-        "cmd": "hydra -L <users-file> -P <passwords-file> -t 4 -f -o <output-file> <target> mysql",
-        "explanation": "Brute-forces MySQL with a user list and password list; -t caps parallel tasks and -f stops on the first valid pair.",
-        "example": "hydra -L users.txt -P passwords.txt -t 4 -f -o hydra-mysql.txt 192.0.2.20 mysql"
-      },
-      {
-        "cmd": "hydra -l <user> -P <passwords-file> -s <port> <target> postgres",
-        "explanation": "Tests one known account against PostgreSQL on a non-default port.",
-        "example": "hydra -l postgres -P passwords.txt -s 5432 192.0.2.30 postgres"
-      },
-      {
-        "cmd": "hydra -P <passwords-file> -s 6379 <target> redis",
-        "explanation": "Checks Redis AUTH passwords; Redis has no username, so only a password list is supplied.",
-        "example": "hydra -P passwords.txt -s 6379 192.0.2.60 redis"
-      }
-    ],
-    "related": ["medusa", "ncrack", "redis-cli"]
-  },
-  {
-    "name": "medusa",
-    "category": "database-assessment",
-    "summary": "Modular parallel login brute-forcer. It runs a named module per protocol, including database modules, and is often used as an alternative to hydra for credential checks.",
-    "useCases": [
-      "Checking MySQL and PostgreSQL logins against a credential list",
-      "Running the same credential set across many database hosts",
-      "Producing a simple output file of valid credentials for reporting"
-    ],
-    "commands": [
-      {
-        "cmd": "medusa -h <target> -U <users-file> -P <passwords-file> -M mysql -t 4 -O <output-file>",
-        "explanation": "Tests a single MySQL host with user and password lists, using 4 threads and writing results to a file.",
-        "example": "medusa -h 192.0.2.20 -U users.txt -P passwords.txt -M mysql -t 4 -O medusa-mysql.txt"
-      },
-      {
-        "cmd": "medusa -H <hosts-file> -U <users-file> -P <passwords-file> -M postgres -n 5432",
-        "explanation": "Runs the PostgreSQL module across a host list, with the port set explicitly.",
-        "example": "medusa -H hosts.txt -U users.txt -P passwords.txt -M postgres -n 5432"
-      }
-    ],
-    "related": ["hydra", "ncrack"]
-  },
-  {
-    "name": "nmap",
-    "category": "database-assessment",
-    "summary": "Network scanner with NSE scripts for database services. The database-specific scripts fingerprint versions, check for empty or default credentials, and list databases without needing a client.",
-    "useCases": [
-      "Discovering database service versions on known ports",
-      "Checking MySQL, MSSQL, MongoDB and Redis for unauthenticated access",
-      "Enumerating Oracle SIDs when the listener is reachable",
-      "Quick low-noise service triage before deeper testing"
-    ],
-    "commands": [
-      {
-        "cmd": "nmap -p 3306 --script mysql-info,mysql-empty-password <target>",
-        "explanation": "Gets MySQL version and capability info and tests whether the root or anonymous account has an empty password.",
-        "example": "nmap -p 3306 --script mysql-info,mysql-empty-password 192.0.2.20"
-      },
-      {
-        "cmd": "nmap -p 1433 --script ms-sql-info,ms-sql-empty-password <target>",
-        "explanation": "Fingerprints a Microsoft SQL Server instance and checks for accounts with empty passwords.",
-        "example": "nmap -p 1433 --script ms-sql-info,ms-sql-empty-password 192.0.2.50"
-      },
-      {
-        "cmd": "nmap -p 27017 --script mongodb-info,mongodb-databases <target>",
-        "explanation": "Retrieves MongoDB build info and, if access is unauthenticated, lists the databases.",
-        "example": "nmap -p 27017 --script mongodb-info,mongodb-databases 192.0.2.30"
-      },
-      {
-        "cmd": "nmap -p 1521 --script oracle-sid-brute <target>",
-        "explanation": "Guesses Oracle SIDs against the TNS listener to identify valid database instances.",
-        "example": "nmap -p 1521 --script oracle-sid-brute 192.0.2.40"
-      }
-    ],
-    "related": ["masscan", "rustscan", "odat"]
+    "related": [
+      "sqlmap",
+      "mssqlclient.py"
+    ]
   },
   {
     "name": "mssqlclient.py",
@@ -185,7 +63,11 @@
         "example": "mssqlclient.py sa:Passw0rd@192.0.2.50"
       }
     ],
-    "related": ["sqlninja", "nmap", "hydra"]
+    "related": [
+      "sqlninja",
+      "nmap",
+      "hydra"
+    ]
   },
   {
     "name": "odat",
@@ -214,7 +96,11 @@
         "example": "odat passwordguesser -s 192.0.2.40 -p 1521 -d XE"
       }
     ],
-    "related": ["oscanner", "nmap", "hydra"]
+    "related": [
+      "oscanner",
+      "nmap",
+      "hydra"
+    ]
   },
   {
     "name": "redis-cli",
@@ -243,6 +129,255 @@
         "example": "redis-cli -h 192.0.2.60 -a 'ChangeMe-Example' ACL LIST"
       }
     ],
-    "related": ["hydra", "nmap"]
+    "related": [
+      "hydra",
+      "nmap"
+    ]
+  },
+  {
+    "name": "mdbtools",
+    "category": "database-assessment",
+    "summary": "Command-line utilities for reading Microsoft Access (JET/MDB) database files on Linux. Lists tables, exports schema and data, runs SQL queries and reports file versions, without needing Access.",
+    "useCases": [
+      "Inspecting tables and schema in a recovered or copied .mdb file",
+      "Exporting Access table data to CSV for analysis",
+      "Reviewing database structure during an assessment of an Access-backed application",
+      "Running read-only SQL queries against an MDB file"
+    ],
+    "commands": [
+      {
+        "cmd": "mdb-tables -1 <file.mdb>",
+        "explanation": "Lists table names one per line. Use -S to include system tables.",
+        "example": "mdb-tables -1 sample.mdb"
+      },
+      {
+        "cmd": "mdb-schema <file.mdb>",
+        "explanation": "Prints the CREATE statements for the database schema. Add -T <table> to limit output to one table.",
+        "example": "mdb-schema -T Customers sample.mdb"
+      },
+      {
+        "cmd": "mdb-export <file.mdb> <table>",
+        "explanation": "Exports one table as CSV to stdout. Use -H to suppress the header row.",
+        "example": "mdb-export sample.mdb Customers"
+      },
+      {
+        "cmd": "mdb-count <file.mdb> <table>",
+        "explanation": "Prints the row count for a table, a quick check before exporting.",
+        "example": "mdb-count sample.mdb Customers"
+      },
+      {
+        "cmd": "mdb-sql -i <queries.sql> <file.mdb>",
+        "explanation": "Runs SQL statements from a file against the MDB database.",
+        "example": "mdb-sql -i queries.sql sample.mdb"
+      },
+      {
+        "cmd": "mdb-ver <file.mdb>",
+        "explanation": "Displays the Access file format version.",
+        "example": "mdb-ver sample.mdb"
+      }
+    ],
+    "related": [
+      "sqlmap"
+    ],
+    "prerequisites": "None beyond the mdbtools package.",
+    "installation": {
+      "aptPackage": "mdbtools",
+      "command": "sudo apt install mdbtools",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/mdbtools/"
+    ],
+    "version": "1.0.1",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "tnscmd10g",
+    "category": "database-assessment",
+    "summary": "Sends Oracle TNS Listener commands (ping, version, status) to a listener on port 1521 and prints the response. Used to fingerprint listener version and configuration.",
+    "useCases": [
+      "Fingerprinting Oracle TNS listener version",
+      "Checking whether a listener responds to TNS commands",
+      "Reviewing listener status output during an authorized Oracle assessment",
+      "Testing listener handling of oversized command packets"
+    ],
+    "commands": [
+      {
+        "cmd": "tnscmd10g version -h <target>",
+        "explanation": "Requests the listener version string.",
+        "example": "tnscmd10g version -h 192.0.2.10"
+      },
+      {
+        "cmd": "tnscmd10g ping -h <target>",
+        "explanation": "Checks whether the TNS listener answers.",
+        "example": "tnscmd10g ping -h 192.0.2.10"
+      },
+      {
+        "cmd": "tnscmd10g status -h <target>",
+        "explanation": "Requests listener status, including configured services.",
+        "example": "tnscmd10g status -h 192.0.2.10"
+      },
+      {
+        "cmd": "tnscmd10g version -h <target> -p <port>",
+        "explanation": "Targets a non-default TCP port instead of 1521.",
+        "example": "tnscmd10g version -h 192.0.2.10 -p 1521"
+      },
+      {
+        "cmd": "tnscmd10g version -h <target> --10G",
+        "explanation": "Adjusts the probe for Oracle 10g listeners.",
+        "example": "tnscmd10g version -h 192.0.2.10 --10G"
+      }
+    ],
+    "related": [
+      "oscanner",
+      "odat"
+    ],
+    "prerequisites": "Network reachability to the TNS listener (default TCP 1521).",
+    "installation": {
+      "aptPackage": "tnscmd10g",
+      "command": "sudo apt install tnscmd10g",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/tnscmd10g/"
+    ],
+    "version": "1.3",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "sidguesser",
+    "category": "database-assessment",
+    "summary": "Guesses Oracle SIDs (database instance names) against a TNS listener using a wordlist. The Kali package installs the binary as sidguess.",
+    "useCases": [
+      "Discovering valid Oracle SIDs when they are not documented",
+      "Testing a listener against a SID wordlist during an authorized assessment",
+      "Writing SID discovery results to a report file"
+    ],
+    "commands": [
+      {
+        "cmd": "sidguess -i <target> -d <dictionary>",
+        "explanation": "Tries each SID from the dictionary against the listener.",
+        "example": "sidguess -i 192.0.2.10 -d /usr/share/wordlists/metasploit/unix_users.txt"
+      },
+      {
+        "cmd": "sidguess -i <target> -d <dictionary> -p <port>",
+        "explanation": "Uses a non-default listener port instead of 1521.",
+        "example": "sidguess -i 192.0.2.10 -d /usr/share/wordlists/metasploit/unix_users.txt -p 1521"
+      },
+      {
+        "cmd": "sidguess -i <target> -d <dictionary> -m findfirst",
+        "explanation": "Stops at the first valid SID instead of checking all entries (default is findall).",
+        "example": "sidguess -i 192.0.2.10 -d /usr/share/wordlists/metasploit/unix_users.txt -m findfirst"
+      },
+      {
+        "cmd": "sidguess -i <target> -d <dictionary> -r <report>",
+        "explanation": "Writes results to a report file.",
+        "example": "sidguess -i 192.0.2.10 -d /usr/share/wordlists/metasploit/unix_users.txt -r sid-report.txt"
+      },
+      {
+        "cmd": "sidguess -i <target> -d <dictionary> -v",
+        "explanation": "Increases output verbosity.",
+        "example": "sidguess -i 192.0.2.10 -d /usr/share/wordlists/metasploit/unix_users.txt -v"
+      }
+    ],
+    "related": [
+      "tnscmd10g",
+      "oscanner",
+      "odat"
+    ],
+    "prerequisites": "Network reachability to the Oracle TNS listener; a SID wordlist.",
+    "installation": {
+      "aptPackage": "sidguesser",
+      "command": "sudo apt install sidguesser",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/sidguesser/"
+    ],
+    "version": "1.0.5",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "sqldict",
+    "category": "database-assessment",
+    "summary": "Oracle SID and password dictionary-attack tool packaged for Kali. It is a Windows binary, so it runs under Wine. Usage details were not confirmed beyond the help flag.",
+    "useCases": [
+      "Dictionary-based SID or credential testing against Oracle during an authorized assessment"
+    ],
+    "commands": [
+      {
+        "cmd": "sqldict -h",
+        "explanation": "Shows the built-in help. Confirm the available options locally before use, since only this invocation was verified.",
+        "example": "sqldict -h"
+      }
+    ],
+    "related": [
+      "hydra",
+      "medusa"
+    ],
+    "prerequisites": "Runs under Wine. Kali's own note says to enable 32-bit support first: dpkg --add-architecture i386 && apt update && apt -y install wine32",
+    "installation": {
+      "aptPackage": "sqldict",
+      "command": "sudo apt install sqldict",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/sqldict/"
+    ],
+    "version": "2.1",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "oscanner",
+    "category": "database-assessment",
+    "summary": "Java-based Oracle assessment framework. It enumerates the Oracle version, SIDs and services through the TNS listener, and writes a report.",
+    "useCases": [
+      "Enumerating Oracle version and services during an authorized assessment",
+      "Scanning multiple hosts from a server list",
+      "Producing a report file of Oracle findings"
+    ],
+    "commands": [
+      {
+        "cmd": "oscanner -s <host> -P <port>",
+        "explanation": "Scans one host on the given port.",
+        "example": "oscanner -s 192.0.2.20 -P 1521"
+      },
+      {
+        "cmd": "oscanner -f <serverlist> -P <port>",
+        "explanation": "Scans each host listed in a file.",
+        "example": "oscanner -f servers.txt -P 1521"
+      },
+      {
+        "cmd": "oscanner -s <host> -r <report>",
+        "explanation": "Writes the assessment to a report file.",
+        "example": "oscanner -s 192.0.2.20 -r oscanner-report.txt"
+      },
+      {
+        "cmd": "oscanner -s <host> -v",
+        "explanation": "Increases output verbosity.",
+        "example": "oscanner -s 192.0.2.20 -v"
+      }
+    ],
+    "related": [
+      "tnscmd10g",
+      "sidguesser",
+      "odat"
+    ],
+    "prerequisites": "Java runtime (installed as a dependency of the package).",
+    "installation": {
+      "aptPackage": "oscanner",
+      "command": "sudo apt install oscanner",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/oscanner/"
+    ],
+    "version": "1.0.6",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
   }
 ]

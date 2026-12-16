@@ -6,6 +6,19 @@ export interface ToolCommand {
   example: string;
 }
 
+export interface ToolInstallation {
+  aptPackage?: string;
+  command?: string;
+  dependencies?: string[];
+  preinstalledOnKali?: boolean;
+}
+
+export interface ToolTroubleshootingEntry {
+  issue: string;
+  fix: string;
+}
+
+/** v2 provenance/maintainability fields (rag/SCHEMA.md) — all optional so every pre-v2 record stays valid. */
 export interface ToolRecord {
   name: string;
   category: string;
@@ -13,6 +26,14 @@ export interface ToolRecord {
   useCases: string[];
   commands: ToolCommand[];
   related: string[];
+  installation?: ToolInstallation;
+  prerequisites?: string;
+  expectedOutput?: string;
+  troubleshooting?: ToolTroubleshootingEntry[];
+  sourceUrls?: string[];
+  version?: string;
+  lastVerified?: string;
+  confidence?: "verified" | "unverified";
 }
 
 export interface ChatMessage {

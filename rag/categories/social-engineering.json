@@ -26,7 +26,11 @@
         "example": "sudo systemctl status apache2"
       }
     ],
-    "related": ["gophish", "theharvester", "maltego"]
+    "related": [
+      "gophish",
+      "theharvester",
+      "maltego"
+    ]
   },
   {
     "name": "gophish",
@@ -60,7 +64,11 @@
         "example": "docker run --rm -p 127.0.0.1:3333:3333 gophish/gophish"
       }
     ],
-    "related": ["setoolkit", "swaks", "maltego"]
+    "related": [
+      "setoolkit",
+      "swaks",
+      "maltego"
+    ]
   },
   {
     "name": "maltego",
@@ -84,7 +92,11 @@
         "example": "maltego --help"
       }
     ],
-    "related": ["theharvester", "dnstwist", "setoolkit"]
+    "related": [
+      "theharvester",
+      "dnstwist",
+      "setoolkit"
+    ]
   },
   {
     "name": "theharvester",
@@ -113,7 +125,11 @@
         "example": "theHarvester -d example.com -b all -f engagement-osint"
       }
     ],
-    "related": ["maltego", "dnstwist", "gophish"]
+    "related": [
+      "maltego",
+      "dnstwist",
+      "gophish"
+    ]
   },
   {
     "name": "dnstwist",
@@ -147,7 +163,11 @@
         "example": "dnstwist -f json example.com"
       }
     ],
-    "related": ["theharvester", "maltego", "gophish"]
+    "related": [
+      "theharvester",
+      "maltego",
+      "gophish"
+    ]
   },
   {
     "name": "swaks",
@@ -176,6 +196,197 @@
         "example": "swaks --to user@example.com --from it-test@example.com --server 192.0.2.25 --header \"Subject: Authorized test\" --body \"Scoped assessment message\""
       }
     ],
-    "related": ["gophish", "dnstwist", "setoolkit"]
+    "related": [
+      "gophish",
+      "dnstwist",
+      "setoolkit"
+    ]
+  },
+  {
+    "name": "veil",
+    "category": "social-engineering",
+    "summary": "Payload generator that wraps Metasploit-style shellcode to evade common antivirus signatures. Used in authorized red-team engagements to test whether endpoint AV detects a delivered payload; it is not a phishing tool on its own.",
+    "useCases": [
+      "Test AV/EDR detection of generated payloads in an authorized engagement",
+      "Demonstrate signature-based detection gaps to a client",
+      "Generate evasion-wrapped payloads for lab detection-engineering"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo apt install veil",
+        "explanation": "Install the Veil package from the Kali repositories (package name veil, replacing the older veil-evasion).",
+        "example": "sudo apt install veil"
+      },
+      {
+        "cmd": "veil",
+        "explanation": "Launch the interactive Veil menu to choose an evasion tool and payload.",
+        "example": "veil"
+      },
+      {
+        "cmd": "veil -h",
+        "explanation": "Show the command-line help to confirm the exact payload and listener flags for this version before scripting.",
+        "example": "veil -h"
+      }
+    ],
+    "related": [
+      "setoolkit",
+      "gophish",
+      "swaks"
+    ],
+    "installation": {
+      "aptPackage": "veil",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Authorized engagement scope only. Run inside an isolated lab VM for detection testing.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/veil/"
+    ],
+    "version": "3.1.14",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "evilginx2",
+    "category": "social-engineering",
+    "summary": "Reverse-proxy man-in-the-middle framework that tests whether users and MFA flows can be phished through a transparent proxy. Used in authorized red-team and awareness assessments to measure session-token exposure and phishing-resistant MFA coverage.",
+    "useCases": [
+      "Assess phishing resistance of an MFA deployment in an authorized engagement",
+      "Demonstrate session-cookie theft risk to a client",
+      "Validate phishing-resistant MFA (FIDO2/WebAuthn) adoption"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo apt install evilginx2",
+        "explanation": "Install the evilginx2 package from the Kali repositories.",
+        "example": "sudo apt install evilginx2"
+      },
+      {
+        "cmd": "evilginx2 -p ./phishlets",
+        "explanation": "Start the framework and load phishlet definitions from a local directory.",
+        "example": "evilginx2 -p ./phishlets"
+      },
+      {
+        "cmd": "evilginx2 -developer",
+        "explanation": "Start in developer mode, which uses locally generated certificates for lab testing.",
+        "example": "evilginx2 -developer"
+      },
+      {
+        "cmd": "config domain example.com",
+        "explanation": "Inside the evilginx console, set the base domain. Use a domain you control in the engagement.",
+        "example": "config domain example.com"
+      },
+      {
+        "cmd": "config ip 192.0.2.10",
+        "explanation": "Inside the console, set the public IP the proxy listens on. Use the engagement host address.",
+        "example": "config ip 192.0.2.10"
+      }
+    ],
+    "related": [
+      "gophish",
+      "setoolkit",
+      "evilginx"
+    ],
+    "installation": {
+      "aptPackage": "evilginx2",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Authorized engagement with written scope, a domain you control, and DNS pointed at the test host. Never target third-party services without permission.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/evilginx2/"
+    ],
+    "version": "3.3.0",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "phishery",
+    "category": "social-engineering",
+    "summary": "Simple SSL-enabled HTTP server that captures credentials submitted via HTTP Basic Authentication prompts. Used in authorized phishing simulations to test whether staff enter credentials when prompted, and to demonstrate Basic Auth exposure.",
+    "useCases": [
+      "Test credential-entry behaviour in an authorized awareness simulation",
+      "Demonstrate risks of HTTP Basic Authentication over TLS to a client",
+      "Validate that Basic Auth prompts are blocked by policy"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo apt install phishery",
+        "explanation": "Install the phishery package from the Kali repositories.",
+        "example": "sudo apt install phishery"
+      },
+      {
+        "cmd": "phishery -h",
+        "explanation": "Show the help text to confirm the URL, certificate, and output options for this version before running a simulation.",
+        "example": "phishery -h"
+      }
+    ],
+    "related": [
+      "gophish",
+      "setoolkit",
+      "evilginx2"
+    ],
+    "installation": {
+      "aptPackage": "phishery",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Written authorization for the simulation. Use lab hosts or a domain you control, and collect no real user credentials.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/phishery/"
+    ],
+    "version": "1.0.2",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
+  },
+  {
+    "name": "sn0int",
+    "category": "social-engineering",
+    "summary": "Semi-automatic OSINT framework and package manager with a workspace model and Lua-based modules. Used during authorized reconnaissance to organize public-source intelligence (domains, subdomains, contacts) for an engagement's scope.",
+    "useCases": [
+      "Organize OSINT findings per engagement workspace",
+      "Enumerate subdomains and DNS records for in-scope domains",
+      "Install and run community OSINT modules"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo apt install sn0int",
+        "explanation": "Install sn0int from the Kali repositories.",
+        "example": "sudo apt install sn0int"
+      },
+      {
+        "cmd": "sn0int",
+        "explanation": "Launch the interactive sn0int shell.",
+        "example": "sn0int"
+      },
+      {
+        "cmd": "sn0int new <workspace>",
+        "explanation": "Create a new workspace to isolate one engagement's collected data.",
+        "example": "sn0int new example-engagement"
+      },
+      {
+        "cmd": "sn0int use <workspace>",
+        "explanation": "Switch to an existing workspace before running modules.",
+        "example": "sn0int use example-engagement"
+      },
+      {
+        "cmd": "sn0int run <module>",
+        "explanation": "Run an installed module against the current workspace. Keep targets within the engagement scope.",
+        "example": "sn0int run dns-subdomains"
+      }
+    ],
+    "related": [
+      "theharvester",
+      "maltego",
+      "dnstwist"
+    ],
+    "installation": {
+      "aptPackage": "sn0int",
+      "preinstalledOnKali": false
+    },
+    "prerequisites": "Passive and in-scope OSINT only. Respect rate limits and the engagement's rules of engagement.",
+    "sourceUrls": [
+      "https://www.kali.org/tools/sn0int/"
+    ],
+    "version": "0.26.1",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified"
   }
 ]

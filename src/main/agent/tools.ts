@@ -4,6 +4,23 @@ import { sharedVectorStore } from "../rag/sharedStore.js";
 import { createEmbeddingProvider } from "../rag/embeddings/registry.js";
 import { readSettings } from "../settings.js";
 import type { ExecutionBackend } from "../exec/types.js";
+import type { ToolRecord } from "../../shared/types.js";
+
+/**
+ * Source attribution/version-awareness (§4/§5): surfaces where an entry's
+ * knowledge came from and when it was last checked, so the model (and the
+ * user reading its trace) can tell a verified, recently-checked entry from
+ * one that's unverified or possibly stale, rather than treating every hit
+ * as equally authoritative.
+ */
+function sourceLine(tool: ToolRecord): string {
+  const parts: string[] = [];
+  if (tool.confidence) parts.push(tool.confidence);
+  if (tool.version) parts.push(`v${tool.version}`);
+  if (tool.lastVerified) parts.push(`verified ${tool.lastVerified}`);
+  if (tool.sourceUrls?.length) parts.push(`source: ${tool.sourceUrls[0]}`);
+  return parts.length ? `\n[${parts.join(" · ")}]` : "";
+}
 
 export interface AgentTool {
   name: string;
@@ -30,7 +47,7 @@ export const ragSearchTool: AgentTool = {
     const hits = await hybridSearch(args, sharedVectorStore, embedder, { limit: 6 });
     if (hits.length > 0) {
       return hits
-        .map((h) => `### ${h.tool.name} (${h.kind}, score ${h.score.toFixed(2)})\n${h.chunkText}`)
+        .map((h) => `### ${h.tool.name} (${h.kind}, score ${h.score.toFixed(2)})\n${h.chunkText}${sourceLine(h.tool)}`)
         .join("\n\n");
     }
 
@@ -42,7 +59,8 @@ export const ragSearchTool: AgentTool = {
       .map(
         (t) =>
           `### ${t.name} (${t.category})\n${t.summary}\nUse cases: ${t.useCases.join(", ")}\n` +
-          t.commands.map((c) => `- ${c.cmd} — ${c.explanation}\n  e.g. ${c.example}`).join("\n"),
+          t.commands.map((c) => `- ${c.cmd} — ${c.explanation}\n  e.g. ${c.example}`).join("\n") +
+          sourceLine(t),
       )
       .join("\n\n");
   },

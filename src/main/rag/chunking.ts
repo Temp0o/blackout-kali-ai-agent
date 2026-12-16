@@ -25,7 +25,17 @@ function hashOf(text: string): string {
 export function chunkToolRecords(records: ToolRecord[]): Chunk[] {
   const chunks: Chunk[] = [];
   for (const r of records) {
-    const overviewText = `${r.name} (${r.category}): ${r.summary}\nUse cases: ${r.useCases.join("; ")}\nRelated tools: ${r.related.join(", ")}`;
+    const overviewParts = [
+      `${r.name} (${r.category}): ${r.summary}`,
+      `Use cases: ${r.useCases.join("; ")}`,
+      `Related tools: ${r.related.join(", ")}`,
+    ];
+    if (r.prerequisites) overviewParts.push(`Prerequisites: ${r.prerequisites}`);
+    if (r.installation?.command) overviewParts.push(`Install: ${r.installation.command}`);
+    if (r.troubleshooting?.length) {
+      overviewParts.push(`Troubleshooting: ${r.troubleshooting.map((t) => `${t.issue} -> ${t.fix}`).join("; ")}`);
+    }
+    const overviewText = overviewParts.join("\n");
     chunks.push({
       id: `${r.name}::overview`,
       text: overviewText,

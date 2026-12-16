@@ -42,7 +42,11 @@
         "example": "vol -f linux_mem.lime linux.pslist"
       }
     ],
-    "related": ["bulk_extractor", "sleuthkit", "foremost"]
+    "related": [
+      "bulk_extractor",
+      "sleuthkit",
+      "foremost"
+    ]
   },
   {
     "name": "binwalk",
@@ -81,7 +85,11 @@
         "example": "binwalk -B firmware.bin"
       }
     ],
-    "related": ["foremost", "strings", "file"]
+    "related": [
+      "foremost",
+      "strings",
+      "file"
+    ]
   },
   {
     "name": "foremost",
@@ -120,7 +128,11 @@
         "example": "foremost -c /etc/foremost.conf -i disk.img -o custom_carve"
       }
     ],
-    "related": ["binwalk", "bulk_extractor", "sleuthkit"]
+    "related": [
+      "binwalk",
+      "bulk_extractor",
+      "sleuthkit"
+    ]
   },
   {
     "name": "exiftool",
@@ -159,7 +171,11 @@
         "example": "exiftool -all= -o photo_clean.jpg suspect_photo.jpg"
       }
     ],
-    "related": ["strings", "file", "binwalk"]
+    "related": [
+      "strings",
+      "file",
+      "binwalk"
+    ]
   },
   {
     "name": "radare2",
@@ -203,7 +219,11 @@
         "example": "r2 -d ./sample.elf"
       }
     ],
-    "related": ["ghidra", "gdb", "strings"]
+    "related": [
+      "ghidra",
+      "gdb",
+      "strings"
+    ]
   },
   {
     "name": "ghidra",
@@ -237,7 +257,11 @@
         "example": "analyzeHeadless /tmp/ghidra_tmp Scratch -import ./sample.elf -postScript ExportFunctions.py -deleteProject"
       }
     ],
-    "related": ["radare2", "gdb", "rabin2"]
+    "related": [
+      "radare2",
+      "gdb",
+      "rabin2"
+    ]
   },
   {
     "name": "gdb",
@@ -276,7 +300,11 @@
         "example": "gdb -q ./vuln_lab -ex 'pattern create 200'"
       }
     ],
-    "related": ["radare2", "ghidra", "strace"]
+    "related": [
+      "radare2",
+      "ghidra",
+      "strace"
+    ]
   },
   {
     "name": "strings",
@@ -315,7 +343,11 @@
         "example": "file -i suspicious.jpg"
       }
     ],
-    "related": ["binwalk", "exiftool", "radare2"]
+    "related": [
+      "binwalk",
+      "exiftool",
+      "radare2"
+    ]
   },
   {
     "name": "steghide",
@@ -349,7 +381,11 @@
         "example": "steghide embed -cf cover.jpg -ef notes.txt -p testpass"
       }
     ],
-    "related": ["binwalk", "exiftool", "strings"]
+    "related": [
+      "binwalk",
+      "exiftool",
+      "strings"
+    ]
   },
   {
     "name": "tshark",
@@ -393,7 +429,11 @@
         "example": "tshark -i eth0 -a duration:60 -w sample.pcapng"
       }
     ],
-    "related": ["wireshark", "zeek", "tcpdump"]
+    "related": [
+      "wireshark",
+      "zeek",
+      "tcpdump"
+    ]
   },
   {
     "name": "bulk_extractor",
@@ -427,7 +467,11 @@
         "example": "bulk_extractor -o exif_out -e exif ./carved_out"
       }
     ],
-    "related": ["foremost", "volatility3", "sleuthkit"]
+    "related": [
+      "foremost",
+      "volatility3",
+      "sleuthkit"
+    ]
   },
   {
     "name": "sleuthkit",
@@ -466,6 +510,1207 @@
         "example": "fls -r -m / -o 2048 disk.img > body.txt"
       }
     ],
-    "related": ["autopsy", "foremost", "bulk_extractor"]
+    "related": [
+      "autopsy",
+      "foremost",
+      "bulk_extractor"
+    ]
+  },
+  {
+    "name": "dex2jar",
+    "category": "forensics-reversing",
+    "summary": "Toolkit for converting Android DEX/APK bytecode into Java JAR files, with companion tools for dumping DEX contents and remapping or deobfuscating JARs.",
+    "useCases": [
+      "Convert an APK's DEX bytecode to a JAR for Java decompilers",
+      "Dump the contents of a DEX file for inspection",
+      "Rename obfuscated classes and methods in a JAR using a remap config"
+    ],
+    "commands": [
+      {
+        "cmd": "d2j-dex2jar <file.apk|classes.dex>",
+        "explanation": "Converts a DEX or APK file to a JAR. The Kali help notes the older dex2jar command is deprecated in favour of d2j-dex2jar.",
+        "example": "d2j-dex2jar sample.apk"
+      },
+      {
+        "cmd": "d2j-dex-dump <in.dex> <out.dump.jar>",
+        "explanation": "Dumps DEX contents to an output archive for offline review.",
+        "example": "d2j-dex-dump classes.dex dump.jar"
+      },
+      {
+        "cmd": "d2j-init-deobf [-f] <in.jar>",
+        "explanation": "Generates an initial config file for deobfuscating a JAR; the config is then fed to d2j-jar-remap.",
+        "example": "d2j-init-deobf sample.jar"
+      },
+      {
+        "cmd": "d2j-jar-remap -c <config> -o <out.jar> <in.jar>",
+        "explanation": "Renames packages, classes, methods and fields in a JAR according to a config file.",
+        "example": "d2j-jar-remap -c deobf.cfg -o out.jar sample.jar"
+      }
+    ],
+    "related": [
+      "jd-gui",
+      "bytecode-viewer"
+    ],
+    "installation": {
+      "aptPackage": "dex2jar",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dex2jar/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "2.1~nightly"
+  },
+  {
+    "name": "jd-gui",
+    "category": "forensics-reversing",
+    "summary": "Standalone graphical Java decompiler that reconstructs readable source from .class files and JARs so methods and fields can be browsed.",
+    "useCases": [
+      "Browse reconstructed Java source from a JAR",
+      "Inspect method and field signatures in compiled classes",
+      "Quick triage of Java applications without a full IDE"
+    ],
+    "commands": [
+      {
+        "cmd": "jd-gui <file.jar|file.class>",
+        "explanation": "Launches the GUI and opens the given JAR or class for browsing the decompiled source.",
+        "example": "jd-gui sample.jar"
+      },
+      {
+        "cmd": "jd-gui",
+        "explanation": "Launches the GUI empty; open archives from the File menu.",
+        "example": "jd-gui"
+      }
+    ],
+    "related": [
+      "bytecode-viewer",
+      "dex2jar"
+    ],
+    "installation": {
+      "aptPackage": "jd-gui",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/jd-gui/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "1.6.6"
+  },
+  {
+    "name": "ollydbg",
+    "category": "forensics-reversing",
+    "summary": "32-bit assembler-level debugger and disassembler for Windows executables, emphasising binary analysis when source code is unavailable.",
+    "useCases": [
+      "Step through 32-bit Windows binaries at the assembly level",
+      "Set breakpoints and inspect registers and memory of a PE target",
+      "Analyse packed or obfuscated x86 code without source"
+    ],
+    "commands": [
+      {
+        "cmd": "ollydbg <program.exe>",
+        "explanation": "Opens the target in OllyDbg. On Kali it runs under Wine, so Wine32 must be installed first.",
+        "example": "ollydbg sample.exe"
+      }
+    ],
+    "related": [
+      "edb-debugger",
+      "gdb-peda",
+      "rizin"
+    ],
+    "installation": {
+      "aptPackage": "ollydbg",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/ollydbg/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "1.10",
+    "prerequisites": "Runs under Wine on Kali. Kali's launcher message says to run: dpkg --add-architecture i386 && apt update && apt -y install wine32"
+  },
+  {
+    "name": "rizin",
+    "category": "forensics-reversing",
+    "summary": "Command-line reverse engineering framework forked from radare2, used for disassembly, binary analysis, and scripted inspection of executables.",
+    "useCases": [
+      "Analyse a binary and list its functions non-interactively",
+      "Disassemble raw machine code for a given architecture",
+      "Inspect static archives and members"
+    ],
+    "commands": [
+      {
+        "cmd": "rizin -A <file>",
+        "explanation": "Runs full analysis on the target file (-A) before dropping to the shell.",
+        "example": "rizin -A sample.bin"
+      },
+      {
+        "cmd": "rizin -c '<cmds>' <file>",
+        "explanation": "Runs one or more semicolon-separated rizin commands and exits, for scripting.",
+        "example": "rizin -c 'aaa; afl' sample.bin"
+      },
+      {
+        "cmd": "rizin -a <arch> -b <bits> <file>",
+        "explanation": "Sets the architecture and bit width when the file format does not carry them.",
+        "example": "rizin -a x86 -b 64 sample.bin"
+      },
+      {
+        "cmd": "rz-asm -a <arch> -b <bits> '<code>'",
+        "explanation": "Assembles or disassembles a hex or assembly string for the given architecture.",
+        "example": "rz-asm -a x86 -b 64 'mov eax, 1'"
+      },
+      {
+        "cmd": "rz-ar -l <archive>",
+        "explanation": "Lists members of a static archive (.a) without extracting them.",
+        "example": "rz-ar -l libexample.a"
+      }
+    ],
+    "related": [
+      "radare2",
+      "rz-ghidra",
+      "ghidra"
+    ],
+    "installation": {
+      "aptPackage": "rizin",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/rizin/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "0.9.1"
+  },
+  {
+    "name": "rz-ghidra",
+    "category": "forensics-reversing",
+    "summary": "Plugin that brings the Ghidra decompiler and Sleigh disassembler engine into rizin, so functions can be decompiled to C-like pseudocode without installing Ghidra.",
+    "useCases": [
+      "Decompile functions to pseudocode inside rizin",
+      "Use Ghidra's Sleigh disassembler for additional architectures",
+      "Add a decompiler view to a rizin-based workflow"
+    ],
+    "commands": [
+      {
+        "cmd": "rizin -A -c 'aaa; pdg @ main' <file>",
+        "explanation": "Analyses the file, then runs the rz-ghidra decompile command on main.",
+        "example": "rizin -A -c 'aaa; pdg @ main' sample.bin"
+      }
+    ],
+    "related": [
+      "rizin",
+      "ghidra",
+      "radare2"
+    ],
+    "installation": {
+      "aptPackage": "rz-ghidra",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/rz-ghidra/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "0.9.0"
+  },
+  {
+    "name": "edb-debugger",
+    "category": "forensics-reversing",
+    "summary": "Graphical cross-platform x86/x86-64 debugger and disassembler, inspired by OllyDbg, for debugging ELF binaries via ptrace.",
+    "useCases": [
+      "Debug x86 or x86-64 ELF binaries interactively",
+      "Disassemble and step through code in a GUI",
+      "Attach to or launch a process for dynamic analysis"
+    ],
+    "commands": [
+      {
+        "cmd": "edb [OPTION]... <target>",
+        "explanation": "Launches edb with the given binary as the debug target, per the man page synopsis.",
+        "example": "edb ./sample"
+      },
+      {
+        "cmd": "man edb",
+        "explanation": "Displays the edb man page with its options and description.",
+        "example": "man edb"
+      }
+    ],
+    "related": [
+      "ollydbg",
+      "gdb-peda",
+      "gef"
+    ],
+    "installation": {
+      "aptPackage": "edb-debugger",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/edb-debugger/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "1.3.0"
+  },
+  {
+    "name": "javasnoop",
+    "category": "forensics-reversing",
+    "summary": "Tool for intercepting and modifying the behaviour of Java applications locally, by attaching to Java client code to test its security without its source.",
+    "useCases": [
+      "Test the security of a Java desktop client without its source",
+      "Intercept and change method calls in a running Java application",
+      "Probe how a Java client handles untrusted input"
+    ],
+    "commands": [
+      {
+        "cmd": "javasnoop",
+        "explanation": "Launches JavaSnoop. The Kali launcher temporarily relaxes Java security for it and restores it on exit.",
+        "example": "javasnoop"
+      },
+      {
+        "cmd": "javasnoop -h",
+        "explanation": "Shows the launcher help output.",
+        "example": "javasnoop -h"
+      }
+    ],
+    "related": [
+      "jd-gui",
+      "bytecode-viewer"
+    ],
+    "installation": {
+      "aptPackage": "javasnoop",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/javasnoop/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "1.1",
+    "prerequisites": "Requires a Java runtime. The Kali launcher disables and re-enables Java security settings around each run."
+  },
+  {
+    "name": "bytecode-viewer",
+    "category": "forensics-reversing",
+    "summary": "Java and Android reverse engineering suite that bundles several decompilers (such as CFR, Procyon and Fernflower), a bytecode editor, and smali/baksmali tooling for APKs.",
+    "useCases": [
+      "Compare output from multiple Java decompilers side by side",
+      "Edit Java bytecode or smali directly",
+      "Decompile and inspect Android APK and DEX contents"
+    ],
+    "commands": [
+      {
+        "cmd": "bytecode-viewer",
+        "explanation": "Launches the Bytecode Viewer GUI.",
+        "example": "bytecode-viewer"
+      },
+      {
+        "cmd": "bytecode-viewer -h",
+        "explanation": "Shows the command-line help banner for the bundled jar.",
+        "example": "bytecode-viewer -h"
+      }
+    ],
+    "related": [
+      "jd-gui",
+      "dex2jar",
+      "javasnoop"
+    ],
+    "installation": {
+      "aptPackage": "bytecode-viewer",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/bytecode-viewer/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "2.13.2"
+  },
+  {
+    "name": "gef",
+    "category": "forensics-reversing",
+    "summary": "GDB plugin (GEF) that adds a modern interface and commands for exploit development and reverse engineering on x86, x86-64, ARM, MIPS, PowerPC and SPARC.",
+    "useCases": [
+      "Enhance a GDB session with register, stack and memory views",
+      "Check binary protections from inside a debugging session",
+      "Inspect memory mappings and heap state during exploit development"
+    ],
+    "commands": [
+      {
+        "cmd": "gef ./<binary>",
+        "explanation": "Starts GDB with GEF loaded for the given binary.",
+        "example": "gef ./sample"
+      },
+      {
+        "cmd": "checksec",
+        "explanation": "Inside a GEF session, reports binary protections such as NX, PIE and RELRO.",
+        "example": "checksec"
+      },
+      {
+        "cmd": "vmmap",
+        "explanation": "Inside a GEF session, lists the process memory mappings.",
+        "example": "vmmap"
+      },
+      {
+        "cmd": "context",
+        "explanation": "Inside a GEF session, shows the registers, stack, code and disassembly panes.",
+        "example": "context"
+      }
+    ],
+    "related": [
+      "gdb",
+      "gdb-peda"
+    ],
+    "installation": {
+      "aptPackage": "gef",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/gef/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "2026.01",
+    "prerequisites": "Do not load GEF and PEDA in the same gdb session; both override the context command."
+  },
+  {
+    "name": "gdb-peda",
+    "category": "forensics-reversing",
+    "summary": "Python script for GDB (PEDA) with helper commands for exploit development, including protection checks and cyclic pattern generation.",
+    "useCases": [
+      "Check binary protections from GDB",
+      "Generate and locate cyclic patterns to find buffer offsets",
+      "Get an enhanced register and stack view while debugging"
+    ],
+    "commands": [
+      {
+        "cmd": "gdb -q <binary>",
+        "explanation": "Starts GDB with PEDA loaded automatically.",
+        "example": "gdb -q sample"
+      },
+      {
+        "cmd": "checksec",
+        "explanation": "Inside a PEDA session, reports binary protections.",
+        "example": "checksec"
+      },
+      {
+        "cmd": "pattern_create 200",
+        "explanation": "Inside a PEDA session, generates a 200-byte cyclic pattern to feed the target.",
+        "example": "pattern_create 200"
+      },
+      {
+        "cmd": "pattern_offset <value>",
+        "explanation": "Inside a PEDA session, finds the offset of a value within the cyclic pattern.",
+        "example": "pattern_offset 0x41414141"
+      }
+    ],
+    "related": [
+      "gdb",
+      "gef"
+    ],
+    "installation": {
+      "aptPackage": "gdb-peda",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/gdb-peda/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "1.2",
+    "dependencies": [
+      "gdb"
+    ],
+    "prerequisites": "Do not load GEF and PEDA in the same gdb session; both override the context command."
+  },
+  {
+    "name": "detect-it-easy",
+    "category": "forensics-reversing",
+    "summary": "File type and packer identification tool (DiE, with diec as its command-line front end) that uses signature and heuristic analysis to detect compilers, packers and file formats.",
+    "useCases": [
+      "Identify the file format and compiler of an unknown binary",
+      "Detect whether a sample is packed and by which packer",
+      "Triage executables before deeper reversing"
+    ],
+    "commands": [
+      {
+        "cmd": "diec <target>",
+        "explanation": "Prints the detected file type, compiler and packer for the target using the command-line front end.",
+        "example": "diec sample.exe"
+      },
+      {
+        "cmd": "diec -h",
+        "explanation": "Shows the command-line options.",
+        "example": "diec -h"
+      }
+    ],
+    "related": [
+      "upx-ucl",
+      "exiftool",
+      "binwalk"
+    ],
+    "installation": {
+      "aptPackage": "detect-it-easy",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/detect-it-easy/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "3.21"
+  },
+  {
+    "name": "upx-ucl",
+    "category": "forensics-reversing",
+    "summary": "UPX executable packer and unpacker, used to compress ELF, Windows and DOS executables and to decompress UPX-packed samples for analysis.",
+    "useCases": [
+      "Decompress a UPX-packed binary for static analysis",
+      "Test whether a file's UPX data is intact",
+      "List UPX compression details for a sample"
+    ],
+    "commands": [
+      {
+        "cmd": "upx-ucl -d <packed> -o <out>",
+        "explanation": "Decompresses a UPX-packed executable to the output file.",
+        "example": "upx-ucl -d packed.exe -o unpacked.exe"
+      },
+      {
+        "cmd": "upx-ucl -l <file>",
+        "explanation": "Lists the compressed and uncompressed sizes and ratio for a UPX-packed file.",
+        "example": "upx-ucl -l sample.exe"
+      },
+      {
+        "cmd": "upx-ucl -t <file>",
+        "explanation": "Tests the integrity of the packed file without writing output.",
+        "example": "upx-ucl -t sample.exe"
+      },
+      {
+        "cmd": "upx-ucl -9 -o <out> <file>",
+        "explanation": "Recompresses a file at maximum compression level.",
+        "example": "upx-ucl -9 -o packed.exe sample.exe"
+      }
+    ],
+    "related": [
+      "detect-it-easy",
+      "binwalk"
+    ],
+    "installation": {
+      "aptPackage": "upx-ucl",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/upx-ucl/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "version": "4.2.4"
+  },
+  {
+    "name": "dwarf2json",
+    "category": "forensics-reversing",
+    "summary": "Go utility that converts Linux or macOS kernel debug symbols (DWARF) into the Volatility 3 Intermediate Symbol File (ISF) JSON format, so memory dumps can be analysed with correct kernel types.",
+    "useCases": [
+      "Generate a Volatility 3 symbol file for a Linux kernel",
+      "Produce ISF symbols for a macOS kernel",
+      "Enable kernel-structure parsing for memory forensics"
+    ],
+    "commands": [
+      {
+        "cmd": "dwarf2json linux --elf <vmlinux>",
+        "explanation": "Generates a Linux ISF JSON file from a kernel image with debug symbols.",
+        "example": "dwarf2json linux --elf vmlinux"
+      },
+      {
+        "cmd": "dwarf2json -h",
+        "explanation": "Shows the available subcommands (linux, mac).",
+        "example": "dwarf2json -h"
+      }
+    ],
+    "related": [
+      "volatility3"
+    ],
+    "installation": {
+      "aptPackage": "dwarf2json",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/dwarf2json/"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "version": "0.6.0~git20200714"
+  },
+  {
+    "name": "guymager",
+    "category": "forensics-reversing",
+    "summary": "Qt-based forensic disk imager that acquires block devices to raw or E01/AFF image files using a multi-threaded engine, with hashing and logging for evidence handling.",
+    "useCases": [
+      "Forensic disk acquisition",
+      "Creating E01/AFF/raw images",
+      "Logging acquisition for chain of custody"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo guymager",
+        "explanation": "Launch the GUI imager, select the source device from the device list and start acquisition.",
+        "example": "sudo guymager"
+      },
+      {
+        "cmd": "guymager cfg=<configuration_file>",
+        "explanation": "Start with a specific configuration file (default is /etc/guymager/guymager.cfg).",
+        "example": "sudo guymager cfg=/etc/guymager/guymager.cfg"
+      },
+      {
+        "cmd": "guymager log=<log_file>",
+        "explanation": "Write the acquisition log to a file for documentation.",
+        "example": "sudo guymager log=/root/case01-acquisition.log"
+      }
+    ],
+    "related": [
+      "sleuthkit",
+      "foremost"
+    ],
+    "installation": {
+      "aptPackage": "guymager",
+      "command": "sudo apt install guymager",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/guymager/"
+    ],
+    "version": "0.8.13",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Requires root to read block devices. Image a write-blocked source; GUI-driven, so CLI flags are limited to the usage line shown."
+  },
+  {
+    "name": "scalpel",
+    "category": "forensics-reversing",
+    "summary": "Fast header/footer file carver that recovers files from raw disk images or devices using a configurable signature database; filesystem-independent.",
+    "useCases": [
+      "File carving from raw images",
+      "Recovering deleted files without filesystem metadata",
+      "Previewing carvable files before extraction"
+    ],
+    "commands": [
+      {
+        "cmd": "scalpel -c <config file> -o <outputdir> <image>",
+        "explanation": "Carve files from an image using the given signature configuration into an output directory.",
+        "example": "scalpel -c /etc/scalpel/scalpel.conf -o carved evidence.img"
+      },
+      {
+        "cmd": "scalpel -p -c <config file> -o <outputdir> <image>",
+        "explanation": "Preview mode: the audit log shows which files would be carved without writing them.",
+        "example": "scalpel -p -c /etc/scalpel/scalpel.conf -o carved evidence.img"
+      },
+      {
+        "cmd": "scalpel -b -c <config file> -o <outputdir> <image>",
+        "explanation": "Carve files even when a defined footer is not found.",
+        "example": "scalpel -b -c /etc/scalpel/scalpel.conf -o carved evidence.img"
+      },
+      {
+        "cmd": "scalpel -i <image_list_file> -o <outputdir>",
+        "explanation": "Read the names of multiple disk images from a file and carve them in one run.",
+        "example": "scalpel -i images.txt -o carved"
+      },
+      {
+        "cmd": "scalpel -O -o <outputdir> <image>",
+        "explanation": "Do not organize carved files into per-type directories.",
+        "example": "scalpel -O -o carved evidence.img"
+      }
+    ],
+    "related": [
+      "foremost",
+      "binwalk"
+    ],
+    "installation": {
+      "aptPackage": "scalpel",
+      "command": "sudo apt install scalpel",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/scalpel/"
+    ],
+    "version": "1.60",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Carving can write large volumes; write output to a separate drive. Work on an image, not the live device."
+  },
+  {
+    "name": "tcpflow",
+    "category": "forensics-reversing",
+    "summary": "Captures or reads TCP traffic and reconstructs each flow into its own file, for protocol analysis and debugging of captured sessions.",
+    "useCases": [
+      "Reconstructing TCP streams from pcap",
+      "Extracting application payloads from captures",
+      "Indexing flows by timestamp"
+    ],
+    "commands": [
+      {
+        "cmd": "tcpflow -r <pcap> -o <outdir>",
+        "explanation": "Read a pcap and write each reconstructed TCP flow to the output directory.",
+        "example": "tcpflow -r capture.pcap -o flows"
+      },
+      {
+        "cmd": "tcpflow -a -r <pcap> -o <outdir>",
+        "explanation": "Read a pcap and run all post-processing (scanners) on the flows.",
+        "example": "tcpflow -a -r capture.pcap -o flows"
+      },
+      {
+        "cmd": "tcpflow -I -r <pcap> -o <outdir>",
+        "explanation": "Also write a *.findx file per flow with byte-indexed timestamps.",
+        "example": "tcpflow -I -r capture.pcap -o flows"
+      },
+      {
+        "cmd": "tcpflow -i <iface> -b <max_bytes>",
+        "explanation": "Capture live from an interface, saving at most the given number of bytes per flow.",
+        "example": "sudo tcpflow -i eth0 -b 1048576"
+      }
+    ],
+    "related": [
+      "tshark",
+      "tcpreplay"
+    ],
+    "installation": {
+      "aptPackage": "tcpflow",
+      "command": "sudo apt install tcpflow",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/tcpflow/"
+    ],
+    "version": "1.6.1",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Live capture needs root. Use -p to disable promiscuous mode when required."
+  },
+  {
+    "name": "tcpreplay",
+    "category": "forensics-reversing",
+    "summary": "Replays recorded pcap traffic onto a network interface at controlled speed or rate, for testing IDS/IPS and network devices with captured traffic.",
+    "useCases": [
+      "Replaying captures to test IDS/IPS rules",
+      "Load testing with recorded traffic",
+      "Reproducing captured network behavior in a lab"
+    ],
+    "commands": [
+      {
+        "cmd": "tcpreplay -i <iface> <pcap>",
+        "explanation": "Replay the capture once on the given interface at its original timing.",
+        "example": "sudo tcpreplay -i eth0 capture.pcap"
+      },
+      {
+        "cmd": "tcpreplay -i <iface> -t <pcap>",
+        "explanation": "Replay as fast as possible, ignoring original timing.",
+        "example": "sudo tcpreplay -i eth0 -t capture.pcap"
+      },
+      {
+        "cmd": "tcpreplay -i <iface> -M <mbps> <pcap>",
+        "explanation": "Replay at a fixed rate in Mbps.",
+        "example": "sudo tcpreplay -i eth0 -M 10 capture.pcap"
+      },
+      {
+        "cmd": "tcpreplay -i <iface> -l <n> <pcap>",
+        "explanation": "Loop through the capture file n times.",
+        "example": "sudo tcpreplay -i eth0 -l 3 capture.pcap"
+      }
+    ],
+    "related": [
+      "tcpflow",
+      "tshark"
+    ],
+    "installation": {
+      "aptPackage": "tcpreplay",
+      "command": "sudo apt install tcpreplay",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/tcpreplay/"
+    ],
+    "version": "4.5.4",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Only replay onto isolated or explicitly authorized lab networks."
+  },
+  {
+    "name": "ssdeep",
+    "category": "forensics-reversing",
+    "summary": "Computes and compares context-triggered fuzzy hashes so near-identical files, such as modified samples or documents, can be matched even after insertions or edits.",
+    "useCases": [
+      "Fuzzy matching of modified malware or documents",
+      "Clustering similar samples",
+      "Comparing a suspect file against known-hash lists"
+    ],
+    "commands": [
+      {
+        "cmd": "ssdeep -r <dir> > <hashfile>",
+        "explanation": "Recursively compute fuzzy hashes for every file in a directory and save them.",
+        "example": "ssdeep -r samples/ > known.hash"
+      },
+      {
+        "cmd": "ssdeep -m <hashfile> <file>",
+        "explanation": "Match a file against a list of known fuzzy hashes.",
+        "example": "ssdeep -m known.hash suspect.bin"
+      },
+      {
+        "cmd": "ssdeep -d <dir>",
+        "explanation": "Directory mode: compare all files in a directory against each other.",
+        "example": "ssdeep -d samples/"
+      },
+      {
+        "cmd": "ssdeep -c -r <dir>",
+        "explanation": "Output hashes in CSV format.",
+        "example": "ssdeep -c -r samples/"
+      }
+    ],
+    "related": [
+      "md5deep",
+      "binwalk"
+    ],
+    "installation": {
+      "aptPackage": "ssdeep",
+      "command": "sudo apt install ssdeep",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/ssdeep/"
+    ],
+    "version": "2.14.1",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "prerequisites": "The Kali page lists libfuzzy-dev/libfuzzy2 packages; the ssdeep CLI package name and flags were taken from the tool page's usage text and should be confirmed with `ssdeep -h`."
+  },
+  {
+    "name": "md5deep",
+    "category": "forensics-reversing",
+    "summary": "Recursive MD5/SHA-family hashing tool used to hash evidence files and identify known files; on Kali it is packaged in hashdeep.",
+    "useCases": [
+      "Hashing evidence files for integrity",
+      "Recursive hashing of a directory tree",
+      "Piecewise hashing of large files"
+    ],
+    "commands": [
+      {
+        "cmd": "md5deep -r <dir>",
+        "explanation": "Recursively hash every file under a directory.",
+        "example": "md5deep -r /mnt/evidence"
+      },
+      {
+        "cmd": "md5deep -p <blocksize> -r <dir>",
+        "explanation": "Piecewise mode: hash files in fixed-size blocks.",
+        "example": "md5deep -p 4096 -r /mnt/evidence"
+      },
+      {
+        "cmd": "md5deep -r <dir> > <hashfile>",
+        "explanation": "Save the hash listing to a file for later verification.",
+        "example": "md5deep -r /mnt/evidence > hashes.txt"
+      }
+    ],
+    "related": [
+      "ssdeep",
+      "sleuthkit"
+    ],
+    "installation": {
+      "aptPackage": "hashdeep",
+      "command": "sudo apt install hashdeep",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/hashdeep/"
+    ],
+    "version": "4.4",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "The Kali tool page for md5deep returns 404; the md5deep binary is shipped in the hashdeep package (version 4.4)."
+  },
+  {
+    "name": "plaso",
+    "category": "forensics-reversing",
+    "summary": "Plaso (log2timeline) is the Python back-end that extracts timestamped events from disk images and artefacts into a storage file for building super-timelines.",
+    "useCases": [
+      "Building super-timelines from disk images",
+      "Collecting artefacts into timelines for DFIR",
+      "Sorting and filtering timeline events"
+    ],
+    "commands": [
+      {
+        "cmd": "plaso-log2timeline -h",
+        "explanation": "Show log2timeline usage and options; confirm storage and source arguments before a real run.",
+        "example": "plaso-log2timeline -h"
+      },
+      {
+        "cmd": "plaso-log2timeline -V",
+        "explanation": "Print the installed plaso version.",
+        "example": "plaso-log2timeline -V"
+      },
+      {
+        "cmd": "plaso-log2timeline --artifact_definitions <path> ...",
+        "explanation": "Point log2timeline at custom artefact definitions.",
+        "example": "plaso-log2timeline --artifact_definitions artifacts/ -h"
+      },
+      {
+        "cmd": "plaso-psort -h",
+        "explanation": "Show the psort helper that sorts and exports events from a storage file.",
+        "example": "plaso-psort -h"
+      }
+    ],
+    "related": [
+      "regripper",
+      "chainsaw"
+    ],
+    "installation": {
+      "aptPackage": "plaso",
+      "command": "sudo apt install plaso",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/plaso/"
+    ],
+    "version": "20260119",
+    "lastVerified": "2026-12-16",
+    "confidence": "unverified",
+    "prerequisites": "Kali's page confirmed the binaries (plaso-log2timeline, plaso-psort) and version; storage/output flags were not checked, so run `plaso-log2timeline -h` and `plaso-psort -h` before use."
+  },
+  {
+    "name": "regripper",
+    "category": "forensics-reversing",
+    "summary": "Perl-based Windows Registry parser that runs analyst plugins against hive files to extract user, system and persistence artefacts.",
+    "useCases": [
+      "Extracting Registry artefacts from hive files",
+      "Identifying persistence and user activity",
+      "Listing available plugins"
+    ],
+    "commands": [
+      {
+        "cmd": "regripper -r <hive> -g",
+        "explanation": "Guess the type of the hive file.",
+        "example": "regripper -r SYSTEM -g"
+      },
+      {
+        "cmd": "regripper -r <hive> -a",
+        "explanation": "Automatically run the hive-specific plugins.",
+        "example": "regripper -r NTUSER.DAT -a"
+      },
+      {
+        "cmd": "regripper -r <hive> -p <plugin>",
+        "explanation": "Run a single plugin against the hive.",
+        "example": "regripper -r SOFTWARE -p run"
+      },
+      {
+        "cmd": "regripper -r <hive> -d",
+        "explanation": "Check whether the hive is dirty (unclean shutdown).",
+        "example": "regripper -r SYSTEM -d"
+      },
+      {
+        "cmd": "regripper -l -c",
+        "explanation": "List all plugins in CSV format.",
+        "example": "regripper -l -c"
+      }
+    ],
+    "related": [
+      "plaso",
+      "sleuthkit"
+    ],
+    "installation": {
+      "aptPackage": "regripper",
+      "command": "sudo apt install regripper",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/regripper/"
+    ],
+    "version": "3.0~git20260527.ec96dd4",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "rkhunter",
+    "category": "forensics-reversing",
+    "summary": "Rootkit Hunter scans a Linux host for known rootkits, backdoors, suspicious file properties and insecure configuration, using maintained signature and file-property databases.",
+    "useCases": [
+      "Host-based rootkit and backdoor checks",
+      "Verifying system file integrity against a baseline",
+      "Updating signature databases"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo rkhunter --update",
+        "explanation": "Check for and update the signature and database files.",
+        "example": "sudo rkhunter --update"
+      },
+      {
+        "cmd": "sudo rkhunter --propupd",
+        "explanation": "Create or update the file-property baseline; run only on a known-clean system.",
+        "example": "sudo rkhunter --propupd"
+      },
+      {
+        "cmd": "sudo rkhunter --check",
+        "explanation": "Run the full local system check.",
+        "example": "sudo rkhunter --check"
+      },
+      {
+        "cmd": "sudo rkhunter -C",
+        "explanation": "Check the configuration file(s) and exit.",
+        "example": "sudo rkhunter -C"
+      },
+      {
+        "cmd": "rkhunter --list rootkits",
+        "explanation": "List the rootkit signatures that are tested.",
+        "example": "rkhunter --list rootkits"
+      }
+    ],
+    "related": [
+      "chkrootkit"
+    ],
+    "installation": {
+      "aptPackage": "rkhunter",
+      "command": "sudo apt install rkhunter",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/rkhunter/"
+    ],
+    "version": "1.4.6",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Results on a suspected-compromised host may be unreliable; compare against an offline or trusted copy of the tools."
+  },
+  {
+    "name": "chkrootkit",
+    "category": "forensics-reversing",
+    "summary": "Shell-based rootkit scanner that checks for known rootkit signatures and suspicious changes to system binaries, logs and processes.",
+    "useCases": [
+      "Quick host rootkit scan",
+      "Scanning a mounted image for rootkit traces",
+      "Listing available checks"
+    ],
+    "commands": [
+      {
+        "cmd": "sudo chkrootkit",
+        "explanation": "Run the full default set of rootkit tests.",
+        "example": "sudo chkrootkit"
+      },
+      {
+        "cmd": "sudo chkrootkit -q",
+        "explanation": "Quiet mode: only print findings.",
+        "example": "sudo chkrootkit -q"
+      },
+      {
+        "cmd": "sudo chkrootkit -x",
+        "explanation": "Expert mode: show extended output.",
+        "example": "sudo chkrootkit -x"
+      },
+      {
+        "cmd": "sudo chkrootkit -r <dir>",
+        "explanation": "Use DIR as the root directory, for example a mounted image.",
+        "example": "sudo chkrootkit -r /mnt/evidence"
+      },
+      {
+        "cmd": "chkrootkit -l",
+        "explanation": "List the available tests and exit.",
+        "example": "chkrootkit -l"
+      }
+    ],
+    "related": [
+      "rkhunter"
+    ],
+    "installation": {
+      "aptPackage": "chkrootkit",
+      "command": "sudo apt install chkrootkit",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/chkrootkit/"
+    ],
+    "version": "0.59",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "xplico",
+    "category": "forensics-reversing",
+    "summary": "Network forensic analysis tool that decodes captured traffic into application-level content such as web, email and VoIP sessions, with a web interface.",
+    "useCases": [
+      "Reconstructing application content from captures",
+      "Live network forensic decoding",
+      "Extracting emails and web sessions"
+    ],
+    "commands": [
+      {
+        "cmd": "xplico -m rltm -i <iface>",
+        "explanation": "Run the real-time module on a network interface.",
+        "example": "sudo xplico -m rltm -i eth0"
+      },
+      {
+        "cmd": "mfbc -h",
+        "explanation": "Show usage for the mfbc companion binary (port and config options).",
+        "example": "mfbc -h"
+      },
+      {
+        "cmd": "mfile -h",
+        "explanation": "Show usage for the mfile companion binary.",
+        "example": "mfile -h"
+      }
+    ],
+    "related": [
+      "tshark",
+      "tcpflow"
+    ],
+    "installation": {
+      "aptPackage": "xplico",
+      "command": "sudo apt install xplico",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/xplico/"
+    ],
+    "version": "1.2.2",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Real-time mode captures live traffic and needs root."
+  },
+  {
+    "name": "extundelete",
+    "category": "forensics-reversing",
+    "summary": "Recovers deleted files from unmounted ext3/ext4 filesystems by reading the journal and unallocated inode and block data.",
+    "useCases": [
+      "Recovering deleted files from ext3/ext4",
+      "Inspecting the ext journal",
+      "Restoring specific inodes or paths"
+    ],
+    "commands": [
+      {
+        "cmd": "extundelete --journal <device_or_image>",
+        "explanation": "Show the contents of the filesystem journal.",
+        "example": "extundelete --journal evidence.img"
+      },
+      {
+        "cmd": "extundelete --restore-file '<path>' <device_or_image>",
+        "explanation": "Restore one file, with the path relative to the filesystem root.",
+        "example": "extundelete --restore-file 'home/user/report.docx' evidence.img"
+      },
+      {
+        "cmd": "extundelete --restore-all <device_or_image>",
+        "explanation": "Attempt to restore everything recoverable.",
+        "example": "extundelete --restore-all evidence.img"
+      },
+      {
+        "cmd": "extundelete --inode <ino> <device_or_image>",
+        "explanation": "Show info on a specific inode.",
+        "example": "extundelete --inode 12 evidence.img"
+      }
+    ],
+    "related": [
+      "sleuthkit",
+      "foremost"
+    ],
+    "installation": {
+      "aptPackage": "extundelete",
+      "command": "sudo apt install extundelete",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/extundelete/"
+    ],
+    "version": "0.2.4",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Partition must be unmounted to avoid further data loss; work on a forensic image copy. Extended attributes are not restored."
+  },
+  {
+    "name": "chainsaw",
+    "category": "forensics-reversing",
+    "summary": "Rust-based tool for rapidly hunting through Windows forensic artefacts such as EVTX event logs, with Sigma rule support.",
+    "useCases": [
+      "Hunting Windows event logs with Sigma rules",
+      "Searching EVTX files for keywords",
+      "First-response triage of Windows artefacts"
+    ],
+    "commands": [
+      {
+        "cmd": "chainsaw hunt <evtx_dir> -s <sigma_dir> --mapping <mapping.yml> -r <rules_dir>",
+        "explanation": "Hunt EVTX logs using Sigma rules and Chainsaw rules.",
+        "example": "chainsaw hunt evtx_logs/ -s sigma/ --mapping mappings/sigma-event-logs-all.yml -r rules/"
+      },
+      {
+        "cmd": "chainsaw hunt <evtx_dir> -s <sigma_dir> --mapping <mapping.yml> --json",
+        "explanation": "Same hunt with JSON output.",
+        "example": "chainsaw hunt evtx_logs/ -s sigma/ --mapping mappings/sigma-event-logs-all.yml --json"
+      },
+      {
+        "cmd": "chainsaw search <keyword> -i <evtx_dir>",
+        "explanation": "Search EVTX files for a keyword.",
+        "example": "chainsaw search mimikatz -i evtx_logs/"
+      },
+      {
+        "cmd": "chainsaw search -t '<expr>' <evtx_dir>",
+        "explanation": "Search with a field-based expression.",
+        "example": "chainsaw search -t 'Event.System.EventID: =4104' evtx_logs/"
+      }
+    ],
+    "related": [
+      "plaso",
+      "regripper"
+    ],
+    "installation": {
+      "aptPackage": "chainsaw",
+      "command": "sudo apt install chainsaw",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/chainsaw/"
+    ],
+    "version": "2.18.0",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "pdf-parser",
+    "category": "forensics-reversing",
+    "summary": "Analyzes PDF structure object by object, decoding streams and filters to expose embedded JavaScript, URIs and other suspicious elements in malicious documents.",
+    "useCases": [
+      "Inspecting suspicious PDFs for embedded JavaScript",
+      "Decoding PDF streams and filters",
+      "Summarizing PDF object statistics"
+    ],
+    "commands": [
+      {
+        "cmd": "pdf-parser -a <pdf>",
+        "explanation": "Display statistics for the PDF document.",
+        "example": "pdf-parser -a suspicious.pdf"
+      },
+      {
+        "cmd": "pdf-parser -s <string> <pdf>",
+        "explanation": "Search objects for a string, such as javascript.",
+        "example": "pdf-parser -s javascript suspicious.pdf"
+      },
+      {
+        "cmd": "pdf-parser -o <object> -f <pdf>",
+        "explanation": "Show an object with its stream passed through filters (e.g. FlateDecode).",
+        "example": "pdf-parser -o 5 -f suspicious.pdf"
+      },
+      {
+        "cmd": "pdf-parser -t <type> <pdf>",
+        "explanation": "Select indirect objects of a given type.",
+        "example": "pdf-parser -t /JS suspicious.pdf"
+      }
+    ],
+    "related": [
+      "binwalk",
+      "exiftool"
+    ],
+    "installation": {
+      "aptPackage": "pdf-parser",
+      "command": "sudo apt install pdf-parser",
+      "preinstalledOnKali": true
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/pdf-parser/"
+    ],
+    "version": "0.7.14",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified",
+    "prerequisites": "Kali's help output warns the tool was tested only on older Python versions; use the Kali-packaged interpreter if it misbehaves."
   }
 ]

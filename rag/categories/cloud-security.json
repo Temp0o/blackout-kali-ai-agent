@@ -31,7 +31,11 @@
         "example": "scout gcp --user-account"
       }
     ],
-    "related": ["prowler", "cloudmapper", "pacu"]
+    "related": [
+      "prowler",
+      "cloudmapper",
+      "pacu"
+    ]
   },
   {
     "name": "prowler",
@@ -70,7 +74,11 @@
         "example": "prowler azure --az-cli-auth"
       }
     ],
-    "related": ["scoutsuite", "cloudmapper", "kubescape"]
+    "related": [
+      "scoutsuite",
+      "cloudmapper",
+      "kubescape"
+    ]
   },
   {
     "name": "pacu",
@@ -109,7 +117,11 @@
         "example": "run ec2__enum --regions us-east-1"
       }
     ],
-    "related": ["cloudmapper", "scoutsuite", "prowler"]
+    "related": [
+      "cloudmapper",
+      "scoutsuite",
+      "prowler"
+    ]
   },
   {
     "name": "cloudmapper",
@@ -143,7 +155,11 @@
         "example": "python3 cloudmapper.py webserver"
       }
     ],
-    "related": ["prowler", "scoutsuite", "pacu"]
+    "related": [
+      "prowler",
+      "scoutsuite",
+      "pacu"
+    ]
   },
   {
     "name": "s3scanner",
@@ -172,7 +188,11 @@
         "example": "s3scanner scan --bucket-file buckets.txt --threads 8"
       }
     ],
-    "related": ["cloud_enum", "trufflehog", "prowler"]
+    "related": [
+      "cloud_enum",
+      "trufflehog",
+      "prowler"
+    ]
   },
   {
     "name": "trufflehog",
@@ -211,7 +231,11 @@
         "example": "trufflehog git file:///home/kali/work/client-app --json"
       }
     ],
-    "related": ["gitleaks", "s3scanner", "cloud_enum"]
+    "related": [
+      "gitleaks",
+      "s3scanner",
+      "cloud_enum"
+    ]
   },
   {
     "name": "kube-hunter",
@@ -250,7 +274,11 @@
         "example": "kube-hunter --remote 10.0.0.5 --active"
       }
     ],
-    "related": ["kubescape", "prowler", "pacu"]
+    "related": [
+      "kubescape",
+      "prowler",
+      "pacu"
+    ]
   },
   {
     "name": "kubescape",
@@ -289,7 +317,11 @@
         "example": "kubescape scan framework nsa --format html --output nsa-report.html"
       }
     ],
-    "related": ["kube-hunter", "prowler", "trufflehog"]
+    "related": [
+      "kube-hunter",
+      "prowler",
+      "trufflehog"
+    ]
   },
   {
     "name": "gitleaks",
@@ -323,7 +355,11 @@
         "example": "gitleaks protect --staged"
       }
     ],
-    "related": ["trufflehog", "cloud_enum", "s3scanner"]
+    "related": [
+      "trufflehog",
+      "cloud_enum",
+      "s3scanner"
+    ]
   },
   {
     "name": "cloud_enum",
@@ -357,6 +393,256 @@
         "example": "cloud_enum -k examplecorp -t 8"
       }
     ],
-    "related": ["s3scanner", "trufflehog", "gitleaks"]
+    "related": [
+      "s3scanner",
+      "trufflehog",
+      "gitleaks"
+    ]
+  },
+  {
+    "name": "cloudbrute",
+    "category": "cloud-security",
+    "summary": "Black-box, unauthenticated multi-cloud enumerator that searches AWS, Google, Microsoft, DigitalOcean, Alibaba, Vultr and Linode for storage buckets and apps matching a target keyword. Used during authorized external assessments to find exposed cloud storage and apps.",
+    "useCases": [
+      "Find exposed cloud storage buckets for an in-scope organization",
+      "Discover cloud-hosted apps tied to a target keyword",
+      "Check bucket exposure across several providers in one run"
+    ],
+    "commands": [
+      {
+        "cmd": "CloudBrute -d <domain> -k <keyword> -m storage -t <threads> -T <timeout> -w <wordlist>",
+        "explanation": "Storage-mode scan. -d is the target domain, -k the keyword used to generate names, -m storage selects bucket mode, -t and -T tune concurrency and per-request timeout, -w selects the wordlist. Per the upstream README, the keyword is used to build URLs, so it should be included in the mutation list.",
+        "example": "CloudBrute -d example.com -k example -m storage -t 80 -T 10 -w ./data/storage_small.txt"
+      },
+      {
+        "cmd": "CloudBrute -d <domain> -k <keyword> -m app -o <output-file>",
+        "explanation": "App-mode scan that looks for hosted apps instead of storage. Results are written to the -o file (default out.txt).",
+        "example": "CloudBrute -d example.com -k example -m app -o example_apps.txt"
+      },
+      {
+        "cmd": "CloudBrute -d <domain> -k <keyword> -c <provider> -o <output-file>",
+        "explanation": "Forces the search against one provider when automatic cloud detection fails or misidentifies the target.",
+        "example": "CloudBrute -d example.com -k example -c amazon -o example_output.txt"
+      },
+      {
+        "cmd": "CloudBrute -d <domain> -k <keyword> -a",
+        "explanation": "Adds User-Agent randomization (-a) to requests. Upstream notes that public proxies cause many errors and slow runs.",
+        "example": "CloudBrute -d example.com -k example -a"
+      }
+    ],
+    "related": [
+      "cloud_enum",
+      "s3scanner"
+    ],
+    "prerequisites": "Run only against infrastructure in scope. Upstream recommends trimming wordlists to your recon first.",
+    "installation": {
+      "aptPackage": "cloudbrute",
+      "command": "sudo apt install cloudbrute",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/cloudbrute/",
+      "https://github.com/0xsha/CloudBrute"
+    ],
+    "version": "1.0.0",
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "peirates",
+    "category": "cloud-security",
+    "summary": "Interactive Kubernetes penetration-testing tool from InGuardians that automates privilege escalation and lateral movement, including stealing service account tokens and collecting secrets. Run from inside a pod or on a node in a cluster you are authorized to test.",
+    "useCases": [
+      "Assess service account token exposure in a cluster",
+      "List secrets and misplaced credentials visible to a compromised identity",
+      "Test lateral movement from a compromised pod during an authorized assessment"
+    ],
+    "commands": [
+      {
+        "cmd": "peirates",
+        "explanation": "Launches the interactive main menu. Select modules by number or canonical name.",
+        "example": "peirates"
+      },
+      {
+        "cmd": "peirates -m '<command>'",
+        "explanation": "Runs one menu module non-interactively with -m. Use only for commands that do not prompt for input, per the upstream command reference.",
+        "example": "peirates -m 'list-secrets'"
+      },
+      {
+        "cmd": "peirates -m 'get-pods'",
+        "explanation": "Lists pods visible to the current identity, which helps map workloads before choosing a pivot.",
+        "example": "peirates -m 'get-pods'"
+      },
+      {
+        "cmd": "peirates -m 'scan-configmaps'",
+        "explanation": "Scans ConfigMaps for credentials stored in the wrong place.",
+        "example": "peirates -m 'scan-configmaps'"
+      },
+      {
+        "cmd": "peirates -m 'container-escape-scan'",
+        "explanation": "Checks the current container for container-escape prerequisites. Read the upstream page for this module before running it, since it is in the attack-capable menu section.",
+        "example": "peirates -m 'container-escape-scan'"
+      }
+    ],
+    "related": [
+      "kube-hunter",
+      "kubescape"
+    ],
+    "prerequisites": "Run from a container on the target Kubernetes cluster or from a node, with explicit authorization. Most modules need a valid service account token. Upstream warns that several modules can expose credentials, execute code, or create privileged workloads.",
+    "installation": {
+      "aptPackage": "peirates",
+      "command": "sudo apt install peirates",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/peirates/",
+      "https://github.com/inguardians/peirates",
+      "https://github.com/inguardians/peirates/blob/main/docs/commands/README.md"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "dufflebag",
+    "category": "cloud-security",
+    "summary": "Bishop Fox tool that scans publicly shared AWS EBS snapshots for secrets accidentally left on them, such as keys and passwords. It runs as an Elastic Beanstalk worker inside the AWS account and region being audited, so it is an AWS-side review tool for an organization's own snapshot sharing, not a local scanner.",
+    "useCases": [
+      "Audit an AWS account for publicly shared EBS snapshots",
+      "Find secrets left in exposed EBS volumes during an authorized cloud review",
+      "Check whether snapshot sharing controls are working as intended"
+    ],
+    "commands": [
+      {
+        "cmd": "make",
+        "explanation": "Run from the repository root after installing the Go build dependencies. Builds dufflebag.zip, the Elastic Beanstalk application bundle to upload.",
+        "example": "make"
+      },
+      {
+        "cmd": "aws s3 mb s3://dufflebag-<random-suffix>",
+        "explanation": "Creates the S3 bucket the app needs. Upstream requires the name to start with dufflebag and to be globally unique, with default permissions.",
+        "example": "aws s3 mb s3://dufflebag-example-7k2q9x"
+      }
+    ],
+    "related": [
+      "cloudfox",
+      "s3scanner"
+    ],
+    "prerequisites": "Deploy only in an AWS account you are authorized to assess. Upstream says it copies snapshots and creates volumes, so it incurs cost and needs extra IAM permissions on the Elastic Beanstalk EC2 role (AttachVolume, CopySnapshot, CreateVolume, DeleteSnapshot, DeleteVolume, DescribeSnapshots, DescribeVolumes, DetachVolume, PurgeQueue, ListQueues, ListAllMyBuckets, PutObject). It works on one region per deployment; the region is set in region.go. Upstream says it will not work on a local machine.",
+    "installation": {
+      "aptPackage": "n/a: no Kali package page found; build from source",
+      "command": "git clone https://github.com/BishopFox/dufflebag && cd dufflebag && make",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://github.com/BishopFox/dufflebag",
+      "https://labs.bishopfox.com/dufflebag"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "cosign",
+    "category": "cloud-security",
+    "summary": "Sigstore tool for signing and verifying OCI container images and other artifacts. In an assessment it checks whether images are signed and whether signatures and attestations verify against an expected key or identity, which supports supply-chain review.",
+    "useCases": [
+      "Verify container image signatures against an expected public key",
+      "Check keyless signatures against an expected signing identity and OIDC issuer",
+      "Review whether signed images and attestations are enforced in a registry"
+    ],
+    "commands": [
+      {
+        "cmd": "cosign verify --key cosign.pub <image>",
+        "explanation": "Verifies an image's signature against a public key. A nonzero exit status means no valid signature was found for that key.",
+        "example": "cosign verify --key cosign.pub registry.example.com/shop/api:1.4.2"
+      },
+      {
+        "cmd": "cosign verify <image> --certificate-identity=<identity> --certificate-oidc-issuer=<issuer>",
+        "explanation": "Verifies a keyless (Fulcio) signature by pinning the expected signing identity and OIDC issuer, so any other signer is rejected.",
+        "example": "cosign verify registry.example.com/shop/api:1.4.2 --certificate-identity=ci@example.com --certificate-oidc-issuer=https://token.actions.githubusercontent.com"
+      },
+      {
+        "cmd": "cosign verify-attestation --key cosign.pub <image>",
+        "explanation": "Checks attestations attached to an image, such as provenance or SBOM statements, against a public key.",
+        "example": "cosign verify-attestation --key cosign.pub registry.example.com/shop/api:1.4.2"
+      },
+      {
+        "cmd": "cosign sign --key cosign.key <image>",
+        "explanation": "Signs an image with a private key. Use only on images you own or in a lab registry, for example to test whether a cluster enforces signature verification.",
+        "example": "cosign sign --key cosign.key localhost:5000/demo/api:test"
+      }
+    ],
+    "related": [
+      "gitleaks",
+      "trufflehog"
+    ],
+    "installation": {
+      "aptPackage": "cosign",
+      "command": "sudo apt install cosign",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/cosign/",
+      "https://github.com/sigstore/cosign"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
+  },
+  {
+    "name": "cri-tools",
+    "category": "cloud-security",
+    "summary": "crictl is a command-line client for the Kubernetes Container Runtime Interface. On a node you are authorized to test, it lists pods, containers and images directly through the container runtime, giving an inventory of what is actually running on that node.",
+    "useCases": [
+      "Inventory running pods and containers on an authorized node",
+      "Review which images are running on a node",
+      "Inspect container and pod configuration during a node-level review"
+    ],
+    "commands": [
+      {
+        "cmd": "crictl pods",
+        "explanation": "Lists pod sandboxes on the node, with their IDs, state and namespace.",
+        "example": "crictl pods"
+      },
+      {
+        "cmd": "crictl ps -a",
+        "explanation": "Lists all containers on the node, including exited ones, which can show recently terminated workloads.",
+        "example": "crictl ps -a"
+      },
+      {
+        "cmd": "crictl images",
+        "explanation": "Lists images in the node's image store, which helps confirm which image versions are in use.",
+        "example": "crictl images"
+      },
+      {
+        "cmd": "crictl inspect <container-id>",
+        "explanation": "Shows the status and configuration of one container.",
+        "example": "crictl inspect 3f1a9c2b7e4d"
+      },
+      {
+        "cmd": "crictl inspectp <pod-id>",
+        "explanation": "Shows the status and configuration of one pod sandbox.",
+        "example": "crictl inspectp 9d02e7f1a6c3"
+      },
+      {
+        "cmd": "crictl logs <container-id>",
+        "explanation": "Fetches the logs of one container.",
+        "example": "crictl logs 3f1a9c2b7e4d"
+      }
+    ],
+    "related": [
+      "peirates",
+      "kube-hunter"
+    ],
+    "prerequisites": "Needs root or access to the node's container runtime socket. Use only on nodes you are authorized to assess.",
+    "installation": {
+      "aptPackage": "cri-tools",
+      "command": "sudo apt install cri-tools",
+      "preinstalledOnKali": false
+    },
+    "sourceUrls": [
+      "https://www.kali.org/tools/cri-tools/",
+      "https://github.com/kubernetes-sigs/cri-tools/blob/master/docs/crictl.md"
+    ],
+    "lastVerified": "2026-12-16",
+    "confidence": "verified"
   }
 ]
