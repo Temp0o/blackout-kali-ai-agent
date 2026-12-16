@@ -1,8 +1,36 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type SystemInfo } from "../shared/ipc.js";
+import { IPC, type SystemInfo, type ModelProviderConfig } from "../shared/ipc.js";
+import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord } from "../shared/types.js";
+import type { AppSettings } from "../main/settings.js";
 
 const api = {
   getSystemInfo: (): Promise<SystemInfo> => ipcRenderer.invoke(IPC.getSystemInfo),
+
+  getSettings: (): Promise<AppSettings> => ipcRenderer.invoke(IPC.getSettings),
+  setProviderConfig: (config: ModelProviderConfig): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC.setProviderConfig, config),
+  listBackendModels: (): Promise<string[]> => ipcRenderer.invoke(IPC.listBackendModels),
+
+  ragSearch: (query: string): Promise<ToolRecord[]> => ipcRenderer.invoke(IPC.ragSearch, query),
+  ragListCategories: (): Promise<string[]> => ipcRenderer.invoke(IPC.ragListCategories),
+
+  sendAgentMessage: (history: ChatMessage[]): Promise<string> =>
+    ipcRenderer.invoke(IPC.sendAgentMessage, history),
+  onAgentStep: (cb: (event: AgentStepEvent) => void): (() => void) => {
+    const listener = (_e: unknown, event: AgentStepEvent) => cb(event);
+    ipcRenderer.on(IPC.agentStepEvent, listener);
+    return () => ipcRenderer.removeListener(IPC.agentStepEvent, listener);
+  },
+
+  listTargets: (): Promise<Target[]> => ipcRenderer.invoke(IPC.targetsList),
+  upsertTarget: (t: Partial<Target> & { name: string; scope: string; notes: string }): Promise<Target> =>
+    ipcRenderer.invoke(IPC.targetsUpsert, t),
+  deleteTarget: (id: string): Promise<void> => ipcRenderer.invoke(IPC.targetsDelete, id),
+
+  listSkills: (): Promise<Skill[]> => ipcRenderer.invoke(IPC.skillsList),
+  readSkill: (id: string): Promise<Skill | null> => ipcRenderer.invoke(IPC.skillsRead, id),
+  writeSkill: (id: string, instructions: string): Promise<void> =>
+    ipcRenderer.invoke(IPC.skillsWrite, id, instructions),
 };
 
 export type BlackoutApi = typeof api;

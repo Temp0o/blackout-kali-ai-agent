@@ -2,12 +2,23 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { IPC, type SystemInfo } from "../shared/ipc.js";
+import { IPC, type SystemInfo, type ModelProviderConfig } from "../shared/ipc.js";
+import type { ChatMessage } from "../shared/types.js";
 import { detectEnvironment } from "./environment.js";
+import { readSettings, writeSettings } from "./settings.js";
+import { createProvider } from "./providers/registry.js";
+import { ragSearch, listCategories } from "./rag/index.js";
+import { runAgent } from "./agent/loop.js";
+import { LocalExecutionBackend } from "./exec/localExec.js";
+import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
+import { listSkills, readSkill, writeSkill } from "./skills/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 let mainWindow: BrowserWindow | null = null;
+// Single shared local execution backend for now; swapping in SshExecutionBackend
+// based on the active target's connection info is the next increment (§5/§10).
+const execBackend = new LocalExecutionBackend();
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -43,6 +54,47 @@ ipcMain.handle(IPC.getSystemInfo, async (): Promise<SystemInfo> => {
   };
 });
 
+ipcMain.handle(IPC.getSettings, () => readSettings());
+
+ipcMain.handle(IPC.setProviderConfig, async (_e, config: ModelProviderConfig) => {
+  const settings = await readSettings();
+  settings.provider = config;
+  await writeSettings(settings);
+  return settings;
+});
+
+ipcMain.handle(IPC.listBackendModels, async () => {
+  const settings = await readSettings();
+  const provider = createProvider(settings.provider);
+  return provider.listModels();
+});
+
+ipcMain.handle(IPC.ragSearch, (_e, query: string) => ragSearch(query));
+ipcMain.handle(IPC.ragListCategories, () => listCategories());
+
+ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[]) => {
+  const settings = await readSettings();
+  const provider = createProvider(settings.provider);
+  const model = settings.provider.selectedModel ?? "";
+  const runId = crypto.randomUUID();
+  return runAgent({
+    runId,
+    history,
+    provider,
+    model,
+    exec: execBackend,
+    onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
+  });
+});
+
+ipcMain.handle(IPC.targetsList, () => listTargets());
+ipcMain.handle(IPC.targetsUpsert, (_e, target) => upsertTarget(target));
+ipcMain.handle(IPC.targetsDelete, (_e, id: string) => deleteTarget(id));
+
+ipcMain.handle(IPC.skillsList, () => listSkills());
+ipcMain.handle(IPC.skillsRead, (_e, id: string) => readSkill(id));
+ipcMain.handle(IPC.skillsWrite, (_e, id: string, instructions: string) => writeSkill(id, instructions));
+
 app.whenReady().then(createWindow);
 
 app.on("window-all-closed", () => {
@@ -51,4 +103,8 @@ app.on("window-all-closed", () => {
 
 app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
+});
+
+app.on("before-quit", () => {
+  void execBackend.dispose();
 });

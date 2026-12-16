@@ -1,0 +1,85 @@
+import { Client } from "ssh2";
+import type { CommandResult, ExecutionBackend } from "./types.js";
+
+const DEFAULT_TIMEOUT_MS = 2 * 60 * 1000;
+
+export interface SshConnectionConfig {
+  host: string;
+  port?: number;
+  username: string;
+  password?: string;
+  privateKey?: string; // PEM contents, not a path — caller reads the file.
+  passphrase?: string;
+}
+
+/**
+ * Runs commands on a remote Kali box/VM over SSH (§5) — the path used both
+ * for a real remote Kali target and for the Windows virtualization story
+ * (§10), where the "remote" host is a local WSL2/VM instance reachable over
+ * SSH on localhost. One-shot exec per command for now; a persistent
+ * interactive PTY channel (for tools that need a live terminal, e.g. a
+ * running `msfconsole` session) is the next increment on this file.
+ */
+export class SshExecutionBackend implements ExecutionBackend {
+  readonly label: string;
+  private client: Client | null = null;
+  private connectPromise: Promise<Client> | null = null;
+
+  constructor(private readonly cfg: SshConnectionConfig) {
+    this.label = `ssh:${cfg.username}@${cfg.host}`;
+  }
+
+  private connect(): Promise<Client> {
+    if (this.connectPromise) return this.connectPromise;
+    this.connectPromise = new Promise((resolve, reject) => {
+      const client = new Client();
+      client
+        .on("ready", () => resolve(client))
+        .on("error", (err) => reject(err))
+        .connect({
+          host: this.cfg.host,
+          port: this.cfg.port ?? 22,
+          username: this.cfg.username,
+          password: this.cfg.password,
+          privateKey: this.cfg.privateKey,
+          passphrase: this.cfg.passphrase,
+          readyTimeout: 15_000,
+        });
+    });
+    return this.connectPromise;
+  }
+
+  async runCommand(command: string, opts?: { timeoutMs?: number }): Promise<CommandResult> {
+    const timeoutMs = opts?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const client = await this.connect();
+    this.client = client;
+
+    return new Promise((resolve, reject) => {
+      client.exec(command, (err, stream) => {
+        if (err) return reject(err);
+        let stdout = "";
+        let stderr = "";
+        let timedOut = false;
+
+        const timer = setTimeout(() => {
+          timedOut = true;
+          stream.close();
+        }, timeoutMs);
+
+        stream
+          .on("close", (code: number | null) => {
+            clearTimeout(timer);
+            resolve({ stdout, stderr, exitCode: code, timedOut });
+          })
+          .on("data", (d: Buffer) => (stdout += d.toString()))
+          .stderr.on("data", (d: Buffer) => (stderr += d.toString()));
+      });
+    });
+  }
+
+  async dispose(): Promise<void> {
+    this.client?.end();
+    this.client = null;
+    this.connectPromise = null;
+  }
+}

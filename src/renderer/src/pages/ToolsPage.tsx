@@ -1,11 +1,139 @@
+import { useEffect, useMemo, useState } from "react";
+import type { ToolRecord } from "../../../shared/types";
+
 export function ToolsPage() {
+  const [tools, setTools] = useState<ToolRecord[]>([]);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<ToolRecord | null>(null);
+
+  useEffect(() => {
+    window.blackout?.ragSearch("").then(setTools).catch(() => setTools([]));
+  }, []);
+
+  const byCategory = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? tools.filter(
+          (t) =>
+            t.name.toLowerCase().includes(q) ||
+            t.summary.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q),
+        )
+      : tools;
+    const map = new Map<string, ToolRecord[]>();
+    for (const t of filtered) {
+      if (!map.has(t.category)) map.set(t.category, []);
+      map.get(t.category)!.push(t);
+    }
+    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [tools, query]);
+
+  if (selected) {
+    return (
+      <div style={{ padding: 24, maxWidth: 760 }}>
+        <button onClick={() => setSelected(null)} style={backButtonStyle}>
+          ← Back to Tools
+        </button>
+        <h2 style={{ margin: "12px 0 2px" }}>{selected.name}</h2>
+        <div style={{ color: "var(--text-2)", fontSize: 12.5, marginBottom: 12 }}>{selected.category}</div>
+        <p style={{ color: "var(--text-1)" }}>{selected.summary}</p>
+
+        <h4 style={{ margin: "16px 0 6px" }}>Common use cases</h4>
+        <ul style={{ margin: 0, paddingLeft: 18, color: "var(--text-1)" }}>
+          {selected.useCases.map((u, i) => (
+            <li key={i}>{u}</li>
+          ))}
+        </ul>
+
+        <h4 style={{ margin: "16px 0 6px" }}>Commands</h4>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {selected.commands.map((c, i) => (
+            <div key={i} style={cardStyle}>
+              <code style={{ fontFamily: "var(--mono)", fontSize: 13 }}>{c.cmd}</code>
+              <div style={{ color: "var(--text-1)", fontSize: 13, margin: "6px 0" }}>{c.explanation}</div>
+              <code style={{ fontFamily: "var(--mono)", fontSize: 12, color: "var(--text-2)" }}>
+                {c.example}
+              </code>
+            </div>
+          ))}
+        </div>
+
+        {selected.related.length > 0 && (
+          <>
+            <h4 style={{ margin: "16px 0 6px" }}>Related tools</h4>
+            <div style={{ color: "var(--text-1)", fontSize: 13 }}>{selected.related.join(", ")}</div>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div style={{ padding: 24 }}>
       <h2 style={{ margin: "0 0 4px" }}>Tools</h2>
-      <p style={{ color: "var(--text-1)" }}>
-        Categorized Kali tool browser, backed by the RAG knowledge base (§6/§7). Stub — the
-        knowledge base is being built by parallel research agents.
+      <p style={{ color: "var(--text-1)", margin: "0 0 14px" }}>
+        {tools.length} tools across {byCategory.length} categories, from the RAG knowledge base (§6/§7).
       </p>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search tools…"
+        style={{
+          width: "100%",
+          maxWidth: 360,
+          padding: "8px 12px",
+          marginBottom: 20,
+          background: "var(--bg-2)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius)",
+          color: "var(--text-0)",
+          fontSize: 13.5,
+        }}
+      />
+
+      {byCategory.map(([category, items]) => (
+        <section key={category} style={{ marginBottom: 22 }}>
+          <h3 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-1)", margin: "0 0 8px" }}>
+            {category.replace(/-/g, " ")} <span style={{ color: "var(--text-2)" }}>({items.length})</span>
+          </h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
+            {items.map((t) => (
+              <button key={t.name} onClick={() => setSelected(t)} style={toolCardStyle}>
+                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{t.name}</div>
+                <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 4, lineHeight: 1.4 }}>
+                  {t.summary.length > 90 ? t.summary.slice(0, 90) + "…" : t.summary}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
+
+const cardStyle: React.CSSProperties = {
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+  background: "var(--bg-1)",
+  padding: 12,
+};
+
+const toolCardStyle: React.CSSProperties = {
+  textAlign: "left",
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+  background: "var(--bg-1)",
+  padding: 12,
+  cursor: "pointer",
+  color: "var(--text-0)",
+};
+
+const backButtonStyle: React.CSSProperties = {
+  background: "transparent",
+  border: "none",
+  color: "var(--accent)",
+  cursor: "pointer",
+  fontSize: 13,
+  padding: 0,
+};

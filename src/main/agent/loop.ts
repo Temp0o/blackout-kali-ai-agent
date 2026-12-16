@@ -1,0 +1,113 @@
+import type { ChatMessage, AgentStepEvent } from "../../shared/types.js";
+import type { ModelProvider } from "../providers/types.js";
+import type { ExecutionBackend } from "../exec/types.js";
+import { defaultTools, type AgentTool } from "./tools.js";
+
+const MAX_STEPS = 8;
+
+function systemPrompt(tools: AgentTool[]): string {
+  const toolList = tools.map((t) => `- ${t.name}: ${t.description}`).join("\n");
+  return `You are Blackout, an agent that helps a penetration tester work through \
+authorized security-assessment tasks using the Kali Linux toolset, via chat and tool use.
+
+Available tools:
+${toolList}
+
+To use a tool, respond with EXACTLY one line of the form:
+ACTION: <tool_name> <args>
+
+To ask the user a clarifying question before continuing, respond with:
+QUESTION: <your question>
+
+When you have a final answer and no more tool calls are needed, respond with:
+FINAL: <your answer>
+
+Only ever emit one ACTION, QUESTION, or FINAL per turn — never more than one, and never plain \
+prose outside of one of these three forms. You will see the tool's output as the next message \
+and can then continue.`;
+}
+
+type Directive =
+  | { kind: "action"; tool: string; args: string }
+  | { kind: "question"; content: string }
+  | { kind: "final"; content: string };
+
+function parseDirective(text: string): Directive {
+  const trimmed = text.trim();
+  const actionMatch = trimmed.match(/^ACTION:\s*(\S+)\s*([\s\S]*)$/i);
+  if (actionMatch) return { kind: "action", tool: actionMatch[1], args: actionMatch[2].trim() };
+  const questionMatch = trimmed.match(/^QUESTION:\s*([\s\S]*)$/i);
+  if (questionMatch) return { kind: "question", content: questionMatch[1].trim() };
+  const finalMatch = trimmed.match(/^FINAL:\s*([\s\S]*)$/i);
+  if (finalMatch) return { kind: "final", content: finalMatch[1].trim() };
+  // Models don't always follow the protocol perfectly; treat anything else
+  // as a final answer rather than looping forever on an unparseable reply.
+  return { kind: "final", content: trimmed };
+}
+
+export interface RunAgentOptions {
+  runId: string;
+  history: ChatMessage[];
+  provider: ModelProvider;
+  model: string;
+  exec: ExecutionBackend;
+  tools?: AgentTool[];
+  onStep?: (event: AgentStepEvent) => void;
+}
+
+/**
+ * The agent loop (§5): think -> act -> observe -> continue, using a
+ * ReAct-style text protocol rather than provider-native tool calling, so it
+ * works the same way across every backend (§3) and across models that do or
+ * don't support native tool calls.
+ */
+export async function runAgent(opts: RunAgentOptions): Promise<string> {
+  const tools = opts.tools ?? defaultTools;
+  const toolsByName = new Map(tools.map((t) => [t.name, t]));
+  const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(tools) }, ...opts.history];
+
+  const emit = (event: Omit<AgentStepEvent, "runId" | "timestamp">) =>
+    opts.onStep?.({ runId: opts.runId, timestamp: Date.now(), ...event });
+
+  for (let step = 0; step < MAX_STEPS; step++) {
+    emit({ kind: "thinking", summary: "Thinking…" });
+    const reply = await opts.provider.chat(messages, opts.model);
+    messages.push({ role: "assistant", content: reply });
+
+    const directive = parseDirective(reply);
+
+    if (directive.kind === "final") {
+      emit({ kind: "final", summary: "Done", detail: directive.content });
+      return directive.content;
+    }
+
+    if (directive.kind === "question") {
+      emit({ kind: "question", summary: directive.content });
+      return directive.content; // Surfaced to the UI as a question dialog (§5).
+    }
+
+    // directive.kind === "action"
+    const tool = toolsByName.get(directive.tool);
+    if (!tool) {
+      const errorMsg = `Unknown tool "${directive.tool}". Available tools: ${[...toolsByName.keys()].join(", ")}`;
+      emit({ kind: "error", summary: errorMsg });
+      messages.push({ role: "tool", content: errorMsg });
+      continue;
+    }
+
+    emit({ kind: "tool-call", summary: `${tool.name} ${directive.args}`.trim() });
+    try {
+      const result = await tool.run(directive.args, { exec: opts.exec });
+      emit({ kind: "tool-result", summary: `${tool.name} result`, detail: result });
+      messages.push({ role: "tool", content: result });
+    } catch (err) {
+      const errorMsg = `Tool "${tool.name}" failed: ${err instanceof Error ? err.message : String(err)}`;
+      emit({ kind: "error", summary: errorMsg });
+      messages.push({ role: "tool", content: errorMsg });
+    }
+  }
+
+  const fallback = "Reached the step limit without a final answer. Try narrowing the request.";
+  emit({ kind: "error", summary: fallback });
+  return fallback;
+}

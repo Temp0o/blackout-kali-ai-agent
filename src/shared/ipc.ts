@@ -24,17 +24,23 @@ export interface ModelProviderConfig {
   selectedModel?: string;
 }
 
-export interface AgentStepEvent {
-  runId: string;
-  kind: "thinking" | "tool-call" | "tool-result" | "question" | "done" | "error";
-  summary: string;
-  detail?: string;
-  timestamp: number;
-}
-
 export const IPC = {
   getSystemInfo: "system:get-info",
-  listModels: "model:list",
-  setActiveModel: "model:set-active",
-  agentStep: "agent:step-event",
+  getSettings: "settings:get",
+  setProviderConfig: "settings:set-provider",
+  listBackendModels: "model:list",
+
+  ragSearch: "rag:search",
+  ragListCategories: "rag:list-categories",
+
+  sendAgentMessage: "agent:send-message",
+  agentStepEvent: "agent:step-event", // main -> renderer push
+
+  targetsList: "targets:list",
+  targetsUpsert: "targets:upsert",
+  targetsDelete: "targets:delete",
+
+  skillsList: "skills:list",
+  skillsRead: "skills:read",
+  skillsWrite: "skills:write",
 } as const;

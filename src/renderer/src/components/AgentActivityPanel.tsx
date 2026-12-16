@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { AgentStepEvent } from "../../../shared/types";
 
-/**
- * Live, expandable trace of what the agent is doing (§9). Wired to real
- * agent-loop events in the "Agent core" build phase (§11 phase 3); for now
- * this renders static placeholder steps so the UI shell is complete.
- */
+/** Live, expandable trace of what the agent is doing (§9), fed by real agent-loop events. */
 export function AgentActivityPanel() {
   const [expanded, setExpanded] = useState(true);
+  const [steps, setSteps] = useState<AgentStepEvent[]>([]);
 
-  const steps = [
-    { kind: "thinking" as const, summary: "Agent activity will appear here once a run starts." },
-  ];
+  useEffect(() => {
+    return window.blackout?.onAgentStep((event) => {
+      setSteps((prev) => [...prev.slice(-49), event]);
+    });
+  }, []);
+
+  const iconFor = (kind: AgentStepEvent["kind"]) =>
+    ({ thinking: "💭", "tool-call": "⚙", "tool-result": "✓", question: "❓", final: "✅", error: "⚠" })[kind];
 
   return (
     <aside
@@ -43,18 +46,22 @@ export function AgentActivityPanel() {
         {expanded ? "▾ AGENT ACTIVITY" : "▸"}
       </button>
       {expanded && (
-        <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8, overflowY: "auto", maxHeight: "calc(100% - 40px)" }}>
+          {steps.length === 0 && (
+            <div style={{ fontSize: 12.5, color: "var(--text-2)" }}>No agent activity yet.</div>
+          )}
           {steps.map((s, i) => (
             <div
               key={i}
               style={{
                 fontSize: 12.5,
-                color: "var(--text-1)",
+                color: s.kind === "error" ? "var(--danger)" : "var(--text-1)",
                 padding: "8px 10px",
                 background: "var(--bg-2)",
                 borderRadius: "var(--radius)",
               }}
             >
+              <span style={{ marginRight: 6 }}>{iconFor(s.kind)}</span>
               {s.summary}
             </div>
           ))}
