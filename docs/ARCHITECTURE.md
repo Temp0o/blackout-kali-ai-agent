@@ -113,6 +113,29 @@ Re-run OS/tool detection on every subsequent launch (cheap check, not the full i
   clarifying question (target confirmation, which interface to use, destructive-step confirmation
   if the model itself decides to ask) — modeled on Claude Code's own permission/question prompts.
 
+**Agent loop reliability findings (actually tested against real local models, not assumed).**
+Ran `runAgent` end-to-end against real Ollama models with the real `rag_search`/`execute_command`
+tools wired in. `qwen3.5:9b` worked correctly first try: it called `rag_search`, got back real
+hybrid-retrieved documentation, and produced a correct final nmap command in ~12.6s. Switching to
+`gpt-oss:20b` (a reasoning/"harmony"-format model) surfaced two real bugs, both now fixed in
+`src/main/agent/loop.ts`:
+1. **Empty replies.** gpt-oss sometimes puts its entire turn into Ollama's separate `thinking`
+   field and returns a literal empty string as `message.content` — our loop was treating that as
+   a real (blank) final answer. Fixed with a bounded retry (nudge the model once or twice to
+   respond on the visible channel) before giving up with a clear "this model may not be reliable
+   for this protocol" message instead of silence.
+2. **Unhandled backend failure.** The same model, under sustained use, degenerated into incoherent
+   repetition that Ollama's own chat-template parser then rejected with an HTTP 500 — and that
+   error propagated straight out of `runAgent` uncaught, which would have crashed the IPC call
+   backing the chat UI over one bad model turn. Fixed by wrapping the chat call in a try/catch
+   that returns a clear error string instead of throwing.
+Both fixes were verified by reproducing the original failures against the real model and
+confirming the fixed code no longer crashes or returns a blank answer. This is also a genuine,
+measured finding about model choice: not every locally-installed model is equally reliable for
+this ReAct text protocol — a model that supports Ollama's native tool-calling API might be a more
+robust fit for agentic use than this free-text protocol for models like gpt-oss; that's a real
+follow-up worth doing, not yet implemented.
+
 ## 6. RAG knowledge base (the hard part — built with parallel cheap-agent research)
 
 Goal: comprehensive, accurate coverage of the Kali "Everything" toolset — what a tool is, what it's

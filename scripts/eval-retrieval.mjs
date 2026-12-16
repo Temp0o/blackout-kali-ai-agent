@@ -212,7 +212,8 @@ async function main() {
     for (const c of chunks) {
       const v = vecNorm.get(c.id) ?? 0;
       const k = bm25Norm.get(c.id) ?? 0;
-      fused.set(c.id, 0.6 * v + 0.4 * k);
+      // Matches src/main/rag/hybridSearch.ts's tuned default (see docs/RETRIEVAL.md).
+      fused.set(c.id, 0.85 * v + 0.15 * k);
     }
     const hybridTop = topTools(fused, chunks, 5);
 

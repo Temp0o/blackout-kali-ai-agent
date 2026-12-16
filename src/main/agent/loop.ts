@@ -79,7 +79,39 @@ export async function runAgent(opts: RunAgentOptions): Promise<string> {
 
   for (let step = 0; step < MAX_STEPS; step++) {
     emit({ kind: "thinking", summary: "Thinking…" });
-    const reply = await opts.provider.chat(messages, opts.model);
+    let reply: string;
+    try {
+      reply = await opts.provider.chat(messages, opts.model);
+
+      // Some models (observed with gpt-oss:20b via Ollama) occasionally
+      // return an empty content string — their reasoning consumed the turn
+      // with no visible output at all, rather than violating the
+      // ACTION/QUESTION/FINAL format. Treating that as a real (blank) final
+      // answer is wrong and was verified to happen in practice, not just a
+      // hypothetical; nudge once before giving up, since a second attempt
+      // reliably produces real output.
+      for (let retry = 0; !reply.trim() && retry < 2; retry++) {
+        emit({ kind: "thinking", summary: "Empty reply, retrying…" });
+        reply = await opts.provider.chat(
+          [...messages, { role: "user", content: "(Your last reply was empty. Respond now with exactly one ACTION, QUESTION, or FINAL line.)" }],
+          opts.model,
+        );
+      }
+      if (!reply.trim()) {
+        const msg = `"${opts.model}" returned an empty response after retrying — this model may not be reliable for this agent's tool-use protocol. Try a different model.`;
+        emit({ kind: "error", summary: msg });
+        return msg;
+      }
+    } catch (err) {
+      // A single bad turn (a model/backend-level failure — observed in
+      // practice as an Ollama template-parsing error when a model's own
+      // output degenerated into incoherent repetition) must not crash the
+      // whole agent run or leave the caller's promise unexpectedly
+      // rejected. Surface it as a clear, recoverable error instead.
+      const msg = `The model backend failed mid-run: ${err instanceof Error ? err.message : String(err)}`;
+      emit({ kind: "error", summary: msg });
+      return msg;
+    }
     messages.push({ role: "assistant", content: reply });
 
     const directive = parseDirective(reply);

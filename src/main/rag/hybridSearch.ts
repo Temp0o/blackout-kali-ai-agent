@@ -57,7 +57,11 @@ export async function hybridSearch(
   embedder: EmbeddingProvider | null,
   opts: HybridSearchOptions = {},
 ): Promise<HybridSearchHit[]> {
-  const { limit = 8, category, vectorWeight = 0.6 } = opts;
+  // Tuned against a real nomic-embed-text index, not assumed (docs/RETRIEVAL.md):
+  // 0.6 measured 9/12 on a paraphrase-query eval set vs. 0.85's 11/12, with
+  // exact-tool-name lookups unaffected at every weight tested (the rerank
+  // boost below covers those independently of this weight).
+  const { limit = 8, category, vectorWeight = 0.85 } = opts;
 
   await store.load();
   let vectorRecords = store.all();

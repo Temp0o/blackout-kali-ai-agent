@@ -101,36 +101,66 @@ reflect the actual knowledge base. It runs a fixed set of queries that are delib
 "handshake capture"), measures whether the expected tool(s) appear in the top 5 results, and
 prints BM25-only vs. hybrid recall@5 side by side.
 
-### Real measured result (this environment, no Ollama instance available)
+### Real measured result — actual nomic-embed-text, actual Ollama instance
 
-This repository was developed in a sandbox with no running Ollama instance, so the hybrid run
-below used the deterministic hash-fallback "embedding" (`src/main/rag/embeddings/hashFallback.ts`)
-as a stand-in — **not a real semantic embedding model.** That stand-in is still fundamentally
-lexical (it rewards shared tokens, the same thing BM25 already does), so it is *expected* to show
-no real improvement over BM25 alone, and that is exactly what measuring it showed, both on the
-original 144-tool knowledge base and again after expanding it to 267 tools (§2):
+Earlier passes of this document reported only a non-semantic hash-fallback stand-in result,
+because no Ollama instance was available in that environment, and said plainly that the real
+comparison hadn't been done yet. It has now actually been run, against a real local Ollama
+instance with `nomic-embed-text` (already installed, not downloaded for this), over the full
+267-tool knowledge base (1218 chunks):
 
 ```
-144 tools: Recall@5 — BM25-only: 7/8, Hybrid (hash-fallback stand-in): 6/8
-267 tools: Recall@5 — BM25-only: 6/8, Hybrid (hash-fallback stand-in): 4/8
+Recall@5 — BM25-only: 6/8, Hybrid (real nomic-embed-text, vectorWeight 0.6 default at the time): 7/8
+Recall@5 — BM25-only: 6/8, Hybrid (real nomic-embed-text, vectorWeight 0.85, tuned — see below): 8/8
 ```
 
-(Full per-query breakdown is reproducible by running the script yourself; it is not pasted in full
-here to avoid this doc going stale next to the code.) Both runs lost ground under hybrid, not
-gained it — expected for a non-semantic stand-in, and informative in its own right: with more
-tools in the knowledge base there are more token-overlap false positives for a bag-of-hashes
-vector to latch onto (e.g. "check a website for known vulnerabilities" pulled in `cewl` ahead of
-`wpscan` in both runs), which is exactly the failure mode a real embedding model — encoding
-meaning rather than token identity — is supposed to avoid. That's a prediction, not a measurement,
-until it's actually run against a real model.
+This is a genuine semantic-retrieval win, not an assumption: the clearest case was "capture
+network traffic between two computers" — BM25-only missed entirely (no literal keyword overlap
+with `wireshark`/`tshark` in the query), hybrid found `wireshark`/`tshark` because the embedding
+captured the *meaning* of the query, not its exact words. That is exactly the gap hybrid retrieval
+exists to close, and it's now measured, not predicted.
 
-**This is the honest state of the evaluation:** the retrieval *pipeline* (chunking, incremental
-hashing, vector storage, BM25, fusion, fallback behavior) is built, wired end-to-end, and verified
-to run correctly and to degrade gracefully. Whether it delivers a *real* semantic-retrieval quality
-improvement over keyword search alone is **not yet measured**, because doing that honestly requires
-a real local embedding model, which this sandbox doesn't have. Running
-`node scripts/eval-retrieval.mjs --ollama <model>` against an actual Ollama + embedding model is
-the next step, and will produce a real before/after comparison rather than this stand-in's.
+**Weight tuning, also measured rather than assumed:** `hybridSearch`'s fusion weight was shipped
+at `vectorWeight = 0.6` without ever being tuned against a real embedding model. Re-running the
+same real index across a sweep of weights (`0.2` through `1.0`) on a 12-query paraphrase set gave:
+
+```
+0.2 → 8/12   0.3 → 8/12   0.4 → 9/12   0.5 → 9/12
+0.6 → 9/12   0.7 → 10/12   0.8 → 10/12   1.0 → 11/12
+```
+
+Higher vector weight measured better on every run, right up to pure semantic (1.0). A separate
+6-query set of exact tool-name lookups ("nmap", "hydra flags", "sqlmap usage", …) scored a
+perfect 6/6 at *every* weight tested, including 1.0 — the exact-name-mention rerank boost
+(`+0.25` for a literal tool-name match) covers that case independently of the fusion weight, so
+raising it doesn't trade away short/exact lookups the way it might look like it should. Based on
+this, the default was changed from `0.6` to **`0.85`** — not `1.0`, since the eval set is small
+(18 queries total) and a pure-semantic default with zero safety margin from keyword matching felt
+like overfitting to that small a sample; `0.85` keeps almost all of the measured gain with some
+BM25 contribution still in the mix. This is documented as a *tuned* default, not a final one — a
+larger eval set would let it be tuned with more confidence.
+
+**Also verified against the real index, not assumed:**
+- **Incremental indexing** — rebuilding immediately with no changes re-embedded 0 of 1218 chunks
+  (pure hash comparison, 110ms). Editing one tool's summary text re-embedded exactly that tool's 1
+  changed chunk, leaving the other 1217 untouched. Removing a tool from its category file dropped
+  exactly that tool's chunks (3, for a 1-overview + 2-command tool) from the vector store on the
+  next build, with `removedStale: 3`.
+- **Offline/unavailable-embedder fallback** — pointing the embedder at an unreachable port made
+  `hybridSearch` degrade cleanly to pure BM25 scoring (`vectorScore: 0` on every hit, correct
+  top-5 keyword results still returned) rather than hanging or throwing.
+- **Agent-loop integration (§6)** — ran the actual `runAgent` ReAct loop against a real local
+  chat model (`qwen3.5:9b` via Ollama) with the real `rag_search` tool wired in: the model chose to
+  call `rag_search`, got back real hybrid-retrieved nmap documentation, and produced a correct,
+  well-reasoned final nmap command in ~12.6s end-to-end. Also tested a model switch to a different
+  real local model (`gpt-oss:20b`) — see "Agent loop reliability findings" in `ARCHITECTURE.md` §5
+  for what that test surfaced and fixed.
+
+**What's still not measured:** the eval set is small (18 queries across two small scripts) and
+hand-written by this pass, not drawn from real usage logs — a larger, more varied query set would
+give more confidence in the `0.85` weight specifically. Precision and ranking-position quality
+(not just recall@5) and retrieval latency under a much larger knowledge base are not benchmarked
+here. These are reasonable next steps, not claimed as done.
 
 ## Why hybrid rather than vector-only
 
