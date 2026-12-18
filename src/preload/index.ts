@@ -40,7 +40,7 @@ const api = {
     ipcRenderer.invoke(IPC.agentRespondApproval, requestId, approved),
 
   listTargets: (): Promise<Target[]> => ipcRenderer.invoke(IPC.targetsList),
-  upsertTarget: (t: Partial<Target> & { name: string; scope: string; notes: string }): Promise<Target> =>
+  upsertTarget: (t: Partial<Target> & { name: string; scopeType?: Target["scopeType"]; scope: string; notes: string }): Promise<Target> =>
     ipcRenderer.invoke(IPC.targetsUpsert, t),
   deleteTarget: (id: string): Promise<void> => ipcRenderer.invoke(IPC.targetsDelete, id),
 

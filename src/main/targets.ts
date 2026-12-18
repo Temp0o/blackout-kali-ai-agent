@@ -11,7 +11,10 @@ function targetsPath(): string {
 export async function listTargets(): Promise<Target[]> {
   try {
     const raw = await fs.readFile(targetsPath(), "utf8");
-    return JSON.parse(raw) as Target[];
+    const targets = JSON.parse(raw) as Target[];
+    // Targets saved before scopeType existed default to "host-network" --
+    // the assumption the UI always made implicitly, now made explicit.
+    return targets.map((t) => ({ ...t, scopeType: t.scopeType ?? "host-network" }));
   } catch {
     return [];
   }
@@ -30,6 +33,7 @@ export async function upsertTarget(target: Omit<Target, "id" | "createdAt"> & { 
   const created: Target = {
     id: crypto.randomUUID(),
     name: target.name,
+    scopeType: target.scopeType ?? "host-network",
     scope: target.scope,
     notes: target.notes,
     createdAt: Date.now(),

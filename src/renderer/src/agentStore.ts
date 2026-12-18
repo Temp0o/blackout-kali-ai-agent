@@ -7,21 +7,71 @@ export interface Conversation {
 }
 
 /**
- * Plain module-level state for chat conversations + the agent's activity
- * trace. ChatsPage and AgentActivityPanel both mount/unmount on every tab
- * switch (App.tsx swaps the whole page component); keeping this outside
- * React state means a conversation and its approval history survive
- * switching to another tab and back, instead of silently resetting.
- *
- * Conversations are session-only (kept in memory, not written to disk) --
- * there is no backend persistence for chat history yet, so this does not
- * claim to save anything across an app restart.
+ * Conversations and the agent's activity trace live outside React state, in
+ * one external store, so the Sidebar (which shows conversation history
+ * inline under the Chat nav item) and ChatsPage (which drives the actual
+ * send/receive logic) always agree on the same data without prop-drilling
+ * it through App.tsx, and it survives ChatsPage unmounting on tab switch.
+ * Session-only: there is no backend persistence for chat history yet.
  */
-export const agentStore: { conversations: Conversation[]; activeId: string | null; steps: AgentStepEvent[] } = {
-  conversations: [],
-  activeId: null,
-  steps: [],
-};
+interface State {
+  conversations: Conversation[];
+  activeId: string | null;
+  steps: AgentStepEvent[];
+}
+
+let state: State = { conversations: [], activeId: null, steps: [] };
+const listeners = new Set<() => void>();
+
+function notify() {
+  for (const l of listeners) l();
+}
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Returns the current snapshot. useSyncExternalStore compares this by
+// reference to decide whether to re-render, so every mutation below
+// replaces `state` with a brand new object instead of mutating it in
+// place -- mutating in place would keep the same reference and silently
+// stop re-renders in any component that has no other reason to re-render.
+export function getState(): State {
+  return state;
+}
+
+export function setConversations(updater: Conversation[] | ((prev: Conversation[]) => Conversation[])): void {
+  const conversations = typeof updater === "function" ? (updater as (p: Conversation[]) => Conversation[])(state.conversations) : updater;
+  state = { ...state, conversations };
+  notify();
+}
+
+export function setActiveId(id: string | null): void {
+  state = { ...state, activeId: id };
+  notify();
+}
+
+export function pushStep(event: AgentStepEvent): void {
+  state = { ...state, steps: [...state.steps.slice(-49), event] };
+  notify();
+}
+
+export function updateStep(requestId: string, patch: Partial<AgentStepEvent>): void {
+  state = { ...state, steps: state.steps.map((s) => (s.requestId === requestId ? { ...s, ...patch } : s)) };
+  notify();
+}
+
+export function newConversation(): Conversation {
+  return { id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title: "New conversation", messages: [] };
+}
+
+export function startNewConversation(): string {
+  const conv = newConversation();
+  setConversations((prev) => [conv, ...prev]);
+  setActiveId(conv.id);
+  return conv.id;
+}
 
 export function titleFor(messages: ChatMessage[]): string {
   const firstUser = messages.find((m) => m.role === "user");

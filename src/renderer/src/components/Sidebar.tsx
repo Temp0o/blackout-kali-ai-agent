@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react";
+import { useSyncExternalStore } from "react";
+import { getState, setActiveId, startNewConversation, subscribe } from "../agentStore";
 import {
   IconChat,
   IconDashboard,
   IconFolder,
   IconLogo,
+  IconPlus,
   IconSettings,
   IconSkill,
   IconTarget,
@@ -46,6 +49,8 @@ const GROUPS: { label: string; tabs: Tab[] }[] = [
 export const ALL_TABS: Tab[] = GROUPS.flatMap((g) => g.tabs);
 
 export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: TabId) => void }) {
+  const { conversations, activeId } = useSyncExternalStore(subscribe, getState);
+
   return (
     <nav
       style={{
@@ -93,35 +98,100 @@ export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: Tab
               const isActive = t.id === active;
               const Icon = t.icon;
               return (
-                <button
-                  key={t.id}
-                  onClick={() => onSelect(t.id)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 9,
-                    width: "100%",
-                    padding: "7px 10px",
-                    marginBottom: 2,
-                    border: "1px solid " + (isActive ? "var(--border)" : "transparent"),
-                    borderRadius: "var(--radius-control)",
-                    background: isActive ? "var(--bg-active)" : "transparent",
-                    color: isActive ? "var(--text-0)" : "var(--text-1)",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    fontSize: 12.5,
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) e.currentTarget.style.background = "var(--bg-hover)";
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) e.currentTarget.style.background = "transparent";
-                  }}
-                >
-                  <Icon size={15} style={{ color: isActive ? "var(--accent)" : undefined, flexShrink: 0 }} />
-                  {t.label}
-                </button>
+                <div key={t.id}>
+                  <button
+                    onClick={() => onSelect(t.id)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 9,
+                      width: "100%",
+                      padding: "7px 10px",
+                      marginBottom: 2,
+                      border: "1px solid " + (isActive ? "var(--border)" : "transparent"),
+                      borderRadius: "var(--radius-control)",
+                      background: isActive ? "var(--bg-active)" : "transparent",
+                      color: isActive ? "var(--text-0)" : "var(--text-1)",
+                      textAlign: "left",
+                      cursor: "pointer",
+                      fontSize: 12.5,
+                      fontWeight: isActive ? 500 : 400,
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) e.currentTarget.style.background = "var(--bg-hover)";
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) e.currentTarget.style.background = "transparent";
+                    }}
+                  >
+                    <Icon size={15} style={{ color: isActive ? "var(--accent)" : undefined, flexShrink: 0 }} />
+                    {t.label}
+                  </button>
+
+                  {t.id === "chats" && (
+                    <div style={{ margin: "0 0 6px 24px", paddingLeft: 8, borderLeft: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 1 }}>
+                      <button
+                        onClick={() => {
+                          startNewConversation();
+                          onSelect("chats");
+                        }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "5px 8px",
+                          border: "none",
+                          background: "transparent",
+                          color: "var(--text-3)",
+                          textAlign: "left",
+                          cursor: "pointer",
+                          fontSize: 11.5,
+                          borderRadius: "var(--radius-control)",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-0)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-3)")}
+                      >
+                        <IconPlus size={11} />
+                        New conversation
+                      </button>
+                      {conversations.map((c) => {
+                        const isActiveConv = active === "chats" && c.id === activeId;
+                        return (
+                          <button
+                            key={c.id}
+                            onClick={() => {
+                              setActiveId(c.id);
+                              onSelect("chats");
+                            }}
+                            style={{
+                              display: "block",
+                              width: "100%",
+                              textAlign: "left",
+                              padding: "5px 8px",
+                              borderRadius: "var(--radius-control)",
+                              border: "none",
+                              background: isActiveConv ? "var(--bg-active)" : "transparent",
+                              color: isActiveConv ? "var(--text-0)" : "var(--text-2)",
+                              cursor: "pointer",
+                              fontSize: 11.5,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!isActiveConv) e.currentTarget.style.background = "var(--bg-hover)";
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isActiveConv) e.currentTarget.style.background = "transparent";
+                            }}
+                          >
+                            {c.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

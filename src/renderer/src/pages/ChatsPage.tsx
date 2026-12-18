@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AgentStepEvent, ChatMessage, Target } from "../../../shared/types";
-import { agentStore, titleFor, type Conversation } from "../agentStore";
-import { IconHistory, IconLogo, IconPlay, IconPlus } from "../components/icons";
+import { getState, newConversation, setActiveId, setConversations, subscribe, titleFor } from "../agentStore";
+import { IconLogo, IconPlay } from "../components/icons";
 
 const STARTERS = [
   { title: "Plan a recon sequence", desc: "Against an authorized target's scope" },
@@ -10,13 +10,8 @@ const STARTERS = [
   { title: "Suggest next steps", desc: "Given what's been found so far" },
 ];
 
-function newConversation(): Conversation {
-  return { id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title: "New conversation", messages: [] };
-}
-
 export function ChatsPage() {
-  const [conversations, setConversationsState] = useState<Conversation[]>(agentStore.conversations);
-  const [activeId, setActiveIdState] = useState<string | null>(agentStore.activeId);
+  const { conversations, activeId } = useSyncExternalStore(subscribe, getState);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [targets, setTargets] = useState<Target[]>([]);
@@ -24,23 +19,10 @@ export function ChatsPage() {
   const [modelLabel, setModelLabel] = useState<string | null>(null);
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
-  const [historyOpen, setHistoryOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? [];
-
-  function setConversations(updater: Conversation[] | ((prev: Conversation[]) => Conversation[])) {
-    setConversationsState((prev) => {
-      const next = typeof updater === "function" ? (updater as (p: Conversation[]) => Conversation[])(prev) : updater;
-      agentStore.conversations = next;
-      return next;
-    });
-  }
-  function setActiveId(id: string | null) {
-    agentStore.activeId = id;
-    setActiveIdState(id);
-  }
 
   useEffect(() => {
     window.blackout?.listTargets().then(setTargets).catch(() => setTargets([]));
@@ -63,12 +45,6 @@ export function ChatsPage() {
 
   function updateConversation(id: string, messages: ChatMessage[]) {
     setConversations((prev) => prev.map((c) => (c.id === id ? { ...c, messages, title: c.title === "New conversation" ? titleFor(messages) : c.title } : c)));
-  }
-
-  function startNewConversation() {
-    const conv = newConversation();
-    setConversations((prev) => [conv, ...prev]);
-    setActiveId(conv.id);
   }
 
   async function sendWithHistory(history: ChatMessage[]) {
@@ -110,90 +86,13 @@ export function ChatsPage() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 }}>
-          <div style={{ position: "relative", flexShrink: 0 }}>
-            <button
-              onClick={() => setHistoryOpen((o) => !o)}
-              className="bo-icon-btn"
-              style={{ marginTop: 2, border: historyOpen ? "1px solid var(--border-strong)" : undefined, background: historyOpen ? "var(--bg-hover)" : undefined }}
-              title="Conversation history"
-            >
-              <IconHistory size={15} />
-            </button>
-            {historyOpen && (
-              <>
-                <div style={{ position: "fixed", inset: 0, zIndex: 39 }} onClick={() => setHistoryOpen(false)} />
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "calc(100% + 8px)",
-                    left: 0,
-                    width: 280,
-                    background: "var(--bg-panel)",
-                    border: "1px solid var(--border-strong)",
-                    borderRadius: "var(--radius-panel)",
-                    boxShadow: "var(--shadow-float)",
-                    zIndex: 40,
-                    animation: "bo-pop 120ms var(--ease)",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div style={{ padding: 8, borderBottom: "1px solid var(--border)" }}>
-                    <button
-                      onClick={() => {
-                        startNewConversation();
-                        setHistoryOpen(false);
-                      }}
-                      className="bo-btn bo-btn-primary"
-                      style={{ width: "100%" }}
-                    >
-                      <IconPlus size={13} />
-                      New conversation
-                    </button>
-                  </div>
-                  <div style={{ maxHeight: 320, overflowY: "auto", padding: 6 }}>
-                    {conversations.length === 0 && (
-                      <div className="bo-empty" style={{ fontSize: 12, padding: "10px 8px" }}>
-                        No conversations yet this session.
-                      </div>
-                    )}
-                    {conversations.map((c) => (
-                      <button
-                        key={c.id}
-                        onClick={() => {
-                          setActiveId(c.id);
-                          setHistoryOpen(false);
-                        }}
-                        style={{
-                          display: "block",
-                          width: "100%",
-                          textAlign: "left",
-                          padding: "8px 10px",
-                          borderRadius: "var(--radius-control)",
-                          border: "1px solid " + (c.id === activeId ? "var(--border)" : "transparent"),
-                          background: c.id === activeId ? "var(--bg-active)" : "transparent",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-0)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {c.title}
-                        </div>
-                        <div style={{ fontSize: 11, color: "var(--text-3)", fontFamily: "var(--mono)", marginTop: 2 }}>{c.messages.length} msgs</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <h2 className="bo-page-title" style={{ fontSize: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {active?.title ?? "Chat"}
-            </h2>
-            <p className="bo-page-subtitle" style={{ maxWidth: 480, fontSize: 12 }}>
-              Commands run against the selected execution backend below.
-            </p>
-          </div>
+        <div style={{ minWidth: 0 }}>
+          <h2 className="bo-page-title" style={{ fontSize: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {active?.title ?? "Chat"}
+          </h2>
+          <p className="bo-page-subtitle" style={{ maxWidth: 480, fontSize: 12 }}>
+            Commands run against the selected execution backend below. Past conversations are in the sidebar.
+          </p>
         </div>
         <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }} title="Where the agent's commands actually run">
           Run on

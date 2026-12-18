@@ -65,9 +65,15 @@ export interface TargetSshConfig {
   privateKey?: string;
 }
 
+export type TargetScopeType = "host-network" | "web-app" | "active-directory" | "wireless" | "cloud" | "other";
+
 export interface Target {
   id: string;
   name: string;
+  /** What kind of thing "scope" below actually names -- scope is free text
+   *  either way, but this stops the UI defaulting to an IP/CIDR assumption
+   *  for a target that's really a URL, a domain, an SSID, etc. */
+  scopeType: TargetScopeType;
   scope: string;
   notes: string;
   createdAt: number;

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { AgentStepEvent } from "../../../shared/types";
-import { agentStore } from "../agentStore";
+import { getState, pushStep, subscribe, updateStep } from "../agentStore";
 import { IconActivity, IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconInfo, IconPlay } from "./icons";
 
 /**
@@ -11,15 +11,11 @@ import { IconActivity, IconAlert, IconCheck, IconChevronLeft, IconChevronRight, 
  */
 export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const [steps, setSteps] = useState<AgentStepEvent[]>(agentStore.steps);
+  const { steps } = useSyncExternalStore(subscribe, getState);
 
   useEffect(() => {
     return window.blackout?.onAgentStep((event) => {
-      setSteps((prev) => {
-        const next = [...prev.slice(-49), event];
-        agentStore.steps = next;
-        return next;
-      });
+      pushStep(event);
       if (event.kind === "approval-request") setExpanded(true);
     });
   }, []);
@@ -52,13 +48,8 @@ export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded
 
   function respond(requestId: string, approved: boolean) {
     window.blackout?.respondToApproval(requestId, approved);
-    setSteps((prev) => {
-      const next = prev.map((s) =>
-        s.requestId === requestId ? { ...s, kind: "tool-call" as const, summary: `${approved ? "Approved" : "Denied"}: ${s.summary}` } : s,
-      );
-      agentStore.steps = next;
-      return next;
-    });
+    const step = steps.find((s) => s.requestId === requestId);
+    updateStep(requestId, { kind: "tool-call", summary: `${approved ? "Approved" : "Denied"}: ${step?.summary ?? ""}` });
   }
 
   return (

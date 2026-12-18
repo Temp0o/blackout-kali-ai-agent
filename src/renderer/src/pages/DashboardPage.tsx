@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { SystemInfo } from "../../../shared/ipc";
-import type { AgentStepEvent, Skill, Target, ToolRecord } from "../../../shared/types";
-import { agentStore } from "../agentStore";
+import type { Skill, Target, ToolRecord } from "../../../shared/types";
+import { getState, subscribe } from "../agentStore";
 import { IconActivity, IconShield, IconSkill, IconTarget, IconTool } from "../components/icons";
 
 /**
@@ -21,7 +21,7 @@ export function DashboardPage() {
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [steps] = useState<AgentStepEvent[]>(agentStore.steps);
+  const { steps } = useSyncExternalStore(subscribe, getState);
 
   useEffect(() => {
     window.blackout
