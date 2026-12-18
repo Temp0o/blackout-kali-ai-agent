@@ -117,7 +117,7 @@ export function ChatsPage() {
               <div style={{ fontSize: 12.5, color: "var(--text-2)", marginBottom: 20 }}>
                 Ask about a target, a task, or a specific tool to get started.
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, textAlign: "left" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8, textAlign: "left" }}>
                 {STARTERS.map((s) => (
                   <button
                     key={s.title}

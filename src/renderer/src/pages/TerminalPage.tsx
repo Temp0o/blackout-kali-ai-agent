@@ -82,9 +82,20 @@ export function TerminalPage() {
           overflowY: "auto",
           fontFamily: "var(--mono)",
           fontSize: 12.5,
+          display: history.length === 0 ? "flex" : "block",
+          alignItems: history.length === 0 ? "center" : undefined,
+          justifyContent: history.length === 0 ? "center" : undefined,
         }}
       >
-        {history.length === 0 && <div className="bo-empty">No commands run yet.</div>}
+        {history.length === 0 && (
+          <div style={{ textAlign: "center", color: "var(--text-3)" }}>
+            No commands run yet.
+            <br />
+            <span style={{ color: "var(--accent)" }}>
+              $<span className="bo-cursor-blink">_</span>
+            </span>
+          </div>
+        )}
         {history.map((h, i) => (
           <div key={i} style={{ marginBottom: 12 }}>
             <div style={{ color: "var(--accent)" }}>$ {h.command}</div>

@@ -137,6 +137,22 @@ button {
     color 120ms var(--ease);
 }
 
+/* Keyboard-focus visibility -- a real outline, not just a border-color
+   nudge, so tabbing through the app never loses track of focus. Mouse
+   clicks don't show it (:focus-visible), only keyboard/programmatic focus. */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -571,6 +587,20 @@ button.bo-card:active {
   animation: bo-typing-bounce 1s ease-in-out infinite;
 }
 
+@keyframes bo-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.bo-cursor-blink {
+  animation: bo-blink 1s step-end infinite;
+}
+
 /* Progress/usage bar — only ever fed from a real measured value. */
 .bo-bar-track {
   height: 5px;
@@ -692,4 +722,17 @@ button.bo-card:active {
 }
 .bo-conv-row .bo-conv-delete:hover {
   color: var(--danger);
+}
+
+/* Quality floor: anyone who has told their OS they prefer less motion gets
+   near-instant transitions and no decorative looping animation, without
+   losing any actual state change. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
