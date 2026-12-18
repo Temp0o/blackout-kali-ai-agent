@@ -1,12 +1,12 @@
 // Generates the app icon as flat, pre-rasterized geometry (no image-library
-// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept: an
-// aggressive low-poly dragon head in profile — jagged dorsal spine, a long
-// sharp horn, a deep brow, a single hanging fang — a nod to Kali Linux's
-// dragon without copying its artwork, built from flat angular facets to
-// match the app's geometric visual language. Matches the in-app sidebar
-// mark exactly (IconLogo in src/renderer/src/components/icons.tsx); the
-// polygon and eye coordinates below are identical to that component's, in
-// the same 24-unit viewBox.
+// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept:
+// "Striking Wyrm" — a coiled serpent-dragon caught mid strike, head thrust
+// forward with jaws open and interlocking fangs, swept horns, a saw-tooth
+// dorsal spine, and a tail that coils into a spade-shaped barb. A nod to
+// Kali Linux's dragon (the forward lean, the coil, all sharp angles) without
+// copying its artwork. Matches the in-app sidebar mark exactly (IconLogo in
+// src/renderer/src/components/icons.tsx); the polygon and eye coordinates
+// below are identical to that component's, in the same 24-unit viewBox.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
@@ -15,26 +15,19 @@ const FILL = [0xf4, 0xf4, 0xf5]; // --text-0
 const EYE = [0xef, 0x44, 0x44]; // --danger
 
 // Same polygon as IconLogo's <polygon points="...">, in 24x24 viewBox units.
-const DRAGON_HEAD = [
-  [2, 17],
-  [0.3, 13],
-  [3.5, 11.5],
-  [2, 8],
-  [5.5, 7],
-  [7, 3.5],
-  [9.5, 0.3],
-  [12.5, 7],
-  [15, 5],
-  [19, 6.8],
-  [23, 10],
-  [19.5, 12],
-  [21, 16],
-  [18, 13.5],
-  [16.5, 16.5],
-  [12, 18.5],
-  [6, 21],
+const DRAGON_BODY = [
+  [23.8, 7.2], [21.8, 5.2], [19.6, 4.9], [18.6, 2.8], [16.8, 4.3], [9, 0.5], [14.8, 5.2],
+  [7.6, 4], [13, 6.7], [8.8, 7.6], [11.4, 9.1], [6.8, 10.6], [9.6, 11.9], [5.2, 13.6],
+  [7.8, 14.9], [3.2, 17.6], [6, 18.3], [5.2, 21.2], [8.5, 23.3], [15, 23.2], [17.6, 22.3],
+  [18.6, 23.9], [23.9, 20.4], [18.4, 17], [18.1, 19.6], [13.5, 19.4], [11, 18.5], [10.5, 16.5],
+  [12, 14.5], [15, 13.6], [18, 14.8], [22.5, 14.2], [21.8, 11.6], [21, 13], [19.9, 11.8],
+  [19.3, 13], [15.8, 9.8], [17.8, 8.6], [18.5, 10.6], [19.3, 8.3], [20.8, 10.2], [21.4, 7.9],
 ];
-const EYE_POS = { cx: 13.8, cy: 8.3, r: 1 };
+const DRAGON_EYE = [
+  [17.6, 5.9],
+  [20.6, 7.1],
+  [18.4, 7.3],
+];
 
 function squircleAlpha(nx, ny, exp = 4.5) {
   // Superellipse: |x|^n + |y|^n <= 1. Returns 1 inside, 0 outside, with a
@@ -63,10 +56,11 @@ function renderIcon(size) {
   const cy = size / 2;
   const R = size * 0.46; // squircle half-extent
   const u = size / 24; // 1 viewBox unit, in pixels
-  // Center the 24x24 glyph's own bounding box (it isn't centered on (12,12))
-  // inside the squircle rather than the raw viewBox coordinates.
-  const glyphCx = 11.65;
-  const glyphCy = 10.65;
+  // Center the 24x24 glyph's own bounding box inside the squircle rather
+  // than the raw viewBox coordinates (the glyph fills nearly the whole
+  // viewBox already, so this is close to (12,12) but not exact).
+  const glyphCx = 12.1;
+  const glyphCy = 12.1;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -74,30 +68,35 @@ function renderIcon(size) {
       const ny = (y + 0.5 - cy) / R;
       const bgA = squircleAlpha(nx, ny);
 
-      let r = BG[0], g = BG[1], b = BG[2], a = bgA;
+      let r = BG[0], g = BG[1], b = BG[2];
 
       if (bgA > 0) {
-        const px = (x + 0.5 - cx) / u + glyphCx;
-        const py = (y + 0.5 - cy) / u + glyphCy;
-        if (pointInPolygon(px, py, DRAGON_HEAD)) {
-          r = FILL[0];
-          g = FILL[1];
-          b = FILL[2];
+        // 4x4 supersampling so the thin fangs/spikes/horns don't vanish or
+        // alias badly, especially at 16-32px icon sizes.
+        let bodyHits = 0;
+        let eyeHits = 0;
+        const N = 4;
+        for (let sy = 0; sy < N; sy++) {
+          for (let sx = 0; sx < N; sx++) {
+            const px = (x + (sx + 0.5) / N - cx) / u + glyphCx;
+            const py = (y + (sy + 0.5) / N - cy) / u + glyphCy;
+            if (pointInPolygon(px, py, DRAGON_EYE)) eyeHits++;
+            else if (pointInPolygon(px, py, DRAGON_BODY)) bodyHits++;
+          }
         }
-        const edx = px - EYE_POS.cx;
-        const edy = py - EYE_POS.cy;
-        if (Math.sqrt(edx * edx + edy * edy) <= EYE_POS.r) {
-          r = EYE[0];
-          g = EYE[1];
-          b = EYE[2];
-        }
+        const total = N * N;
+        const eyeFrac = eyeHits / total;
+        const bodyFrac = bodyHits / total;
+        r = BG[0] + (FILL[0] - BG[0]) * bodyFrac + (EYE[0] - BG[0]) * eyeFrac;
+        g = BG[1] + (FILL[1] - BG[1]) * bodyFrac + (EYE[1] - BG[1]) * eyeFrac;
+        b = BG[2] + (FILL[2] - BG[2]) * bodyFrac + (EYE[2] - BG[2]) * eyeFrac;
       }
 
       const i = (y * size + x) * 4;
-      data[i] = r;
-      data[i + 1] = g;
-      data[i + 2] = b;
-      data[i + 3] = Math.round(a * 255);
+      data[i] = Math.round(r);
+      data[i + 1] = Math.round(g);
+      data[i + 2] = Math.round(b);
+      data[i + 3] = Math.round(bgA * 255);
     }
   }
   return data; // RGBA8

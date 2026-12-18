@@ -29,22 +29,22 @@ function base(props: IconProps, children: ReactNode) {
 }
 
 /**
- * The Blackout mark: an aggressive low-poly dragon head in profile — a
- * jagged dorsal spine, a long sharp horn, a deep brow, and a single hanging
- * fang — a deliberate nod to Kali Linux's dragon without copying its
- * artwork. Flat angular facets match the app's geometric, no-gradient
- * visual language; the red eye is the one spot of color in an otherwise
- * monochrome mark. Uses fixed colors rather than currentColor so it stays
- * legible on both the sidebar and the app icon — this exact polygon is also
- * what scripts/generate-icon.mjs rasterizes.
+ * The Blackout mark: "Striking Wyrm" — a coiled serpent-dragon caught mid
+ * strike, head thrust forward with jaws open and interlocking fangs, swept
+ * horns, a saw-tooth dorsal spine, and a tail that coils into a spade-shaped
+ * barb (also reading as a cursor/exploit arrow). A deliberate nod to Kali
+ * Linux's dragon — the forward lean, the coil, all sharp angles, no rounded
+ * edges — without copying its artwork. Designed by an Opus design pass and
+ * rasterized with the identical polygons in scripts/generate-icon.mjs so
+ * the sidebar mark and the generated app icon match exactly.
  */
 export const IconLogo = ({ size = 18, ...rest }: SVGProps<SVGSVGElement> & { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...rest}>
     <polygon
-      points="2,17 0.3,13 3.5,11.5 2,8 5.5,7 7,3.5 9.5,0.3 12.5,7 15,5 19,6.8 23,10 19.5,12 21,16 18,13.5 16.5,16.5 12,18.5 6,21"
+      points="23.8,7.2 21.8,5.2 19.6,4.9 18.6,2.8 16.8,4.3 9,0.5 14.8,5.2 7.6,4 13,6.7 8.8,7.6 11.4,9.1 6.8,10.6 9.6,11.9 5.2,13.6 7.8,14.9 3.2,17.6 6,18.3 5.2,21.2 8.5,23.3 15,23.2 17.6,22.3 18.6,23.9 23.9,20.4 18.4,17 18.1,19.6 13.5,19.4 11,18.5 10.5,16.5 12,14.5 15,13.6 18,14.8 22.5,14.2 21.8,11.6 21,13 19.9,11.8 19.3,13 15.8,9.8 17.8,8.6 18.5,10.6 19.3,8.3 20.8,10.2 21.4,7.9"
       fill="#f4f4f5"
     />
-    <circle cx="13.8" cy="8.3" r="1" fill="#ef4444" />
+    <polygon points="17.6,5.9 20.6,7.1 18.4,7.3" fill="#ef4444" />
   </svg>
 );
 
