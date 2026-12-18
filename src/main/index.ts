@@ -17,6 +17,7 @@ import { LocalExecutionBackend } from "./exec/localExec.js";
 import { SshExecutionBackend } from "./exec/sshExec.js";
 import type { ExecutionBackend } from "./exec/types.js";
 import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
+import { listProjects, upsertProject, deleteProject } from "./projects.js";
 import { listSkills, readSkill, writeSkill } from "./skills/index.js";
 import { recommendModel } from "./modelAdvisor.js";
 import { probeHardware } from "./advisor/hardwareProbe.js";
@@ -132,6 +133,10 @@ ipcMain.handle(IPC.agentRespondApproval, (_e, requestId: string, approved: boole
 ipcMain.handle(IPC.targetsList, () => listTargets());
 ipcMain.handle(IPC.targetsUpsert, (_e, target) => upsertTarget(target));
 ipcMain.handle(IPC.targetsDelete, (_e, id: string) => deleteTarget(id));
+
+ipcMain.handle(IPC.projectsList, () => listProjects());
+ipcMain.handle(IPC.projectsUpsert, (_e, project) => upsertProject(project));
+ipcMain.handle(IPC.projectsDelete, (_e, id: string) => deleteProject(id));
 
 ipcMain.handle(IPC.skillsList, () => listSkills());
 ipcMain.handle(IPC.skillsRead, (_e, id: string) => readSkill(id));

@@ -75,6 +75,17 @@ export interface Target {
   ssh?: TargetSshConfig;
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: number;
+  /** References into real entities elsewhere (Targets, Skills) -- a project
+   *  only groups and labels data that already exists, it never duplicates it. */
+  targetIds: string[];
+  skillIds: string[];
+}
+
 export interface Skill {
   id: string;
   name: string;

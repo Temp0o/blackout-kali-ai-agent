@@ -9,7 +9,7 @@ import {
   type AdvisorResultDTO,
   type PullModelResult,
 } from "../shared/ipc.js";
-import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord } from "../shared/types.js";
+import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord, Project } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
 import type { ModelRecommendation } from "../main/modelAdvisor.js";
 import type { ToolInstallStatus } from "../main/kaliTools.js";
@@ -43,6 +43,11 @@ const api = {
   upsertTarget: (t: Partial<Target> & { name: string; scope: string; notes: string }): Promise<Target> =>
     ipcRenderer.invoke(IPC.targetsUpsert, t),
   deleteTarget: (id: string): Promise<void> => ipcRenderer.invoke(IPC.targetsDelete, id),
+
+  listProjects: (): Promise<Project[]> => ipcRenderer.invoke(IPC.projectsList),
+  upsertProject: (p: Partial<Project> & { name: string; description: string; targetIds: string[]; skillIds: string[] }): Promise<Project> =>
+    ipcRenderer.invoke(IPC.projectsUpsert, p),
+  deleteProject: (id: string): Promise<void> => ipcRenderer.invoke(IPC.projectsDelete, id),
 
   listSkills: (): Promise<Skill[]> => ipcRenderer.invoke(IPC.skillsList),
   readSkill: (id: string): Promise<Skill | null> => ipcRenderer.invoke(IPC.skillsRead, id),

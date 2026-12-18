@@ -96,6 +96,10 @@ export const IPC = {
   targetsUpsert: "targets:upsert",
   targetsDelete: "targets:delete",
 
+  projectsList: "projects:list",
+  projectsUpsert: "projects:upsert",
+  projectsDelete: "projects:delete",
+
   skillsList: "skills:list",
   skillsRead: "skills:read",
   skillsWrite: "skills:write",
