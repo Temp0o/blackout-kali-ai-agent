@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { startNewConversation } from "../agentStore";
 import { ALL_TABS, type TabId } from "./Sidebar";
+import { IconPlus } from "./icons";
 
-/** Ctrl/Cmd+K quick-jump palette — real navigation only, no stubbed actions. */
+type Entry = { id: string; label: string; icon: (p: { size?: number }) => JSX.Element; run: () => void };
+
+/** Ctrl/Cmd+K quick-jump palette — real navigation plus a couple of real
+ *  actions (not stubbed), all run from this one list. */
 export function CommandPalette({ open, onClose, onNavigate }: { open: boolean; onClose: () => void; onNavigate: (t: TabId) => void }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -15,7 +20,20 @@ export function CommandPalette({ open, onClose, onNavigate }: { open: boolean; o
 
   if (!open) return null;
 
-  const filtered = ALL_TABS.filter((t) => t.label.toLowerCase().includes(query.toLowerCase()));
+  const actions: Entry[] = [
+    {
+      id: "new-conversation",
+      label: "New conversation",
+      icon: IconPlus,
+      run: () => {
+        startNewConversation();
+        onNavigate("chats");
+      },
+    },
+  ];
+  const pages: Entry[] = ALL_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon, run: () => onNavigate(t.id) }));
+  const entries = [...actions, ...pages];
+  const filtered = entries.filter((e) => e.label.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <div
@@ -54,21 +72,21 @@ export function CommandPalette({ open, onClose, onNavigate }: { open: boolean; o
             onKeyDown={(e) => {
               if (e.key === "Escape") onClose();
               if (e.key === "Enter" && filtered[0]) {
-                onNavigate(filtered[0].id);
+                filtered[0].run();
                 onClose();
               }
             }}
           />
         </div>
         <div style={{ maxHeight: 300, overflowY: "auto", padding: 6 }}>
-          {filtered.length === 0 && <div className="bo-empty" style={{ textAlign: "center" }}>No matching page.</div>}
+          {filtered.length === 0 && <div className="bo-empty" style={{ textAlign: "center" }}>No match.</div>}
           {filtered.map((t) => {
             const Icon = t.icon;
             return (
               <div
                 key={t.id}
                 onClick={() => {
-                  onNavigate(t.id);
+                  t.run();
                   onClose();
                 }}
                 style={{
