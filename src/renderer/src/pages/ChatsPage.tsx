@@ -232,7 +232,7 @@ export function ChatsPage() {
 
       {pendingQuestion && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
-          <div style={{ width: 420, background: "var(--bg-panel)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-modal)", padding: "var(--space-5)" }}>
+          <div style={{ width: 420, background: "var(--bg-panel)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-modal)", padding: "var(--space-5)", animation: "bo-pop 150ms var(--ease)" }}>
             <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13.5, color: "var(--text-0)" }}>The agent is asking</div>
             <div style={{ color: "var(--text-1)", fontSize: 13, marginBottom: 14 }}>{pendingQuestion}</div>
             <input

@@ -100,7 +100,7 @@ export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded
         <div style={{ padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 8, overflowY: "auto", maxHeight: "calc(100% - 42px)" }}>
           {steps.length === 0 && <div className="bo-empty">No agent activity yet.</div>}
           {steps.map((s, i) => (
-            <div key={i} className="bo-card" style={{ fontSize: 12, color: colorFor(s.kind), padding: "8px 10px" }}>
+            <div key={i} className="bo-card" style={{ fontSize: 12, color: colorFor(s.kind), padding: "8px 10px", animation: "bo-view-fade 160ms var(--ease)" }}>
               <div style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
                 <span style={{ marginTop: 1, flexShrink: 0 }}>{iconFor(s.kind)}</span>
                 <span style={{ color: s.kind === "error" || s.kind === "approval-request" ? colorFor(s.kind) : "var(--text-0)" }}>{s.summary}</span>

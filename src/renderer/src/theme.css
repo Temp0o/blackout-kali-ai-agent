@@ -236,6 +236,24 @@ button {
   margin-top: var(--space-2);
 }
 
+/* A <button class="bo-card"> (a clickable tool/skill/project card) gets a
+   subtle lift + border brighten on hover instead of a static block. */
+button.bo-card {
+  width: 100%;
+  transition:
+    border-color 120ms var(--ease),
+    transform 120ms var(--ease),
+    background 120ms var(--ease);
+}
+button.bo-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+button.bo-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
 .bo-input {
   width: 100%;
 }
@@ -264,11 +282,19 @@ button {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background 120ms var(--ease),
+    border-color 120ms var(--ease),
+    transform 80ms var(--ease);
 }
 
 .bo-btn:hover {
   background: var(--bg-hover);
   border-color: var(--border-strong);
+}
+
+.bo-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .bo-btn:disabled {
@@ -488,6 +514,28 @@ button {
   border: none;
   border-top: 1px solid var(--border);
   margin: var(--space-4) 0;
+}
+
+/* A loading placeholder bar, for the moment between mount and the first
+   real IPC response -- replaces a static "Loading..." string with motion
+   that reads as "working," not "stuck." */
+@keyframes bo-shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.bo-skeleton {
+  display: inline-block;
+  height: 0.9em;
+  width: 100%;
+  max-width: 140px;
+  border-radius: var(--radius-badge);
+  background: var(--bg-active);
+  animation: bo-shimmer 1.3s ease-in-out infinite;
 }
 
 /* Progress/usage bar — only ever fed from a real measured value. */

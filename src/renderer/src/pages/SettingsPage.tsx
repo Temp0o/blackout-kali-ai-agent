@@ -295,9 +295,11 @@ export function SettingsPage() {
         ) : infoError ? (
           <span style={{ color: "var(--danger)", fontSize: 12.5 }}>Couldn't load system info: {infoError}</span>
         ) : (
-          <span className="bo-empty" style={{ padding: 0 }}>
-            Loading system info…
-          </span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span className="bo-skeleton" />
+            <span className="bo-skeleton" style={{ maxWidth: 200 }} />
+            <span className="bo-skeleton" style={{ maxWidth: 120 }} />
+          </div>
         )}
       </div>
     </div>

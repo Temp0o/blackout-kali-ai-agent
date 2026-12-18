@@ -12,6 +12,7 @@ import { IconActivity, IconShield, IconSkill, IconTarget, IconTool } from "../co
  */
 export function DashboardPage() {
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [infoLoaded, setInfoLoaded] = useState(false);
   const [requireApproval, setRequireApproval] = useState<boolean | null>(null);
   const [providerLabel, setProviderLabel] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
@@ -23,7 +24,11 @@ export function DashboardPage() {
   const [steps] = useState<AgentStepEvent[]>(agentStore.steps);
 
   useEffect(() => {
-    window.blackout?.getSystemInfo().then(setInfo).catch(() => setInfo(null));
+    window.blackout
+      ?.getSystemInfo()
+      .then(setInfo)
+      .catch(() => setInfo(null))
+      .finally(() => setInfoLoaded(true));
     window.blackout
       ?.getSettings()
       .then((s) => {
@@ -54,12 +59,22 @@ export function DashboardPage() {
         <Kpi icon={<IconTarget size={14} />} label="Targets" value={String(targets.length)} sub={`${sshTargets} with SSH configured`} />
         <Kpi icon={<IconTool size={14} />} label="Tools indexed" value={String(tools.length)} sub={`${categories.length} categories`} />
         <Kpi icon={<IconSkill size={14} />} label="Skills" value={String(skills.length)} sub={skills.length ? "Reusable playbooks" : "None yet"} />
-        <Kpi
-          icon={<IconShield size={14} />}
-          label="Approval mode"
-          value={requireApproval === null ? "…" : requireApproval ? "Required" : "Auto-run"}
-          sub={requireApproval === null ? "Loading" : requireApproval ? "Per-command gate on" : "Unattended"}
-        />
+        {requireApproval === null ? (
+          <div className="bo-section" style={{ marginBottom: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, color: "var(--text-2)", marginBottom: 10 }}>
+              <IconShield size={14} />
+              <span style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Approval mode</span>
+            </div>
+            <span className="bo-skeleton" style={{ height: "1.4em", maxWidth: 80 }} />
+          </div>
+        ) : (
+          <Kpi
+            icon={<IconShield size={14} />}
+            label="Approval mode"
+            value={requireApproval ? "Required" : "Auto-run"}
+            sub={requireApproval ? "Per-command gate on" : "Unattended"}
+          />
+        )}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 12 }}>
@@ -72,10 +87,16 @@ export function DashboardPage() {
               <SpecRow label="Memory" value={`${info.totalMemGB} GB RAM`} />
               {info.gpu && <SpecRow label="GPU" value={info.gpu} />}
             </div>
-          ) : (
+          ) : infoLoaded ? (
             <span className="bo-empty" style={{ padding: 0 }}>
-              Loading system info…
+              System info unavailable.
             </span>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span className="bo-skeleton" />
+              <span className="bo-skeleton" style={{ maxWidth: 180 }} />
+              <span className="bo-skeleton" style={{ maxWidth: 100 }} />
+            </div>
           )}
         </div>
 
