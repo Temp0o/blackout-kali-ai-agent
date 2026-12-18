@@ -83,6 +83,7 @@ export const IPC = {
   getSettings: "settings:get",
   setProviderConfig: "settings:set-provider",
   setRequireApproval: "settings:set-require-approval",
+  setWifiInterface: "settings:set-wifi-interface",
   listBackendModels: "model:list",
 
   ragSearch: "rag:search",
@@ -111,6 +112,7 @@ export const IPC = {
   installTools: "kali:install-tools",
   updateAllTools: "kali:update-all",
   listWifiAdapters: "wifi:list-adapters",
+  setMonitorMode: "wifi:set-monitor-mode",
 
   runRawCommand: "exec:run-raw-command",
 

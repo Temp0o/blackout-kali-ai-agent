@@ -24,6 +24,8 @@ const api = {
     ipcRenderer.invoke(IPC.setProviderConfig, config),
   setRequireApproval: (requireApproval: boolean): Promise<AppSettings> =>
     ipcRenderer.invoke(IPC.setRequireApproval, requireApproval),
+  setWifiInterface: (wifiInterface: string | undefined): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC.setWifiInterface, wifiInterface),
   listBackendModels: (): Promise<string[]> => ipcRenderer.invoke(IPC.listBackendModels),
 
   ragSearch: (query: string): Promise<ToolRecord[]> => ipcRenderer.invoke(IPC.ragSearch, query),
@@ -61,6 +63,7 @@ const api = {
   installTools: (packageNames: string[]): Promise<string> => ipcRenderer.invoke(IPC.installTools, packageNames),
   updateAllTools: (): Promise<string> => ipcRenderer.invoke(IPC.updateAllTools),
   listWifiAdapters: (): Promise<WifiAdapter[]> => ipcRenderer.invoke(IPC.listWifiAdapters),
+  setMonitorMode: (iface: string, enable: boolean): Promise<string> => ipcRenderer.invoke(IPC.setMonitorMode, iface, enable),
 
   runRawCommand: (command: string, targetId?: string): Promise<CommandResult> =>
     ipcRenderer.invoke(IPC.runRawCommand, command, targetId),

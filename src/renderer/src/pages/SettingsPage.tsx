@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SystemInfo, ModelProviderConfig, ModelBackendKind, EmbeddingConfig, IndexBuildResultDTO, AdvisorResultDTO } from "../../../shared/ipc";
+import type { WifiAdapter } from "../../../main/wifiAdapters";
 
 const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: string }[] = [
   { kind: "ollama", label: "Ollama (local)", defaultUrl: "http://127.0.0.1:11434" },
@@ -22,6 +23,11 @@ export function SettingsPage() {
   const [pullStatus, setPullStatus] = useState<Record<string, string>>({});
   const [pullBusy, setPullBusy] = useState<string | null>(null);
   const [requireApproval, setRequireApprovalState] = useState(true);
+  const [wifiAdapters, setWifiAdapters] = useState<WifiAdapter[]>([]);
+  const [wifiAdaptersError, setWifiAdaptersError] = useState<string | null>(null);
+  const [wifiInterface, setWifiInterfaceState] = useState<string>("");
+  const [monitorBusy, setMonitorBusy] = useState(false);
+  const [monitorStatus, setMonitorStatus] = useState("");
 
   function refreshAdvisor() {
     window.blackout?.advisorRecommend().then(setAdvice).catch(() => setAdvice(null));
@@ -42,14 +48,46 @@ export function SettingsPage() {
         setProvider(s.provider);
         setEmbedding(s.embedding);
         setRequireApprovalState(s.requireApproval);
+        setWifiInterfaceState(s.wifiInterface ?? "");
       })
       .catch(() => {});
     refreshAdvisor();
+    refreshWifiAdapters();
   }, []);
+
+  function refreshWifiAdapters() {
+    window.blackout
+      ?.listWifiAdapters()
+      .then((adapters) => {
+        setWifiAdapters(adapters);
+        setWifiAdaptersError(null);
+      })
+      .catch((err) => setWifiAdaptersError(err instanceof Error ? err.message : String(err)));
+  }
 
   async function toggleRequireApproval(next: boolean) {
     setRequireApprovalState(next);
     await window.blackout?.setRequireApproval(next);
+  }
+
+  async function saveWifiInterface(iface: string) {
+    setWifiInterfaceState(iface);
+    await window.blackout?.setWifiInterface(iface || undefined);
+  }
+
+  async function toggleMonitorMode(enable: boolean) {
+    if (!wifiInterface) return;
+    setMonitorBusy(true);
+    setMonitorStatus(enable ? "Starting monitor mode…" : "Stopping monitor mode…");
+    try {
+      const output = await window.blackout.setMonitorMode(wifiInterface, enable);
+      setMonitorStatus(output || (enable ? "Monitor mode started." : "Monitor mode stopped."));
+      refreshWifiAdapters();
+    } catch (err) {
+      setMonitorStatus(`Failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setMonitorBusy(false);
+    }
   }
 
   async function pullModel(tag: string) {
@@ -131,6 +169,81 @@ export function SettingsPage() {
           </div>
         </span>
       </label>
+
+      <div className="bo-section">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <span className="bo-label" style={{ marginBottom: 0 }}>
+            Wireless adapter
+          </span>
+          <button onClick={refreshWifiAdapters} className="bo-btn" style={{ fontSize: 11.5, padding: "5px 10px" }}>
+            Rescan
+          </button>
+        </div>
+        <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 12 }}>
+          Most Wi-Fi tools (the aircrack-ng suite, hcxdumptool, reaver, and similar) need one specific
+          monitor-mode-capable interface — pick which detected interface to use below, so the agent and
+          Terminal don't have to guess. This reads real interfaces via <code className="bo-mono">iw dev</code>{" "}
+          on the current execution backend — plug in your adapter (e.g. a TP-Link Archer T2U/T3U or similar
+          chipset that supports monitor mode) and rescan.
+        </div>
+
+        {wifiAdaptersError ? (
+          <div className="bo-empty" style={{ padding: 0, color: "var(--danger)" }}>
+            Couldn't list adapters: {wifiAdaptersError}
+          </div>
+        ) : wifiAdapters.length === 0 ? (
+          <div className="bo-empty" style={{ padding: 0 }}>
+            No wireless interfaces detected. This only works on a Linux execution backend with{" "}
+            <code className="bo-mono">iw</code> installed (Kali, local or over SSH) — not on Windows directly.
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {wifiAdapters.map((a) => {
+              const isSelected = a.iface === wifiInterface;
+              const isMonitor = a.mode.toLowerCase().includes("monitor");
+              return (
+                <div
+                  key={a.iface}
+                  className="bo-card"
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderColor: isSelected ? "var(--accent)" : undefined }}
+                >
+                  <div>
+                    <div className="bo-mono" style={{ fontSize: 12.5, color: "var(--text-0)", fontWeight: 600 }}>
+                      {a.iface}
+                    </div>
+                    <span className={`bo-badge ${isMonitor ? "bo-badge-ok" : ""}`} style={{ marginTop: 4 }}>
+                      {a.mode}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    {isSelected ? (
+                      <button
+                        onClick={() => toggleMonitorMode(!isMonitor)}
+                        disabled={monitorBusy}
+                        className="bo-btn"
+                        style={{ fontSize: 11.5 }}
+                      >
+                        {isMonitor ? "Stop monitor mode" : "Start monitor mode"}
+                      </button>
+                    ) : (
+                      <button onClick={() => saveWifiInterface(a.iface)} className="bo-btn bo-btn-primary" style={{ fontSize: 11.5 }}>
+                        Use this adapter
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {monitorStatus && <div style={{ fontSize: 11.5, color: "var(--text-2)", marginTop: 10 }}>{monitorStatus}</div>}
+        {wifiInterface && (
+          <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 10 }}>
+            Note: starting monitor mode via airmon-ng often renames the interface (e.g. "wlan0" becomes
+            "wlan0mon") — rescan and pick the new name afterward if that happens.
+          </div>
+        )}
+      </div>
 
       {provider && (
         <div className="bo-section">

@@ -31,13 +31,18 @@ function requestApproval(runId: string, summary: string, emit: (e: Omit<AgentSte
   return new Promise<boolean>((resolve) => pendingApprovals.set(requestId, resolve));
 }
 
-function systemPrompt(tools: AgentTool[]): string {
+function systemPrompt(tools: AgentTool[], wifiInterface?: string): string {
   const toolList = tools.map((t) => `- ${t.name}: ${t.description}`).join("\n");
+  const wifiNote = wifiInterface
+    ? `\n\nThe user has a wireless adapter configured for monitor-mode/injection work: interface \
+"${wifiInterface}". Use this exact interface name for any Wi-Fi tool that needs one (aircrack-ng \
+suite, hcxdumptool, reaver, etc.) instead of guessing one or asking the user which interface to use.`
+    : "";
   return `You are Blackout, an agent that helps a penetration tester work through \
 authorized security-assessment tasks using the Kali Linux toolset, via chat and tool use.
 
 Available tools:
-${toolList}
+${toolList}${wifiNote}
 
 To use a tool, respond with EXACTLY one line of the form:
 ACTION: <tool_name> <args>
@@ -89,6 +94,9 @@ export interface RunAgentOptions {
   onStep?: (event: AgentStepEvent) => void;
   /** Gate execute_command behind a human approval step (default true — §6). */
   requireApproval?: boolean;
+  /** The configured wireless interface (Settings page), surfaced in the
+   *  system prompt so the model doesn't have to guess or ask for it. */
+  wifiInterface?: string;
 }
 
 /**
@@ -100,7 +108,7 @@ export interface RunAgentOptions {
 export async function runAgent(opts: RunAgentOptions): Promise<string> {
   const tools = opts.tools ?? defaultTools;
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
-  const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(tools) }, ...opts.history];
+  const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(tools, opts.wifiInterface) }, ...opts.history];
 
   // Fail-loop detector: MAX_STEPS alone treats a genuinely stuck run (same
   // action, same error, over and over) the same as a long-but-productive

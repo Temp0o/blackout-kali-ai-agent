@@ -23,7 +23,7 @@ import { recommendModel } from "./modelAdvisor.js";
 import { probeHardware } from "./advisor/hardwareProbe.js";
 import { recommend } from "./advisor/recommend.js";
 import { scanInstalledTools, installTools, updateAllTools } from "./kaliTools.js";
-import { listWifiAdapters } from "./wifiAdapters.js";
+import { listWifiAdapters, setMonitorMode } from "./wifiAdapters.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -102,6 +102,13 @@ ipcMain.handle(IPC.setRequireApproval, async (_e, requireApproval: boolean) => {
   return settings;
 });
 
+ipcMain.handle(IPC.setWifiInterface, async (_e, wifiInterface: string | undefined) => {
+  const settings = await readSettings();
+  settings.wifiInterface = wifiInterface;
+  await writeSettings(settings);
+  return settings;
+});
+
 ipcMain.handle(IPC.listBackendModels, async () => {
   const settings = await readSettings();
   const provider = createProvider(settings.provider);
@@ -124,6 +131,7 @@ ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId
     model,
     exec,
     requireApproval: settings.requireApproval,
+    wifiInterface: settings.wifiInterface,
     onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
   });
 });
@@ -216,6 +224,7 @@ ipcMain.handle(IPC.scanTools, () => scanInstalledTools(execBackend));
 ipcMain.handle(IPC.installTools, (_e, packageNames: string[]) => installTools(execBackend, packageNames));
 ipcMain.handle(IPC.updateAllTools, () => updateAllTools(execBackend));
 ipcMain.handle(IPC.listWifiAdapters, () => listWifiAdapters(execBackend));
+ipcMain.handle(IPC.setMonitorMode, (_e, iface: string, enable: boolean) => setMonitorMode(execBackend, iface, enable));
 
 ipcMain.handle(IPC.runRawCommand, async (_e, command: string, targetId?: string) => {
   const exec = await resolveExecBackend(targetId);

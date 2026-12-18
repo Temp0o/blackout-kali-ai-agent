@@ -11,6 +11,11 @@ export interface AppSettings {
   embedding: EmbeddingConfig;
   /** §6: pause before every execute_command for a human approve/deny step. Default true. */
   requireApproval: boolean;
+  /** The wireless interface (e.g. "wlan0", "wlan1mon") the agent and Terminal
+   *  should use for Wi-Fi tooling -- aircrack-ng/hcxdumptool/etc. all need
+   *  one specific interface, and most machines have more than one, so this
+   *  is never guessed. Unset until the user picks one on the Settings page. */
+  wifiInterface?: string;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
