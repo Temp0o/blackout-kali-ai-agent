@@ -11,7 +11,9 @@ import { IconActivity, IconAlert, IconCheck, IconChevronLeft, IconChevronRight, 
  */
 export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const [seenCount, setSeenCount] = useState(0);
   const { steps } = useSyncExternalStore(subscribe, getState);
+  const unseen = expanded ? 0 : Math.max(0, steps.length - seenCount);
 
   useEffect(() => {
     return window.blackout?.onAgentStep((event) => {
@@ -19,6 +21,13 @@ export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded
       if (event.kind === "approval-request") setExpanded(true);
     });
   }, []);
+
+  function toggle() {
+    setExpanded((e) => {
+      if (e) setSeenCount(steps.length); // collapsing: whatever's shown now is "seen"
+      return !e;
+    });
+  }
 
   const iconFor = (kind: AgentStepEvent["kind"]) => {
     switch (kind) {
@@ -64,7 +73,7 @@ export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded
       }}
     >
       <button
-        onClick={() => setExpanded((e) => !e)}
+        onClick={toggle}
         style={{
           width: "100%",
           display: "flex",
@@ -82,10 +91,33 @@ export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded
           letterSpacing: 0.06,
           textTransform: "uppercase",
           whiteSpace: "nowrap",
+          position: "relative",
         }}
       >
         {expanded ? <IconChevronRight size={13} /> : <IconChevronLeft size={13} />}
         {expanded && "Agent activity"}
+        {unseen > 0 && (
+          <span
+            style={{
+              position: "absolute",
+              top: 6,
+              right: 4,
+              minWidth: 15,
+              height: 15,
+              padding: "0 3px",
+              borderRadius: 999,
+              background: "var(--accent)",
+              color: "#1a1206",
+              fontSize: 9.5,
+              fontWeight: 700,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {unseen > 9 ? "9+" : unseen}
+          </span>
+        )}
       </button>
       {expanded && (
         <div style={{ padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 8, overflowY: "auto", maxHeight: "calc(100% - 42px)" }}>
