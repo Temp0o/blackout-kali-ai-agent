@@ -17,30 +17,29 @@ type Tab = {
   id: TabId;
   label: string;
   icon: (p: { size?: number; style?: CSSProperties }) => JSX.Element;
-  shortcut: string;
 };
 
 const GROUPS: { label: string; tabs: Tab[] }[] = [
   {
     label: "Workspace",
     tabs: [
-      { id: "dashboard", label: "Dashboard", icon: IconDashboard, shortcut: "1" },
-      { id: "chats", label: "Chat", icon: IconChat, shortcut: "2" },
-      { id: "projects", label: "Projects", icon: IconFolder, shortcut: "3" },
-      { id: "targets", label: "Targets", icon: IconTarget, shortcut: "4" },
+      { id: "dashboard", label: "Dashboard", icon: IconDashboard },
+      { id: "chats", label: "Chat", icon: IconChat },
+      { id: "projects", label: "Projects", icon: IconFolder },
+      { id: "targets", label: "Targets", icon: IconTarget },
     ],
   },
   {
     label: "Capabilities",
     tabs: [
-      { id: "tools", label: "Tools", icon: IconTool, shortcut: "5" },
-      { id: "skills", label: "Skills", icon: IconSkill, shortcut: "6" },
-      { id: "terminal", label: "Terminal", icon: IconTerminal, shortcut: "7" },
+      { id: "tools", label: "Tools", icon: IconTool },
+      { id: "skills", label: "Skills", icon: IconSkill },
+      { id: "terminal", label: "Terminal", icon: IconTerminal },
     ],
   },
   {
     label: "System",
-    tabs: [{ id: "settings", label: "Settings", icon: IconSettings, shortcut: "8" }],
+    tabs: [{ id: "settings", label: "Settings", icon: IconSettings }],
   },
 ];
 
@@ -100,8 +99,7 @@ export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: Tab
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
+                    gap: 9,
                     width: "100%",
                     padding: "7px 10px",
                     marginBottom: 2,
@@ -121,11 +119,8 @@ export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: Tab
                     if (!isActive) e.currentTarget.style.background = "transparent";
                   }}
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
-                    <Icon size={15} style={{ color: isActive ? "var(--accent)" : undefined, flexShrink: 0 }} />
-                    {t.label}
-                  </span>
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--text-3)" }}>{t.shortcut}</span>
+                  <Icon size={15} style={{ color: isActive ? "var(--accent)" : undefined, flexShrink: 0 }} />
+                  {t.label}
                 </button>
               );
             })}

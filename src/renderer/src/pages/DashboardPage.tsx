@@ -77,37 +77,35 @@ export function DashboardPage() {
         )}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 12 }}>
-        <div className="bo-section" style={{ marginBottom: 0 }}>
-          <span className="bo-label">System</span>
-          {info ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12.5 }}>
-              <SpecRow label="Platform" value={`${info.platform}${info.isKali ? " (Kali)" : ""} · ${info.arch}`} />
-              <SpecRow label="CPU" value={`${info.cpuModel} · ${info.cpuCores} cores`} />
-              <SpecRow label="Memory" value={`${info.totalMemGB} GB RAM`} />
-              {info.gpu && <SpecRow label="GPU" value={info.gpu} />}
-            </div>
-          ) : infoLoaded ? (
-            <span className="bo-empty" style={{ padding: 0 }}>
-              System info unavailable.
-            </span>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <span className="bo-skeleton" />
-              <span className="bo-skeleton" style={{ maxWidth: 180 }} />
-              <span className="bo-skeleton" style={{ maxWidth: 100 }} />
-            </div>
-          )}
+      <div className="bo-section" style={{ marginBottom: 10 }}>
+        <span className="bo-label">Runtime status</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <StatusRow label="Model backend" ok={!!providerLabel} value={providerLabel ? `${providerLabel}${selectedModel ? ` · ${selectedModel}` : " · no model selected"}` : "Not configured"} />
+          <StatusRow label="Embedding model" ok={!!embeddingModel} value={embeddingModel ?? "Not configured"} />
+          <StatusRow label="Command approval" ok={requireApproval === true} value={requireApproval === null ? "Loading…" : requireApproval ? "Required before execution" : "Auto-run"} />
         </div>
+      </div>
 
-        <div className="bo-section" style={{ marginBottom: 0 }}>
-          <span className="bo-label">Runtime status</span>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <StatusRow label="Model backend" ok={!!providerLabel} value={providerLabel ? `${providerLabel}${selectedModel ? ` · ${selectedModel}` : " · no model selected"}` : "Not configured"} />
-            <StatusRow label="Embedding model" ok={!!embeddingModel} value={embeddingModel ?? "Not configured"} />
-            <StatusRow label="Command approval" ok={requireApproval === true} value={requireApproval === null ? "Loading…" : requireApproval ? "Required before execution" : "Auto-run"} />
-          </div>
-        </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 2px", marginBottom: 12, fontSize: 11, color: "var(--text-3)", flexWrap: "wrap" }}>
+        {info ? (
+          <>
+            <span>{info.platform}{info.isKali ? " (Kali)" : ""} · {info.arch}</span>
+            <span>·</span>
+            <span>{info.cpuModel} ({info.cpuCores} cores)</span>
+            <span>·</span>
+            <span>{info.totalMemGB} GB RAM</span>
+            {info.gpu && (
+              <>
+                <span>·</span>
+                <span>{info.gpu}</span>
+              </>
+            )}
+          </>
+        ) : infoLoaded ? (
+          <span>System info unavailable.</span>
+        ) : (
+          <span className="bo-skeleton" style={{ height: "1em", maxWidth: 260 }} />
+        )}
       </div>
 
       <div className="bo-section" style={{ marginBottom: 0 }}>
@@ -140,15 +138,6 @@ function Kpi({ icon, label, value, sub }: { icon: ReactNode; label: string; valu
       </div>
       <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text-0)" }}>{value}</div>
       <div style={{ fontSize: 11, color: "var(--text-2)", marginTop: 3, fontFamily: "var(--mono)" }}>{sub}</div>
-    </div>
-  );
-}
-
-function SpecRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-      <span style={{ color: "var(--text-2)" }}>{label}</span>
-      <span style={{ color: "var(--text-0)", fontFamily: "var(--mono)", fontSize: 12 }}>{value}</span>
     </div>
   );
 }

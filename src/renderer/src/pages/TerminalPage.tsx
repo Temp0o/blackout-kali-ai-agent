@@ -58,14 +58,14 @@ export function TerminalPage() {
             persistent shell state yet (a real PTY session is a planned follow-up).
           </p>
         </div>
-        <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          Target
-          <select value={targetId} onChange={(e) => setTargetId(e.target.value)} style={{ fontSize: 12, padding: "5px 8px" }}>
-            <option value="">Local host</option>
+        <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }} title="Where these commands actually run">
+          Run on
+          <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="bo-input" style={{ fontSize: 12, padding: "5px 8px", width: "auto" }}>
+            <option value="">This machine (local)</option>
             {targets.map((t) => (
               <option key={t.id} value={t.id} disabled={!t.ssh}>
-                {t.name}
-                {!t.ssh ? " (no SSH set)" : ""}
+                {t.name} (SSH)
+                {!t.ssh ? " — no SSH set" : ""}
               </option>
             ))}
           </select>

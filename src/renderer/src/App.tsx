@@ -43,7 +43,7 @@ export default function App() {
     <div style={{ display: "flex", height: "100%" }}>
       <Sidebar active={tab} onSelect={setTab} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <TopBar tab={tab} onOpenPalette={() => setPaletteOpen(true)} />
+        <TopBar tab={tab} onOpenPalette={() => setPaletteOpen(true)} onNavigate={setTab} />
         <div style={{ flex: 1, display: "flex", minWidth: 0, minHeight: 0 }}>
           <main style={{ flex: 1, minWidth: 0, overflow: "auto" }}>
             <Page />

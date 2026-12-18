@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { AgentStepEvent, ChatMessage, Target } from "../../../shared/types";
 import { agentStore, titleFor, type Conversation } from "../agentStore";
-import { IconChat, IconPlay } from "../components/icons";
+import { IconLogo, IconPlay } from "../components/icons";
+
+const STARTERS = [
+  { title: "Plan a recon sequence", desc: "Against an authorized target's scope" },
+  { title: "Explain a tool's output", desc: "Paste results, ask what they mean" },
+  { title: "Draft a finding note", desc: "Turn a result into a report-ready summary" },
+  { title: "Suggest next steps", desc: "Given what's been found so far" },
+];
 
 function newConversation(): Conversation {
   return { id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title: "New conversation", messages: [] };
@@ -145,14 +152,14 @@ export function ChatsPage() {
               Commands run against the selected target's execution backend — local host, or SSH to a remote Kali box.
             </p>
           </div>
-          <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            Target
+          <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }} title="Where the agent's commands actually run">
+            Run on
             <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="bo-input" style={{ fontSize: 12, padding: "5px 8px", width: "auto" }}>
-              <option value="">Local host</option>
+              <option value="">This machine (local)</option>
               {targets.map((t) => (
                 <option key={t.id} value={t.id} disabled={!t.ssh}>
-                  {t.name}
-                  {!t.ssh ? " (no SSH set)" : ""}
+                  {t.name} (SSH)
+                  {!t.ssh ? " — no SSH set" : ""}
                 </option>
               ))}
             </select>
@@ -161,17 +168,33 @@ export function ChatsPage() {
 
         <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
           {messages.length === 0 && (
-            <div className="bo-empty" style={{ textAlign: "center", margin: "auto", maxWidth: 420 }}>
-              <IconChat size={28} style={{ color: "var(--text-3)", marginBottom: 10 }} />
-              <div>No messages yet. Ask about a target, a task, or a specific tool.</div>
+            <div style={{ textAlign: "center", margin: "auto", maxWidth: 440 }}>
+              <IconLogo size={34} style={{ margin: "0 auto 14px", display: "block" }} />
+              <div style={{ fontSize: 16, fontWeight: 600, color: "var(--text-0)", marginBottom: 4 }}>Blackout</div>
+              <div style={{ fontSize: 12.5, color: "var(--text-2)", marginBottom: 20 }}>
+                Ask about a target, a task, or a specific tool to get started.
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, textAlign: "left" }}>
+                {STARTERS.map((s) => (
+                  <button
+                    key={s.title}
+                    onClick={() => setInput(s.title)}
+                    className="bo-card"
+                    style={{ cursor: "pointer", textAlign: "left" }}
+                  >
+                    <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-0)" }}>{s.title}</div>
+                    <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 2 }}>{s.desc}</div>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {messages.map((m, i) => (
-            <div key={i} style={{ display: "flex", gap: 10, maxWidth: 760 }}>
+            <div key={i} style={{ display: "flex", gap: 10, maxWidth: 760, animation: "bo-view-fade 160ms var(--ease)" }}>
               <div
                 style={{
-                  width: 24,
-                  height: 24,
+                  width: 26,
+                  height: 26,
                   borderRadius: "var(--radius-control)",
                   border: "1px solid var(--border)",
                   background: m.role === "user" ? "var(--bg-panel)" : "var(--bg-sidebar)",
@@ -184,19 +207,34 @@ export function ChatsPage() {
                   flexShrink: 0,
                 }}
               >
-                {m.role === "user" ? "OP" : "BO"}
+                {m.role === "user" ? "OP" : <IconLogo size={14} />}
               </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-0)", marginBottom: 4 }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-0)", marginBottom: 5 }}>
                   {m.role === "user" ? "Operator" : "Blackout"}
                 </div>
-                <div style={{ fontSize: 13, color: "var(--text-1)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{m.content}</div>
+                <div
+                  style={{
+                    fontSize: 13,
+                    color: "var(--text-1)",
+                    lineHeight: 1.6,
+                    whiteSpace: "pre-wrap",
+                    background: m.role === "user" ? "var(--bg-panel)" : "transparent",
+                    border: m.role === "user" ? "1px solid var(--border)" : "none",
+                    borderRadius: m.role === "user" ? "var(--radius-control)" : 0,
+                    padding: m.role === "user" ? "8px 12px" : 0,
+                  }}
+                >
+                  {m.content}
+                </div>
               </div>
             </div>
           ))}
           {busy && (
-            <div className="bo-empty" style={{ padding: 0 }}>
-              Working…
+            <div style={{ display: "flex", gap: 4, padding: "4px 0" }}>
+              <span className="bo-typing-dot" />
+              <span className="bo-typing-dot" style={{ animationDelay: "0.15s" }} />
+              <span className="bo-typing-dot" style={{ animationDelay: "0.3s" }} />
             </div>
           )}
         </div>

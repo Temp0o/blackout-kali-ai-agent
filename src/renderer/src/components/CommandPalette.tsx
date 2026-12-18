@@ -93,7 +93,6 @@ export function CommandPalette({ open, onClose, onNavigate }: { open: boolean; o
                   <Icon size={14} />
                   {t.label}
                 </span>
-                <span className="bo-kbd">{t.shortcut}</span>
               </div>
             );
           })}

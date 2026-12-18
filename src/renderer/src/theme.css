@@ -223,6 +223,11 @@ button {
   background: var(--bg-panel);
   padding: var(--space-4) 18px;
   margin-bottom: var(--space-3);
+  transition: border-color 120ms var(--ease);
+}
+
+.bo-section:focus-within {
+  border-color: var(--border-strong);
 }
 
 .bo-card {
@@ -536,6 +541,29 @@ button.bo-card:active {
   border-radius: var(--radius-badge);
   background: var(--bg-active);
   animation: bo-shimmer 1.3s ease-in-out infinite;
+}
+
+/* Three-dot "the agent is working" indicator, replacing a static "Working…"
+   string with something that visibly moves. */
+@keyframes bo-typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.bo-typing-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-2);
+  display: inline-block;
+  animation: bo-typing-bounce 1s ease-in-out infinite;
 }
 
 /* Progress/usage bar — only ever fed from a real measured value. */

@@ -125,6 +125,18 @@ export function ProjectsPage() {
         </div>
       </div>
 
+      <div className="bo-section" style={{ borderColor: "rgba(56,189,248,0.25)", background: "rgba(56,189,248,0.05)" }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <IconFolder size={15} style={{ color: "var(--accent)", flexShrink: 0, marginTop: 1 }} />
+          <div style={{ fontSize: 12, color: "var(--text-1)" }}>
+            <strong style={{ color: "var(--text-0)" }}>What a project is:</strong> a name and a folder, not a
+            new data type. Opening a project lets you tag which existing Targets and Skills belong to one
+            engagement, so you can find them together later — it doesn't track findings or run anything on
+            its own.
+          </div>
+        </div>
+      </div>
+
       <div className="bo-section">
         <span className="bo-label">New project</span>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
