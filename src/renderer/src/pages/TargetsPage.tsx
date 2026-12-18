@@ -6,6 +6,7 @@ export function TargetsPage() {
   const [targets, setTargets] = useState<Target[]>([]);
   const [name, setName] = useState("");
   const [scope, setScope] = useState("");
+  const [notes, setNotes] = useState("");
   const [sshFor, setSshFor] = useState<string | null>(null);
   const [sshHost, setSshHost] = useState("");
   const [sshPort, setSshPort] = useState("22");
@@ -20,9 +21,10 @@ export function TargetsPage() {
 
   async function add() {
     if (!name.trim()) return;
-    await window.blackout.upsertTarget({ name: name.trim(), scope: scope.trim(), notes: "" });
+    await window.blackout.upsertTarget({ name: name.trim(), scope: scope.trim(), notes: notes.trim() });
     setName("");
     setScope("");
+    setNotes("");
     refresh();
   }
 
@@ -56,26 +58,46 @@ export function TargetsPage() {
       <div className="bo-page-header">
         <h2 className="bo-page-title">Targets</h2>
         <p className="bo-page-subtitle" style={{ maxWidth: 560 }}>
-          Track in-scope hosts and networks for the current engagement. Add SSH details to run agent
-          commands against a target over SSH instead of the local host.
+          A target is a host or network you're authorized to test against this session. Add SSH details to
+          run agent commands against it over SSH instead of the local host.
         </p>
+      </div>
+
+      <div className="bo-section" style={{ borderColor: "rgba(16,185,129,0.28)", background: "rgba(16,185,129,0.05)" }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <IconServer size={15} style={{ color: "var(--ok)", flexShrink: 0, marginTop: 1 }} />
+          <div style={{ fontSize: 12, color: "var(--text-1)" }}>
+            <strong style={{ color: "var(--text-0)" }}>What counts as scope:</strong> an IP, a CIDR range
+            (e.g. <code className="bo-mono">10.0.0.0/24</code>), a hostname, or a Wi-Fi SSID you have
+            explicit written authorization to test. The agent only executes commands you approve — adding a
+            target here does not start any scan by itself.
+          </div>
+        </div>
       </div>
 
       <div className="bo-section">
         <span className="bo-label">Add a target</span>
-        <div style={{ display: "flex", gap: 8 }}>
-          <input className="bo-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (e.g. client-lab)" style={{ flex: 1 }} />
-          <input
-            className="bo-input"
-            value={scope}
-            onChange={(e) => setScope(e.target.value)}
-            placeholder="Scope (e.g. 10.0.0.0/24, SSID-X)"
-            style={{ flex: 1.4 }}
-          />
-          <button onClick={add} className="bo-btn bo-btn-primary">
-            <IconPlus size={14} />
-            Add
-          </button>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <label style={{ flex: "1 1 180px" }}>
+              <span style={{ fontSize: 11, color: "var(--text-2)", display: "block", marginBottom: 4 }}>Name</span>
+              <input className="bo-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. client-lab" />
+            </label>
+            <label style={{ flex: "1.4 1 240px" }}>
+              <span style={{ fontSize: 11, color: "var(--text-2)", display: "block", marginBottom: 4 }}>Scope</span>
+              <input className="bo-input" value={scope} onChange={(e) => setScope(e.target.value)} placeholder="e.g. 10.0.0.0/24 or SSID-X" />
+            </label>
+          </div>
+          <label>
+            <span style={{ fontSize: 11, color: "var(--text-2)", display: "block", marginBottom: 4 }}>Notes (optional)</span>
+            <input className="bo-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Authorization reference, engagement window, anything worth remembering" />
+          </label>
+          <div>
+            <button onClick={add} className="bo-btn bo-btn-primary">
+              <IconPlus size={14} />
+              Add target
+            </button>
+          </div>
         </div>
       </div>
 
@@ -98,6 +120,7 @@ export function TargetsPage() {
                     )}
                   </div>
                   <div style={{ color: "var(--text-1)", fontSize: 12, marginTop: 6 }}>Scope: {t.scope || "—"}</div>
+                  {t.notes && <div style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 2 }}>{t.notes}</div>}
                   {t.ssh && (
                     <div className="bo-mono" style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 2 }}>
                       {t.ssh.username}@{t.ssh.host}:{t.ssh.port ?? 22}
