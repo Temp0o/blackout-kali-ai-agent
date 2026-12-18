@@ -31,6 +31,7 @@ export function SkillsPage() {
     setStatus("Saving…");
     try {
       await window.blackout.writeSkill(selected.id, draft);
+      setSelected({ ...selected, instructions: draft });
       setStatus("Saved.");
       refresh();
     } catch (err) {
@@ -39,13 +40,19 @@ export function SkillsPage() {
   }
 
   if (selected) {
+    const dirty = draft !== selected.instructions;
     return (
       <div className="bo-page" style={{ maxWidth: 760, display: "flex", flexDirection: "column", height: "100%" }}>
         <button onClick={() => setSelected(null)} className="bo-btn bo-btn-ghost" style={{ padding: "4px 8px 4px 4px", marginBottom: 12, color: "var(--accent)", alignSelf: "flex-start" }}>
           <IconChevronLeft size={14} /> Back to Skills
         </button>
-        <h2 className="bo-page-title">{selected.name}</h2>
-        <p className="bo-page-subtitle" style={{ marginBottom: 14 }}>{selected.description || "No description."}</p>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 14 }}>
+          <div>
+            <h2 className="bo-page-title" style={{ marginBottom: 4 }}>{selected.name}</h2>
+            <p className="bo-page-subtitle">{selected.description || "No description."}</p>
+          </div>
+          {dirty && <span className="bo-badge bo-badge-warn">Unsaved changes</span>}
+        </div>
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -53,7 +60,7 @@ export function SkillsPage() {
           style={{ flex: 1, minHeight: 320, resize: "vertical", lineHeight: 1.6 }}
         />
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
-          <button onClick={save} className="bo-btn bo-btn-primary">
+          <button onClick={save} disabled={!dirty} className="bo-btn bo-btn-primary">
             Save
           </button>
           {status && <span style={{ fontSize: 12, color: "var(--text-2)" }}>{status}</span>}
