@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { useSyncExternalStore } from "react";
-import { getState, setActiveId, startNewConversation, subscribe } from "../agentStore";
+import { deleteConversation, getState, setActiveId, startNewConversation, subscribe } from "../agentStore";
 import {
   IconChat,
   IconDashboard,
@@ -12,6 +12,7 @@ import {
   IconTarget,
   IconTerminal,
   IconTool,
+  IconX,
 } from "./icons";
 
 export type TabId = "dashboard" | "chats" | "projects" | "tools" | "targets" | "skills" | "terminal" | "settings";
@@ -157,27 +158,15 @@ export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: Tab
                       {conversations.map((c) => {
                         const isActiveConv = active === "chats" && c.id === activeId;
                         return (
-                          <button
+                          <div
                             key={c.id}
-                            onClick={() => {
-                              setActiveId(c.id);
-                              onSelect("chats");
-                            }}
                             style={{
-                              display: "block",
-                              width: "100%",
-                              textAlign: "left",
-                              padding: "5px 8px",
+                              display: "flex",
+                              alignItems: "center",
                               borderRadius: "var(--radius-control)",
-                              border: "none",
                               background: isActiveConv ? "var(--bg-active)" : "transparent",
-                              color: isActiveConv ? "var(--text-0)" : "var(--text-2)",
-                              cursor: "pointer",
-                              fontSize: 11.5,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
                             }}
+                            className="bo-conv-row"
                             onMouseEnter={(e) => {
                               if (!isActiveConv) e.currentTarget.style.background = "var(--bg-hover)";
                             }}
@@ -185,8 +174,45 @@ export function Sidebar({ active, onSelect }: { active: TabId; onSelect: (t: Tab
                               if (!isActiveConv) e.currentTarget.style.background = "transparent";
                             }}
                           >
-                            {c.title}
-                          </button>
+                            <button
+                              onClick={() => {
+                                setActiveId(c.id);
+                                onSelect("chats");
+                              }}
+                              style={{
+                                flex: 1,
+                                minWidth: 0,
+                                textAlign: "left",
+                                padding: "5px 8px",
+                                border: "none",
+                                background: "transparent",
+                                color: isActiveConv ? "var(--text-0)" : "var(--text-2)",
+                                cursor: "pointer",
+                                fontSize: 11.5,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {c.title}
+                            </button>
+                            <button
+                              onClick={() => deleteConversation(c.id)}
+                              className="bo-conv-delete"
+                              title="Delete conversation"
+                              style={{
+                                flexShrink: 0,
+                                padding: "4px 6px 4px 2px",
+                                border: "none",
+                                background: "transparent",
+                                color: "var(--text-3)",
+                                cursor: "pointer",
+                                display: "flex",
+                              }}
+                            >
+                              <IconX size={10} />
+                            </button>
+                          </div>
                         );
                       })}
                     </div>

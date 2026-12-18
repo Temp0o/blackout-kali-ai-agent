@@ -4,6 +4,9 @@ export interface Conversation {
   id: string;
   title: string;
   messages: ChatMessage[];
+  /** When set, this conversation belongs to that project (see ProjectsPage) --
+   *  session-only tagging, same as the conversation itself. */
+  projectId?: string;
 }
 
 /**
@@ -66,11 +69,21 @@ export function newConversation(): Conversation {
   return { id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title: "New conversation", messages: [] };
 }
 
-export function startNewConversation(): string {
+export function startNewConversation(projectId?: string): string {
   const conv = newConversation();
+  if (projectId) conv.projectId = projectId;
   setConversations((prev) => [conv, ...prev]);
   setActiveId(conv.id);
   return conv.id;
+}
+
+export function deleteConversation(id: string): void {
+  setConversations((prev) => prev.filter((c) => c.id !== id));
+  if (state.activeId === id) setActiveId(null);
+}
+
+export function setConversationProject(id: string, projectId: string | undefined): void {
+  setConversations((prev) => prev.map((c) => (c.id === id ? { ...c, projectId } : c)));
 }
 
 export function titleFor(messages: ChatMessage[]): string {

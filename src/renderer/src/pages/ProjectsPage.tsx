@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Project, Skill, Target } from "../../../shared/types";
-import { IconFolder, IconPlus } from "../components/icons";
+import { getState, setActiveId, setConversationProject, startNewConversation, subscribe } from "../agentStore";
+import type { TabId } from "../components/Sidebar";
+import { IconChat, IconFolder, IconPlus, IconX } from "../components/icons";
 
 /**
- * A project groups real Targets and Skills under one name and description --
- * it does not invent findings, assessments, or any data the app doesn't
- * actually track. Backed by projects.json via IPC (src/main/projects.ts),
- * the same pattern as targets.json.
+ * A project groups real Targets, Skills, and chat conversations under one
+ * name and description -- it does not invent findings, assessments, or any
+ * data the app doesn't actually track. Targets/Skills are backed by
+ * projects.json via IPC (src/main/projects.ts); conversation tagging is
+ * session-only, same as the conversations themselves (see agentStore.ts).
  */
-export function ProjectsPage() {
+export function ProjectsPage({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const { conversations } = useSyncExternalStore(subscribe, getState);
   const [projects, setProjects] = useState<Project[]>([]);
   const [targets, setTargets] = useState<Target[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
@@ -71,6 +75,71 @@ export function ProjectsPage() {
               Delete project
             </button>
           </div>
+        </div>
+
+        <div className="bo-section">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+            <span className="bo-label" style={{ marginBottom: 0 }}>
+              Conversations in this project
+            </span>
+            <button
+              onClick={() => {
+                startNewConversation(selected.id);
+                onNavigate("chats");
+              }}
+              className="bo-btn"
+              style={{ fontSize: 11.5, padding: "5px 10px" }}
+            >
+              <IconPlus size={12} />
+              New conversation
+            </button>
+          </div>
+          {conversations.filter((c) => c.projectId === selected.id).length === 0 ? (
+            <div className="bo-empty" style={{ padding: 0 }}>
+              No conversations tagged to this project yet.
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {conversations
+                .filter((c) => c.projectId === selected.id)
+                .map((c) => (
+                  <div key={c.id} className="bo-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px" }}>
+                    <button
+                      onClick={() => {
+                        setActiveId(c.id);
+                        onNavigate("chats");
+                      }}
+                      style={{ display: "flex", alignItems: "center", gap: 7, border: "none", background: "transparent", color: "var(--text-0)", cursor: "pointer", fontSize: 12.5, textAlign: "left", flex: 1, minWidth: 0 }}
+                    >
+                      <IconChat size={12} style={{ flexShrink: 0, color: "var(--text-3)" }} />
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.title}</span>
+                    </button>
+                    <button
+                      onClick={() => setConversationProject(c.id, undefined)}
+                      title="Remove from project"
+                      className="bo-btn bo-btn-ghost"
+                      style={{ padding: "3px 5px", fontSize: 11 }}
+                    >
+                      <IconX size={11} />
+                    </button>
+                  </div>
+                ))}
+            </div>
+          )}
+          {conversations.some((c) => c.projectId !== selected.id) && (
+            <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+              <span style={{ fontSize: 11, color: "var(--text-3)", display: "block", marginBottom: 6 }}>Add an existing conversation</span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {conversations
+                  .filter((c) => c.projectId !== selected.id)
+                  .map((c) => (
+                    <button key={c.id} onClick={() => setConversationProject(c.id, selected.id)} className="bo-pill" style={{ fontSize: 11 }}>
+                      {c.title}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bo-section">

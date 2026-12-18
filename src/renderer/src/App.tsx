@@ -12,10 +12,9 @@ import { TerminalPage } from "./pages/TerminalPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AgentActivityPanel } from "./components/AgentActivityPanel";
 
-const PAGES: Record<TabId, () => JSX.Element> = {
+const PAGES: Partial<Record<TabId, () => JSX.Element>> = {
   dashboard: DashboardPage,
   chats: ChatsPage,
-  projects: ProjectsPage,
   tools: ToolsPage,
   targets: TargetsPage,
   skills: SkillsPage,
@@ -46,7 +45,7 @@ export default function App() {
         <TopBar tab={tab} onOpenPalette={() => setPaletteOpen(true)} onNavigate={setTab} />
         <div style={{ flex: 1, display: "flex", minWidth: 0, minHeight: 0 }}>
           <main style={{ flex: 1, minWidth: 0, overflow: "auto" }}>
-            <Page />
+            {tab === "projects" ? <ProjectsPage onNavigate={setTab} /> : Page && <Page />}
           </main>
           <AgentActivityPanel defaultExpanded={tab === "chats"} />
         </div>

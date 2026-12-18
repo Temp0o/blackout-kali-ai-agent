@@ -680,3 +680,16 @@ button.bo-card:active {
   border-bottom-color: var(--accent);
   font-weight: 500;
 }
+
+/* Conversation row in the sidebar: its delete button stays invisible
+   until the row is hovered, so the list doesn't show a column of X's. */
+.bo-conv-row .bo-conv-delete {
+  opacity: 0;
+  transition: opacity 120ms var(--ease), color 120ms var(--ease);
+}
+.bo-conv-row:hover .bo-conv-delete {
+  opacity: 1;
+}
+.bo-conv-row .bo-conv-delete:hover {
+  color: var(--danger);
+}
