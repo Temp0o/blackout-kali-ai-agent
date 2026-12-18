@@ -28,6 +28,7 @@ export function SettingsPage() {
   const [wifiInterface, setWifiInterfaceState] = useState<string>("");
   const [monitorBusy, setMonitorBusy] = useState(false);
   const [monitorStatus, setMonitorStatus] = useState("");
+  const [tab, setTab] = useState<"general" | "model" | "system">("general");
 
   function refreshAdvisor() {
     window.blackout?.advisorRecommend().then(setAdvice).catch(() => setAdvice(null));
@@ -159,6 +160,20 @@ export function SettingsPage() {
         <p className="bo-page-subtitle">Pick a model backend and switch models any time — no restart required.</p>
       </div>
 
+      <div className="bo-tab-bar">
+        <button onClick={() => setTab("general")} className={`bo-tab-btn ${tab === "general" ? "bo-tab-active" : ""}`}>
+          General
+        </button>
+        <button onClick={() => setTab("model")} className={`bo-tab-btn ${tab === "model" ? "bo-tab-active" : ""}`}>
+          Model & RAG
+        </button>
+        <button onClick={() => setTab("system")} className={`bo-tab-btn ${tab === "system" ? "bo-tab-active" : ""}`}>
+          System info
+        </button>
+      </div>
+
+      {tab === "general" && (
+      <>
       <label className="bo-section" style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
         <input type="checkbox" checked={requireApproval} onChange={(e) => toggleRequireApproval(e.target.checked)} style={{ marginTop: 2 }} />
         <span>
@@ -244,7 +259,11 @@ export function SettingsPage() {
           </div>
         )}
       </div>
+      </>
+      )}
 
+      {tab === "model" && (
+      <>
       {provider && (
         <div className="bo-section">
           <span className="bo-label">Model backend</span>
@@ -398,7 +417,10 @@ export function SettingsPage() {
           })}
         </div>
       )}
+      </>
+      )}
 
+      {tab === "system" && (
       <div className="bo-section" style={{ marginBottom: 0 }}>
         <span className="bo-label">System info</span>
         {info ? (
@@ -415,6 +437,7 @@ export function SettingsPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
