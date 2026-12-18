@@ -29,21 +29,22 @@ function base(props: IconProps, children: ReactNode) {
 }
 
 /**
- * The Blackout mark: a low-poly dragon head in profile (horn, brow, open
- * jaw with a single fang) — a nod to Kali Linux's dragon without copying
- * its artwork, built from flat angular facets to match the app's geometric,
- * no-gradient visual language. The accent-colored eye is the one spot of
- * color in an otherwise monochrome mark. Uses fixed colors rather than
- * currentColor so it stays legible on both the sidebar and the app icon —
- * this exact polygon is also what scripts/generate-icon.mjs rasterizes.
+ * The Blackout mark: an aggressive low-poly dragon head in profile — a
+ * jagged dorsal spine, a long sharp horn, a deep brow, and a single hanging
+ * fang — a deliberate nod to Kali Linux's dragon without copying its
+ * artwork. Flat angular facets match the app's geometric, no-gradient
+ * visual language; the red eye is the one spot of color in an otherwise
+ * monochrome mark. Uses fixed colors rather than currentColor so it stays
+ * legible on both the sidebar and the app icon — this exact polygon is also
+ * what scripts/generate-icon.mjs rasterizes.
  */
 export const IconLogo = ({ size = 18, ...rest }: SVGProps<SVGSVGElement> & { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...rest}>
     <polygon
-      points="3,15 4,9 8,4 10,0.8 12.5,6.5 15,5.3 19,7 23,10.5 20.5,13 17.3,11.6 17,14.2 15.6,12.6 15,15.5 11,17.5 6,20"
+      points="2,17 0.3,13 3.5,11.5 2,8 5.5,7 7,3.5 9.5,0.3 12.5,7 15,5 19,6.8 23,10 19.5,12 21,16 18,13.5 16.5,16.5 12,18.5 6,21"
       fill="#f4f4f5"
     />
-    <circle cx="13.6" cy="8.6" r="1.05" fill="#38bdf8" />
+    <circle cx="13.8" cy="8.3" r="1" fill="#ef4444" />
   </svg>
 );
 

@@ -1,37 +1,40 @@
 // Generates the app icon as flat, pre-rasterized geometry (no image-library
-// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept: a
-// low-poly dragon head in profile (horn, brow, open jaw with a fang) — a
-// nod to Kali Linux's dragon without copying its artwork, built from flat
-// angular facets to match the app's geometric visual language. Matches the
-// in-app sidebar mark exactly (IconLogo in src/renderer/src/components/icons.tsx);
-// the polygon and eye coordinates below are identical to that component's,
-// in the same 24-unit viewBox.
+// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept: an
+// aggressive low-poly dragon head in profile — jagged dorsal spine, a long
+// sharp horn, a deep brow, a single hanging fang — a nod to Kali Linux's
+// dragon without copying its artwork, built from flat angular facets to
+// match the app's geometric visual language. Matches the in-app sidebar
+// mark exactly (IconLogo in src/renderer/src/components/icons.tsx); the
+// polygon and eye coordinates below are identical to that component's, in
+// the same 24-unit viewBox.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
 const BG = [0x12, 0x12, 0x14]; // --bg-0
 const FILL = [0xf4, 0xf4, 0xf5]; // --text-0
-const EYE = [0x38, 0xbd, 0xf8]; // --accent
+const EYE = [0xef, 0x44, 0x44]; // --danger
 
 // Same polygon as IconLogo's <polygon points="...">, in 24x24 viewBox units.
 const DRAGON_HEAD = [
-  [3, 15],
-  [4, 9],
-  [8, 4],
-  [10, 0.8],
-  [12.5, 6.5],
-  [15, 5.3],
-  [19, 7],
-  [23, 10.5],
-  [20.5, 13],
-  [17.3, 11.6],
-  [17, 14.2],
-  [15.6, 12.6],
-  [15, 15.5],
-  [11, 17.5],
-  [6, 20],
+  [2, 17],
+  [0.3, 13],
+  [3.5, 11.5],
+  [2, 8],
+  [5.5, 7],
+  [7, 3.5],
+  [9.5, 0.3],
+  [12.5, 7],
+  [15, 5],
+  [19, 6.8],
+  [23, 10],
+  [19.5, 12],
+  [21, 16],
+  [18, 13.5],
+  [16.5, 16.5],
+  [12, 18.5],
+  [6, 21],
 ];
-const EYE_POS = { cx: 13.6, cy: 8.6, r: 1.05 };
+const EYE_POS = { cx: 13.8, cy: 8.3, r: 1 };
 
 function squircleAlpha(nx, ny, exp = 4.5) {
   // Superellipse: |x|^n + |y|^n <= 1. Returns 1 inside, 0 outside, with a
@@ -62,8 +65,8 @@ function renderIcon(size) {
   const u = size / 24; // 1 viewBox unit, in pixels
   // Center the 24x24 glyph's own bounding box (it isn't centered on (12,12))
   // inside the squircle rather than the raw viewBox coordinates.
-  const glyphCx = 13;
-  const glyphCy = 10.4;
+  const glyphCx = 11.65;
+  const glyphCy = 10.65;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
