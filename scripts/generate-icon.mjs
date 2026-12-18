@@ -1,14 +1,37 @@
 // Generates the app icon as flat, pre-rasterized geometry (no image-library
-// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept: a dark
-// squircle, a broken ring (an "eclipse" — the blackout mark, and also reads
-// as a radar/scan sweep with a gap), and an off-center accent dot standing
-// in for a located target. Matches the in-app sidebar mark's geometry.
+// dependency — just zlib + hand-rolled PNG/ICO encoding). Concept: a
+// low-poly dragon head in profile (horn, brow, open jaw with a fang) — a
+// nod to Kali Linux's dragon without copying its artwork, built from flat
+// angular facets to match the app's geometric visual language. Matches the
+// in-app sidebar mark exactly (IconLogo in src/renderer/src/components/icons.tsx);
+// the polygon and eye coordinates below are identical to that component's,
+// in the same 24-unit viewBox.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
 const BG = [0x12, 0x12, 0x14]; // --bg-0
-const RING = [0x5b, 0x8d, 0xf0]; // --accent
-const DOT = [0x5b, 0x8d, 0xf0];
+const FILL = [0xf4, 0xf4, 0xf5]; // --text-0
+const EYE = [0x38, 0xbd, 0xf8]; // --accent
+
+// Same polygon as IconLogo's <polygon points="...">, in 24x24 viewBox units.
+const DRAGON_HEAD = [
+  [3, 15],
+  [4, 9],
+  [8, 4],
+  [10, 0.8],
+  [12.5, 6.5],
+  [15, 5.3],
+  [19, 7],
+  [23, 10.5],
+  [20.5, 13],
+  [17.3, 11.6],
+  [17, 14.2],
+  [15.6, 12.6],
+  [15, 15.5],
+  [11, 17.5],
+  [6, 20],
+];
+const EYE_POS = { cx: 13.6, cy: 8.6, r: 1.05 };
 
 function squircleAlpha(nx, ny, exp = 4.5) {
   // Superellipse: |x|^n + |y|^n <= 1. Returns 1 inside, 0 outside, with a
@@ -20,20 +43,27 @@ function squircleAlpha(nx, ny, exp = 4.5) {
   return (1 + edge - d) / (2 * edge);
 }
 
+function pointInPolygon(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    const intersect = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 function renderIcon(size) {
   const data = Buffer.alloc(size * size * 4);
   const cx = size / 2;
   const cy = size / 2;
   const R = size * 0.46; // squircle half-extent
-  const ringOuter = size * 0.335;
-  const ringInner = size * 0.335 - size * 0.072;
-  const dotR = size * 0.075;
-  const dotCx = cx + size * 0.145;
-  const dotCy = cy + size * 0.145;
-  // The ring has a gap (an arc opening), swept from -40deg to +40deg (in
-  // standard screen coords, 0 = +x axis, clockwise).
-  const gapStartDeg = -42;
-  const gapEndDeg = 42;
+  const u = size / 24; // 1 viewBox unit, in pixels
+  // Center the 24x24 glyph's own bounding box (it isn't centered on (12,12))
+  // inside the squircle rather than the raw viewBox coordinates.
+  const glyphCx = 13;
+  const glyphCy = 10.4;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -44,24 +74,19 @@ function renderIcon(size) {
       let r = BG[0], g = BG[1], b = BG[2], a = bgA;
 
       if (bgA > 0) {
-        const dx = x + 0.5 - cx;
-        const dy = y + 0.5 - cy;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist <= ringOuter && dist >= ringInner) {
-          let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-          const inGap = angle >= gapStartDeg && angle <= gapEndDeg;
-          if (!inGap) {
-            r = RING[0];
-            g = RING[1];
-            b = RING[2];
-          }
+        const px = (x + 0.5 - cx) / u + glyphCx;
+        const py = (y + 0.5 - cy) / u + glyphCy;
+        if (pointInPolygon(px, py, DRAGON_HEAD)) {
+          r = FILL[0];
+          g = FILL[1];
+          b = FILL[2];
         }
-        const ddx = x + 0.5 - dotCx;
-        const ddy = y + 0.5 - dotCy;
-        if (Math.sqrt(ddx * ddx + ddy * ddy) <= dotR) {
-          r = DOT[0];
-          g = DOT[1];
-          b = DOT[2];
+        const edx = px - EYE_POS.cx;
+        const edy = py - EYE_POS.cy;
+        if (Math.sqrt(edx * edx + edy * edy) <= EYE_POS.r) {
+          r = EYE[0];
+          g = EYE[1];
+          b = EYE[2];
         }
       }
 

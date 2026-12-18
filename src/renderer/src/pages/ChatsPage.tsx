@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, Target, AgentStepEvent } from "../../../shared/types";
+import { agentStore } from "../agentStore";
 
 export function ChatsPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessagesState] = useState<ChatMessage[]>(agentStore.messages);
+  const setMessages = (next: ChatMessage[]) => {
+    agentStore.messages = next;
+    setMessagesState(next);
+  };
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [targets, setTargets] = useState<Target[]>([]);

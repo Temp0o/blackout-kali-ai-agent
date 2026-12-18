@@ -1,15 +1,26 @@
 import { useEffect, useState } from "react";
 import type { AgentStepEvent } from "../../../shared/types";
+import { agentStore } from "../agentStore";
 import { IconActivity, IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconInfo, IconPlay } from "./icons";
 
-/** Live, expandable trace of what the agent is doing, fed by real agent-loop events. */
-export function AgentActivityPanel() {
-  const [expanded, setExpanded] = useState(true);
-  const [steps, setSteps] = useState<AgentStepEvent[]>([]);
+/**
+ * Live, expandable trace of what the agent is doing, fed by real agent-loop
+ * events. Always mounted (not gated to the Chat tab) so an approval request
+ * — a security-critical prompt — is never hidden just because the user
+ * switched to another page; it also auto-expands when one arrives.
+ */
+export function AgentActivityPanel({ defaultExpanded = true }: { defaultExpanded?: boolean }) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [steps, setSteps] = useState<AgentStepEvent[]>(agentStore.steps);
 
   useEffect(() => {
     return window.blackout?.onAgentStep((event) => {
-      setSteps((prev) => [...prev.slice(-49), event]);
+      setSteps((prev) => {
+        const next = [...prev.slice(-49), event];
+        agentStore.steps = next;
+        return next;
+      });
+      if (event.kind === "approval-request") setExpanded(true);
     });
   }, []);
 
@@ -41,9 +52,13 @@ export function AgentActivityPanel() {
 
   function respond(requestId: string, approved: boolean) {
     window.blackout?.respondToApproval(requestId, approved);
-    setSteps((prev) =>
-      prev.map((s) => (s.requestId === requestId ? { ...s, kind: "tool-call", summary: `${approved ? "Approved" : "Denied"}: ${s.summary}` } : s)),
-    );
+    setSteps((prev) => {
+      const next = prev.map((s) =>
+        s.requestId === requestId ? { ...s, kind: "tool-call" as const, summary: `${approved ? "Approved" : "Denied"}: ${s.summary}` } : s,
+      );
+      agentStore.steps = next;
+      return next;
+    });
   }
 
   return (

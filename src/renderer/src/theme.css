@@ -1,41 +1,56 @@
 /* Blackout design system — graphite/charcoal, restrained accent, no emoji,
    no decorative gradients. Nested surfaces step the radius down a tier
-   (see --radius-1/2/3) rather than repeating one radius at every depth. */
+   (modal > panel > control > badge) rather than repeating one radius at
+   every depth. Token names and the radius/color scale follow the agreed
+   visual reference prototype. */
 :root {
-  /* Surfaces, darkest to lightest. bg-0 is the app shell; each step up is
-     one visual layer closer to the user (sidebar -> page -> card -> input). */
-  --bg-0: #121214;
-  --bg-1: #18181b;
-  --bg-2: #1f1f23;
-  --bg-3: #27272c;
-  --bg-4: #303037;
+  --bg-canvas: #09090b; /* page background, the darkest surface */
+  --bg-sidebar: #0f0f12; /* sidebar, topbar */
+  --bg-panel: #141418; /* cards/panels */
+  --bg-hover: #1c1c22;
+  --bg-active: #22222a;
 
-  --border: #2c2c31;
-  --border-strong: #3a3a41;
+  /* legacy aliases kept so existing inline styles elsewhere keep working */
+  --bg-0: var(--bg-canvas);
+  --bg-1: var(--bg-sidebar);
+  --bg-2: var(--bg-panel);
+  --bg-3: var(--bg-hover);
+  --bg-4: var(--bg-active);
 
-  --text-0: #f0f1f3;
-  --text-1: #a4a6ad;
-  --text-2: #6f7177;
-  --text-3: #505157;
+  --border: #27272e;
+  --border-strong: #32323c;
+
+  --text-0: #f4f4f5;
+  --text-1: #a1a1aa;
+  --text-2: #9a9ca3; /* bumped from the previous #6f7177 for AA contrast on bg-panel */
+  --text-3: #71717a;
 
   /* One restrained accent, used sparingly (active nav, primary action,
      focus rings) — never as a background fill for large areas. */
-  --accent: #5b8df0;
-  --accent-dim: #2d3c5c;
-  --accent-text: #dbe6ff;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.12);
+  --accent-text: #bfe7fb;
 
-  --danger: #e5484d;
-  --danger-dim: #4a2628;
-  --ok: #3fb66f;
-  --ok-dim: #1f3a2a;
-  --warn: #d9a441;
+  --danger: #ef4444;
+  --danger-dim: rgba(239, 68, 68, 0.12);
+  --ok: #10b981;
+  --ok-dim: rgba(16, 185, 129, 0.12);
+  --warn: #f59e0b;
+  --warn-dim: rgba(245, 158, 11, 0.12);
 
-  /* Radius tiers: outer containers get the largest radius, each nested
-     level steps down by ~4px so two layers never look like a repeated
-     stamp of the same shape. */
-  --radius-1: 12px; /* outer: page sections, dialogs, the sidebar */
-  --radius-2: 8px; /* cards and panels inside a section */
-  --radius-3: 5px; /* inputs, buttons, badges, chips inside a card */
+  /* Radius tiers: a floating layer (modal/drawer) gets the largest radius;
+     a panel nested in the page steps down; a control nested in a panel
+     steps down again; a badge nested in a control is smallest of all. */
+  --radius-modal: 12px;
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --radius-badge: 4px;
+
+  /* legacy aliases */
+  --radius-1: var(--radius-modal);
+  --radius-2: var(--radius-panel);
+  --radius-3: var(--radius-control);
+  --radius-4: var(--radius-badge);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -44,10 +59,11 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --font: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Consolas, monospace;
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --header-h: 44px;
 }
 
 * {
@@ -62,7 +78,7 @@ body,
 }
 
 body {
-  background: var(--bg-0);
+  background: var(--bg-canvas);
   color: var(--text-0);
   font-family: var(--font);
   font-size: 13px;
@@ -90,9 +106,9 @@ textarea {
   font-family: inherit;
   font-size: inherit;
   color: var(--text-0);
-  background: var(--bg-2);
+  background: var(--bg-canvas);
   border: 1px solid var(--border);
-  border-radius: var(--radius-3);
+  border-radius: var(--radius-control);
   padding: 7px 10px;
   outline: none;
   transition: border-color 120ms var(--ease);
@@ -117,51 +133,102 @@ button {
 }
 
 ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-4);
+  background: #2c2c35;
   border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
+@keyframes bo-view-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bo-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* Shared utility classes, used across pages instead of ad hoc inline repeats. */
 
 .bo-page {
-  padding: var(--space-5) var(--space-6);
-  max-width: 920px;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  max-width: 1320px;
+  animation: bo-view-fade 160ms var(--ease);
 }
 
 .bo-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
   margin-bottom: var(--space-5);
+  flex-wrap: wrap;
 }
 
 .bo-page-title {
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-0);
-  margin-bottom: var(--space-1);
+  margin-bottom: 2px;
 }
 
 .bo-page-subtitle {
-  font-size: 12.5px;
-  color: var(--text-2);
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.bo-page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .bo-section {
   border: 1px solid var(--border);
-  border-radius: var(--radius-1);
-  background: var(--bg-1);
-  padding: var(--space-4);
-  margin-bottom: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--bg-panel);
+  padding: var(--space-4) 18px;
+  margin-bottom: var(--space-3);
 }
 
 .bo-card {
   border: 1px solid var(--border);
-  border-radius: var(--radius-2);
-  background: var(--bg-2);
+  border-radius: var(--radius-control);
+  background: var(--bg-canvas);
   padding: var(--space-3) var(--space-4);
 }
 
@@ -174,11 +241,11 @@ button {
 }
 
 .bo-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--text-1);
+  color: var(--text-2);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin-bottom: var(--space-2);
   display: block;
 }
@@ -188,18 +255,20 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--radius-3);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
   color: var(--text-0);
-  padding: 7px 14px;
-  font-size: 12.5px;
+  padding: 6px 12px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .bo-btn:hover {
-  background: var(--bg-4);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .bo-btn:disabled {
@@ -208,23 +277,26 @@ button {
 }
 
 .bo-btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0b1424;
+  background: var(--text-0);
+  border-color: var(--text-0);
+  color: #09090b;
   font-weight: 600;
 }
 
 .bo-btn-primary:hover {
-  background: #6f9bf3;
+  background: #e4e4e7;
+  border-color: #e4e4e7;
 }
 
 .bo-btn-ghost {
   background: transparent;
   border-color: transparent;
+  color: var(--text-1);
 }
 
 .bo-btn-ghost:hover {
-  background: var(--bg-3);
+  background: var(--bg-hover);
+  color: var(--text-0);
 }
 
 .bo-btn-danger-outline {
@@ -242,32 +314,163 @@ button {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 2px 8px;
-  border-radius: var(--radius-3);
-  border: 1px solid var(--border-strong);
+  font-weight: 500;
+  font-family: var(--mono);
+  letter-spacing: 0.01em;
+  padding: 2px 7px;
+  border-radius: var(--radius-badge);
+  border: 1px solid transparent;
   color: var(--text-1);
-  background: var(--bg-3);
+  background: #1e1e26;
   white-space: nowrap;
 }
 
 .bo-badge-ok {
-  color: #9fe3b8;
-  border-color: var(--ok-dim);
+  color: var(--ok);
+  border-color: rgba(16, 185, 129, 0.25);
   background: var(--ok-dim);
 }
 
 .bo-badge-warn {
-  color: #f0cf8e;
-  border-color: #4a3a1f;
-  background: #352a16;
+  color: var(--warn);
+  border-color: rgba(245, 158, 11, 0.25);
+  background: var(--warn-dim);
+}
+
+.bo-badge-danger {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.25);
+  background: var(--danger-dim);
 }
 
 .bo-badge-accent {
   color: var(--accent-text);
-  border-color: var(--accent-dim);
+  border-color: rgba(56, 189, 248, 0.25);
   background: var(--accent-dim);
+}
+
+.bo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.bo-dot-ok {
+  background: var(--ok);
+}
+.bo-dot-warn {
+  background: var(--warn);
+}
+.bo-dot-danger {
+  background: var(--danger);
+}
+.bo-dot-accent {
+  background: var(--accent);
+}
+.bo-dot-muted {
+  background: var(--text-3);
+}
+
+/* Pills: small filter/nav chips, step down one radius tier from .bo-btn's
+   container when nested inside a card. */
+.bo-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  color: var(--text-1);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition:
+    color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+.bo-pill:hover {
+  color: var(--text-0);
+  border-color: var(--border-strong);
+}
+.bo-pill.bo-pill-active {
+  background: var(--bg-active);
+  color: var(--text-0);
+  border-color: var(--accent);
+}
+
+/* Status pill: the small chip in the top bar showing live backend/model
+   state — always built from real settings/status data, never a fake value. */
+.bo-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius-control);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+  font-size: 11px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease),
+    background 120ms var(--ease);
+}
+.bo-status-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text-0);
+}
+
+.bo-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+.bo-cmd-trigger:hover {
+  border-color: var(--border-strong);
+  color: var(--text-0);
+}
+
+.bo-kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: var(--radius-badge);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+}
+
+.bo-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+.bo-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+  border-color: var(--border);
 }
 
 .bo-empty {
@@ -285,4 +488,114 @@ button {
   border: none;
   border-top: 1px solid var(--border);
   margin: var(--space-4) 0;
+}
+
+/* Progress/usage bar — only ever fed from a real measured value. */
+.bo-bar-track {
+  height: 5px;
+  background: var(--bg-active);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bo-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 350ms ease;
+}
+
+/* Table */
+.bo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.bo-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.bo-table th {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.bo-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #1c1c22;
+  color: var(--text-1);
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+.bo-table tr:last-child td {
+  border-bottom: none;
+}
+.bo-table tbody tr.bo-row-clickable {
+  cursor: pointer;
+  transition: background 120ms var(--ease);
+}
+.bo-table tbody tr.bo-row-clickable:hover {
+  background: var(--bg-hover);
+}
+
+/* Toggle switch */
+.bo-toggle {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  background: var(--bg-active);
+  border-radius: 9px;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  transition: background 120ms var(--ease);
+}
+.bo-toggle.bo-toggle-on {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.bo-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-0);
+  transition: transform 120ms var(--ease);
+}
+.bo-toggle.bo-toggle-on::after {
+  transform: translateX(14px);
+}
+
+/* Tab bar */
+.bo-tab-bar {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+}
+.bo-tab-btn {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  color: var(--text-1);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+.bo-tab-btn:hover {
+  color: var(--text-0);
+}
+.bo-tab-btn.bo-tab-active {
+  color: var(--text-0);
+  border-bottom-color: var(--accent);
+  font-weight: 500;
 }

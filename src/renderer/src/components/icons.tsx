@@ -28,6 +28,25 @@ function base(props: IconProps, children: ReactNode) {
   );
 }
 
+/**
+ * The Blackout mark: a low-poly dragon head in profile (horn, brow, open
+ * jaw with a single fang) — a nod to Kali Linux's dragon without copying
+ * its artwork, built from flat angular facets to match the app's geometric,
+ * no-gradient visual language. The accent-colored eye is the one spot of
+ * color in an otherwise monochrome mark. Uses fixed colors rather than
+ * currentColor so it stays legible on both the sidebar and the app icon —
+ * this exact polygon is also what scripts/generate-icon.mjs rasterizes.
+ */
+export const IconLogo = ({ size = 18, ...rest }: SVGProps<SVGSVGElement> & { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...rest}>
+    <polygon
+      points="3,15 4,9 8,4 10,0.8 12.5,6.5 15,5.3 19,7 23,10.5 20.5,13 17.3,11.6 17,14.2 15.6,12.6 15,15.5 11,17.5 6,20"
+      fill="#f4f4f5"
+    />
+    <circle cx="13.6" cy="8.6" r="1.05" fill="#38bdf8" />
+  </svg>
+);
+
 export const IconDashboard = (p: IconProps) =>
   base(p, <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>);
 
