@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AgentStepEvent, ChatMessage, Target } from "../../../shared/types";
 import { agentStore, titleFor, type Conversation } from "../agentStore";
-import { IconLogo, IconPlay } from "../components/icons";
+import { IconHistory, IconLogo, IconPlay, IconPlus } from "../components/icons";
 
 const STARTERS = [
   { title: "Plan a recon sequence", desc: "Against an authorized target's scope" },
@@ -24,6 +24,7 @@ export function ChatsPage() {
   const [modelLabel, setModelLabel] = useState<string | null>(null);
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
@@ -107,65 +108,108 @@ export function ChatsPage() {
   }
 
   return (
-    <div style={{ display: "flex", height: "100%", overflow: "hidden" }}>
-      <aside style={{ width: 232, minWidth: 232, background: "var(--bg-sidebar)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column" }}>
-        <div style={{ padding: 12, borderBottom: "1px solid var(--border)" }}>
-          <button onClick={startNewConversation} className="bo-btn bo-btn-primary" style={{ width: "100%" }}>
-            New conversation
-          </button>
-        </div>
-        <div style={{ flex: 1, overflowY: "auto", padding: 8, display: "flex", flexDirection: "column", gap: 3 }}>
-          {conversations.length === 0 && (
-            <div className="bo-empty" style={{ fontSize: 12 }}>
-              No conversations yet this session.
-            </div>
-          )}
-          {conversations.map((c) => (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
+      <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 }}>
+          <div style={{ position: "relative", flexShrink: 0 }}>
             <button
-              key={c.id}
-              onClick={() => setActiveId(c.id)}
-              style={{
-                textAlign: "left",
-                padding: "9px 10px",
-                borderRadius: "var(--radius-control)",
-                border: "1px solid " + (c.id === activeId ? "var(--border)" : "transparent"),
-                background: c.id === activeId ? "var(--bg-active)" : "transparent",
-                cursor: "pointer",
-              }}
+              onClick={() => setHistoryOpen((o) => !o)}
+              className="bo-icon-btn"
+              style={{ marginTop: 2, border: historyOpen ? "1px solid var(--border-strong)" : undefined, background: historyOpen ? "var(--bg-hover)" : undefined }}
+              title="Conversation history"
             >
-              <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-0)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {c.title}
-              </div>
-              <div style={{ fontSize: 11, color: "var(--text-3)", fontFamily: "var(--mono)", marginTop: 2 }}>{c.messages.length} msgs</div>
+              <IconHistory size={15} />
             </button>
-          ))}
-        </div>
-      </aside>
-
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
-          <div>
-            <h2 className="bo-page-title" style={{ fontSize: 16 }}>
+            {historyOpen && (
+              <>
+                <div style={{ position: "fixed", inset: 0, zIndex: 39 }} onClick={() => setHistoryOpen(false)} />
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 8px)",
+                    left: 0,
+                    width: 280,
+                    background: "var(--bg-panel)",
+                    border: "1px solid var(--border-strong)",
+                    borderRadius: "var(--radius-panel)",
+                    boxShadow: "var(--shadow-float)",
+                    zIndex: 40,
+                    animation: "bo-pop 120ms var(--ease)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div style={{ padding: 8, borderBottom: "1px solid var(--border)" }}>
+                    <button
+                      onClick={() => {
+                        startNewConversation();
+                        setHistoryOpen(false);
+                      }}
+                      className="bo-btn bo-btn-primary"
+                      style={{ width: "100%" }}
+                    >
+                      <IconPlus size={13} />
+                      New conversation
+                    </button>
+                  </div>
+                  <div style={{ maxHeight: 320, overflowY: "auto", padding: 6 }}>
+                    {conversations.length === 0 && (
+                      <div className="bo-empty" style={{ fontSize: 12, padding: "10px 8px" }}>
+                        No conversations yet this session.
+                      </div>
+                    )}
+                    {conversations.map((c) => (
+                      <button
+                        key={c.id}
+                        onClick={() => {
+                          setActiveId(c.id);
+                          setHistoryOpen(false);
+                        }}
+                        style={{
+                          display: "block",
+                          width: "100%",
+                          textAlign: "left",
+                          padding: "8px 10px",
+                          borderRadius: "var(--radius-control)",
+                          border: "1px solid " + (c.id === activeId ? "var(--border)" : "transparent"),
+                          background: c.id === activeId ? "var(--bg-active)" : "transparent",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <div style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-0)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {c.title}
+                        </div>
+                        <div style={{ fontSize: 11, color: "var(--text-3)", fontFamily: "var(--mono)", marginTop: 2 }}>{c.messages.length} msgs</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <h2 className="bo-page-title" style={{ fontSize: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {active?.title ?? "Chat"}
             </h2>
             <p className="bo-page-subtitle" style={{ maxWidth: 480, fontSize: 12 }}>
-              Commands run against the selected target's execution backend — local host, or SSH to a remote Kali box.
+              Commands run against the selected execution backend below.
             </p>
           </div>
-          <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }} title="Where the agent's commands actually run">
-            Run on
-            <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="bo-input" style={{ fontSize: 12, padding: "5px 8px", width: "auto" }}>
-              <option value="">This machine (local)</option>
-              {targets.map((t) => (
-                <option key={t.id} value={t.id} disabled={!t.ssh}>
-                  {t.name} (SSH)
-                  {!t.ssh ? " — no SSH set" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
+        <label style={{ fontSize: 12, color: "var(--text-1)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }} title="Where the agent's commands actually run">
+          Run on
+          <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="bo-input" style={{ fontSize: 12, padding: "5px 8px", width: "auto" }}>
+            <option value="">This machine (local)</option>
+            {targets.map((t) => (
+              <option key={t.id} value={t.id} disabled={!t.ssh}>
+                {t.name} (SSH)
+                {!t.ssh ? " — no SSH set" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0 }}>
         <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
           {messages.length === 0 && (
             <div style={{ textAlign: "center", margin: "auto", maxWidth: 440 }}>
@@ -270,7 +314,7 @@ export function ChatsPage() {
 
       {pendingQuestion && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
-          <div style={{ width: 420, background: "var(--bg-panel)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-modal)", padding: "var(--space-5)", animation: "bo-pop 150ms var(--ease)" }}>
+          <div style={{ width: 420, background: "var(--bg-panel)", border: "1px solid var(--border-strong)", borderRadius: "var(--radius-modal)", padding: "var(--space-5)", boxShadow: "var(--shadow-float)", animation: "bo-pop 150ms var(--ease)" }}>
             <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13.5, color: "var(--text-0)" }}>The agent is asking</div>
             <div style={{ color: "var(--text-1)", fontSize: 13, marginBottom: 14 }}>{pendingQuestion}</div>
             <input

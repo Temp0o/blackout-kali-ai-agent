@@ -39,6 +39,7 @@ export function CommandPalette({ open, onClose, onNavigate }: { open: boolean; o
           border: "1px solid var(--border-strong)",
           borderRadius: "var(--radius-modal)",
           overflow: "hidden",
+          boxShadow: "var(--shadow-float)",
           animation: "bo-pop 150ms var(--ease)",
         }}
         onClick={(e) => e.stopPropagation()}

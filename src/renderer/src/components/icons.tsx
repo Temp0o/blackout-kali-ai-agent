@@ -104,3 +104,5 @@ export const IconServer = (p: IconProps) =>
 export const IconActivity = (p: IconProps) => base(p, <path d="M3 12h4l2 7 4-14 2 7h6" />);
 export const IconCpu = (p: IconProps) =>
   base(p, <><rect x="6" y="6" width="12" height="12" rx="1.5" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></>);
+export const IconHistory = (p: IconProps) =>
+  base(p, <><path d="M3 12a9 9 0 1 0 3-6.7V8" /><path d="M3 3v4.3h4.3" /><path d="M12 8v4l3 2" /></>);
