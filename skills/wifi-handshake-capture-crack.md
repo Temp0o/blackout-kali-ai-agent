@@ -42,6 +42,15 @@ mode and packet injection, attached and selected in the Targets/adapter picker.
    - For GPU-accelerated cracking, convert and use hashcat instead:
      `hcxpcapngtool -o hash.hc22000 capture-01.cap` then
      `hashcat -m 22000 hash.hc22000 <wordlist.txt>`
+   - A large wordlist is available at `/mnt/hgfs/wordlists/weakpass_4a.txt` (a VMware shared
+     folder into the host, not copied into the VM's own disk) — it is enormous (~82 GB, ~8.4
+     billion lines), so start with a small, fast wordlist first (e.g. rockyou.txt, common in
+     Kali's `/usr/share/wordlists/`) and only fall back to weakpass_4a.txt if that doesn't crack
+     it. Always background a run against it (`nohup aircrack-ng -w /mnt/hgfs/wordlists/weakpass_4a.txt
+     -b <bssid> capture-01.cap > crack.log 2>&1 & echo "crack pid $!"`) since it can run for a very
+     long time — check progress periodically with `tail crack.log` rather than waiting on it
+     synchronously, and tell the user realistically how long a full pass could take rather than
+     implying it will finish quickly.
 8. **Record the result** (cracked or not, time taken, wordlist used) in the Target's notes for the
    client report.
 

@@ -34,7 +34,18 @@ export class SshExecutionBackend implements ExecutionBackend {
     this.connectPromise = new Promise((resolve, reject) => {
       const client = new Client();
       client
-        .on("ready", () => resolve(client))
+        .on("ready", () => {
+          // A drop after this point (VM reboot, network blip) must not
+          // leave runCommand replaying forever against a dead connection --
+          // clear the cache so the next call reconnects from scratch.
+          client.on("close", () => {
+            if (this.client === client) {
+              this.client = null;
+              this.connectPromise = null;
+            }
+          });
+          resolve(client);
+        })
         .on("error", (err) => reject(err))
         .connect({
           host: this.cfg.host,
