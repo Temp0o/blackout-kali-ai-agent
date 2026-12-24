@@ -3,7 +3,14 @@ import type { ModelProvider } from "../providers/types.js";
 import type { ExecutionBackend } from "../exec/types.js";
 import { defaultTools, type AgentTool } from "./tools.js";
 
-const MAX_STEPS = 8;
+// A real multi-stage workflow (survey -> lock channel -> capture -> deauth
+// -> verify -> crack, each its own execute_command call, interleaved with
+// rag_search and thinking turns) routinely needs more than a handful of
+// steps -- 8 was tuned for a single-command task and cut real Wi-Fi/recon
+// workflows off before they could finish. The fail-loop detector below
+// (3 identical failures in a row) is what actually catches a stuck run, so
+// raising this is safe: it only gives a genuinely-progressing run more room.
+const MAX_STEPS = 25;
 
 /**
  * Human-approval gate (§6): a consequential action (running a real command
@@ -63,7 +70,15 @@ documentation than from a failed command. rag_search results may include a brack
 attribution line (confidence, version, last-verified date, source URL); when you rely on one to \
 recommend a command, prefer entries marked "verified" over "unverified" when both are relevant, \
 and mention the tool's name plainly in your final answer so the user can tell which commands \
-came from the knowledge base.`;
+came from the knowledge base.
+
+Before any Wi-Fi attack command (deauth, handshake capture, rogue AP, WPS attack, etc.), confirm \
+the target SSID/BSSID matches an entry in the Targets list scoped as Wireless — if you're not \
+sure it's in scope, ask rather than proceeding. A tool like airodump-ng runs indefinitely by \
+default and its live screen output can't be read by you turn-by-turn, so always bound it with \
+\`timeout <seconds> <command>\` and write structured output to disk (e.g. airodump-ng's own \
+-w <prefix>, which always produces a <prefix>-01.csv alongside the .cap) rather than relying on \
+its live display — then read the result back with a second command (e.g. \`cat <prefix>-01.csv\`).`;
 }
 
 type Directive =
