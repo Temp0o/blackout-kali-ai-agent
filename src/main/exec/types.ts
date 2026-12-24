@@ -14,6 +14,6 @@ export interface CommandResult {
  */
 export interface ExecutionBackend {
   readonly label: string;
-  runCommand(command: string, opts?: { timeoutMs?: number }): Promise<CommandResult>;
+  runCommand(command: string, opts?: { timeoutMs?: number; pty?: boolean }): Promise<CommandResult>;
   dispose(): Promise<void>;
 }

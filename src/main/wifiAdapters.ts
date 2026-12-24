@@ -32,9 +32,11 @@ export async function listWifiAdapters(exec: ExecutionBackend): Promise<WifiAdap
 }
 
 export async function setMonitorMode(exec: ExecutionBackend, iface: string, enable: boolean): Promise<string> {
+  // Raw-socket access (monitor mode, packet injection) needs root -- these
+  // always run under sudo, same as scanNetworks below.
   const cmd = enable
-    ? `airmon-ng start ${shellSafe(iface)}`
-    : `airmon-ng stop ${shellSafe(iface)}`;
+    ? `sudo airmon-ng start ${shellSafe(iface)}`
+    : `sudo airmon-ng stop ${shellSafe(iface)}`;
   const result = await exec.runCommand(cmd, { timeoutMs: 20_000 });
   return `${result.stdout}\n${result.stderr}`.trim();
 }
@@ -60,9 +62,18 @@ export interface WifiNetwork {
  */
 export async function scanNetworks(exec: ExecutionBackend, iface: string, seconds = 15): Promise<WifiNetwork[]> {
   const prefix = `/tmp/blackout-scan-${Date.now()}`;
-  const cmd = `timeout ${Math.max(5, Math.min(seconds, 120))} airodump-ng -w ${prefix} --output-format csv ${shellSafe(iface)} >/dev/null 2>&1; cat ${prefix}-01.csv 2>/dev/null; rm -f ${prefix}-01.csv ${prefix}-01.cap ${prefix}-01.kismet.csv ${prefix}-01.kismet.netxml 2>/dev/null`;
-  const result = await exec.runCommand(cmd, { timeoutMs: (seconds + 20) * 1000 });
-  return parseAirodumpCsv(result.stdout);
+  // airodump-ng needs raw-socket access -- without sudo it fails instantly
+  // ("This program requires root privileges") and the scan silently
+  // returns zero networks, which looks like "nothing in range" rather than
+  // a permissions error. `cat`/`rm` don't need root, only the capture does.
+  const cmd = `sudo timeout ${Math.max(5, Math.min(seconds, 120))} airodump-ng -w ${prefix} --output-format csv ${shellSafe(iface)} >/dev/null 2>&1; cat ${prefix}-01.csv 2>/dev/null; rm -f ${prefix}-01.csv ${prefix}-01.cap ${prefix}-01.kismet.csv ${prefix}-01.kismet.netxml 2>/dev/null`;
+  // airodump-ng is an ncurses tool -- it opens /dev/tty directly for its UI
+  // and hangs forever on a plain (non-pty) exec channel, which otherwise
+  // looks indistinguishable from "no networks in range." See sshExec.ts.
+  const result = await exec.runCommand(cmd, { timeoutMs: (seconds + 20) * 1000, pty: true });
+  // With a pty, stdout and stderr are the same stream (that's how a real
+  // terminal works) -- concatenate both so nothing silently goes missing.
+  return parseAirodumpCsv(result.stdout + result.stderr);
 }
 
 export function parseAirodumpCsv(csv: string): WifiNetwork[] {

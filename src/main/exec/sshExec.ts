@@ -60,13 +60,23 @@ export class SshExecutionBackend implements ExecutionBackend {
     return this.connectPromise;
   }
 
-  async runCommand(command: string, opts?: { timeoutMs?: number }): Promise<CommandResult> {
+  async runCommand(command: string, opts?: { timeoutMs?: number; pty?: boolean }): Promise<CommandResult> {
     const timeoutMs = opts?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const client = await this.connect();
     this.client = client;
 
     return new Promise((resolve, reject) => {
-      client.exec(command, (err, stream) => {
+      // ncurses-based tools (airodump-ng, airmon-ng and the rest of the
+      // aircrack-ng suite) open /dev/tty directly for their UI and hang
+      // forever on a plain exec channel -- there is no controlling terminal
+      // at all without a pty, so the open just never returns. Verified: the
+      // exact same command sat with zero bytes of output for 50s+ without a
+      // pty, and completed normally the moment one was requested. A pty
+      // merges the remote process's stdout+stderr into one stream (that's
+      // how a real terminal works), so callers that need the two kept
+      // separate must not pass pty: true.
+      const execOpts = opts?.pty ? { pty: true as const } : undefined;
+      client.exec(command, execOpts ?? {}, (err, stream) => {
         if (err) return reject(err);
         let stdout = "";
         let stderr = "";
