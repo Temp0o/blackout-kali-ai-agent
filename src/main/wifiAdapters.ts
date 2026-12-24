@@ -42,3 +42,54 @@ export async function setMonitorMode(exec: ExecutionBackend, iface: string, enab
 function shellSafe(s: string): string {
   return /^[a-zA-Z0-9_.-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`;
 }
+
+export interface WifiNetwork {
+  bssid: string;
+  channel: number;
+  privacy: string;
+  powerDbm: number | null;
+  essid: string;
+}
+
+/**
+ * A real, bounded survey: runs airodump-ng for `seconds` writing CSV output
+ * (never relies on scraping its live screen -- see the Wi-Fi skill files'
+ * own reasoning for why), then reads the CSV back and parses just the
+ * access-point section (airodump's CSV has an AP table, a blank line, then
+ * a station/client table -- this stops at the blank line deliberately).
+ */
+export async function scanNetworks(exec: ExecutionBackend, iface: string, seconds = 15): Promise<WifiNetwork[]> {
+  const prefix = `/tmp/blackout-scan-${Date.now()}`;
+  const cmd = `timeout ${Math.max(5, Math.min(seconds, 120))} airodump-ng -w ${prefix} --output-format csv ${shellSafe(iface)} >/dev/null 2>&1; cat ${prefix}-01.csv 2>/dev/null; rm -f ${prefix}-01.csv ${prefix}-01.cap ${prefix}-01.kismet.csv ${prefix}-01.kismet.netxml 2>/dev/null`;
+  const result = await exec.runCommand(cmd, { timeoutMs: (seconds + 20) * 1000 });
+  return parseAirodumpCsv(result.stdout);
+}
+
+export function parseAirodumpCsv(csv: string): WifiNetwork[] {
+  const networks: WifiNetwork[] = [];
+  for (const line of csv.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("BSSID") || trimmed.startsWith("Station MAC")) continue;
+    const cols = trimmed.split(",").map((c) => c.trim());
+    // AP rows have 15 comma-separated fields; station rows have fewer and a
+    // different shape -- this is what actually distinguishes the two
+    // sections in practice, not just the blank-line separator (a parser
+    // that trusted the blank line alone would misparse a CSV with stray
+    // blank lines from how some airodump-ng versions format the file).
+    if (cols.length < 14) continue;
+    const bssid = cols[0];
+    if (!/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(bssid)) continue;
+    const channel = parseInt(cols[3], 10);
+    const privacy = cols[5] || "unknown";
+    const power = parseInt(cols[8], 10);
+    const essid = cols[13] || "(hidden)";
+    networks.push({
+      bssid,
+      channel: Number.isNaN(channel) ? 0 : channel,
+      privacy,
+      powerDbm: Number.isNaN(power) ? null : power,
+      essid,
+    });
+  }
+  return networks;
+}

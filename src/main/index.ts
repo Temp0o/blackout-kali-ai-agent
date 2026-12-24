@@ -1,8 +1,8 @@
-import { app, BrowserWindow, Menu, ipcMain } from "electron";
+import { app, BrowserWindow, Menu, ipcMain, dialog } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { IPC, type SystemInfo, type ModelProviderConfig, type EmbeddingConfig } from "../shared/ipc.js";
+import { IPC, type SystemInfo, type ModelProviderConfig, type EmbeddingConfig, type KaliVmStatusDTO } from "../shared/ipc.js";
 import type { ChatMessage } from "../shared/types.js";
 import { detectEnvironment } from "./environment.js";
 import { readSettings, writeSettings } from "./settings.js";
@@ -23,7 +23,8 @@ import { recommendModel } from "./modelAdvisor.js";
 import { probeHardware } from "./advisor/hardwareProbe.js";
 import { recommend } from "./advisor/recommend.js";
 import { scanInstalledTools, installTools, updateAllTools } from "./kaliTools.js";
-import { listWifiAdapters, setMonitorMode } from "./wifiAdapters.js";
+import { listWifiAdapters, setMonitorMode, scanNetworks } from "./wifiAdapters.js";
+import { startKaliVm, stopKaliVm, getKaliVmStatus, enableSshInGuest, type KaliVmConfig } from "./kaliVm.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,12 +39,34 @@ async function resolveExecBackend(targetId: string | undefined): Promise<Executi
   if (!targetId) return execBackend;
   const targets = await listTargets();
   const target = targets.find((t) => t.id === targetId);
+  // A Wireless-scope Target is a Wi-Fi network, not a host -- it has no SSH
+  // of its own. Commands against it always run on the Kali VM backend,
+  // which is where the physical adapter and its drivers actually live.
+  if (target?.scopeType === "wireless") {
+    const kali = await getKaliVmExecBackend();
+    if (kali) return kali;
+  }
   if (!target?.ssh) return execBackend;
   let backend = sshBackendCache.get(target.id);
   if (!backend) {
     backend = new SshExecutionBackend(target.ssh);
     sshBackendCache.set(target.id, backend);
   }
+  return backend;
+}
+
+let kaliBackendCache: { ip: string; backend: SshExecutionBackend } | null = null;
+
+/** The Kali VM is infrastructure, not a Target -- it never appears in the
+ *  Targets list. Its execution backend is built straight from Settings'
+ *  kaliVm config + whatever IP the last successful start reported. */
+async function getKaliVmExecBackend(): Promise<ExecutionBackend | null> {
+  const settings = await readSettings();
+  const cfg = settings.kaliVm;
+  if (!cfg?.lastKnownIp) return null;
+  if (kaliBackendCache?.ip === cfg.lastKnownIp) return kaliBackendCache.backend;
+  const backend = new SshExecutionBackend({ host: cfg.lastKnownIp, port: 22, username: cfg.guestUsername, password: cfg.guestPassword });
+  kaliBackendCache = { ip: cfg.lastKnownIp, backend };
   return backend;
 }
 
@@ -223,12 +246,94 @@ ipcMain.handle(IPC.pullOllamaModel, async (_e, model: string) => {
 ipcMain.handle(IPC.scanTools, () => scanInstalledTools(execBackend));
 ipcMain.handle(IPC.installTools, (_e, packageNames: string[]) => installTools(execBackend, packageNames));
 ipcMain.handle(IPC.updateAllTools, () => updateAllTools(execBackend));
-ipcMain.handle(IPC.listWifiAdapters, () => listWifiAdapters(execBackend));
-ipcMain.handle(IPC.setMonitorMode, (_e, iface: string, enable: boolean) => setMonitorMode(execBackend, iface, enable));
+// Wi-Fi tooling always runs on the Kali VM backend when one is configured --
+// the physical adapter and its drivers live there, never on the Windows
+// host directly, so falling back to the local backend would always show
+// "no interfaces" once a Kali VM exists.
+ipcMain.handle(IPC.listWifiAdapters, async () => listWifiAdapters((await getKaliVmExecBackend()) ?? execBackend));
+ipcMain.handle(IPC.setMonitorMode, async (_e, iface: string, enable: boolean) =>
+  setMonitorMode((await getKaliVmExecBackend()) ?? execBackend, iface, enable)
+);
 
 ipcMain.handle(IPC.runRawCommand, async (_e, command: string, targetId?: string) => {
   const exec = await resolveExecBackend(targetId);
   return exec.runCommand(command);
+});
+
+ipcMain.handle(IPC.wifiScan, async (_e, iface: string, seconds?: number) => {
+  // Always the Kali VM -- the adapter and its drivers live there, never on
+  // the Windows host, so there is no other backend a scan could mean.
+  const exec = (await getKaliVmExecBackend()) ?? execBackend;
+  return scanNetworks(exec, iface, seconds);
+});
+
+ipcMain.handle(IPC.pickFile, async (_e, filters?: { name: string; extensions: string[] }[]) => {
+  if (!mainWindow) return null;
+  const result = await dialog.showOpenDialog(mainWindow, { properties: ["openFile"], filters });
+  return result.canceled ? null : result.filePaths[0];
+});
+
+ipcMain.handle(IPC.kaliVmGetConfig, async () => {
+  const settings = await readSettings();
+  const cfg = settings.kaliVm;
+  if (!cfg) return null;
+  return {
+    vmxPath: cfg.vmxPath,
+    guestUsername: cfg.guestUsername,
+    hasPassword: !!cfg.guestPassword,
+    vmrunPath: cfg.vmrunPath,
+  };
+});
+
+ipcMain.handle(
+  IPC.kaliVmSetConfig,
+  async (_e, config: { vmxPath: string; guestUsername: string; guestPassword?: string; vmrunPath?: string }) => {
+    const settings = await readSettings();
+    // A blank password means "keep the existing one" (the renderer never
+    // gets the real password back, so it can't resubmit it unchanged).
+    const guestPassword = config.guestPassword || settings.kaliVm?.guestPassword || "";
+    settings.kaliVm = { ...config, guestPassword, lastKnownIp: settings.kaliVm?.lastKnownIp };
+    await writeSettings(settings);
+  }
+);
+
+ipcMain.handle(IPC.kaliVmStatus, async (): Promise<KaliVmStatusDTO> => {
+  const settings = await readSettings();
+  if (!settings.kaliVm) return { state: "error", message: "Kali VM not configured yet." };
+  return getKaliVmStatus(settings.kaliVm as KaliVmConfig);
+});
+
+ipcMain.handle(IPC.kaliVmStop, async () => {
+  const settings = await readSettings();
+  if (!settings.kaliVm) throw new Error("Kali VM not configured yet.");
+  await stopKaliVm(settings.kaliVm as KaliVmConfig);
+});
+
+ipcMain.handle(IPC.kaliVmStart, async (): Promise<KaliVmStatusDTO> => {
+  const settings = await readSettings();
+  const cfg = settings.kaliVm;
+  if (!cfg) return { state: "error", message: "Kali VM not configured yet -- set it up in Settings first." };
+  const sendProgress = (message: string) => mainWindow?.webContents.send(IPC.kaliVmProgress, message);
+  try {
+    sendProgress("Starting the Kali VM...");
+    const ip = await startKaliVm(cfg as KaliVmConfig, sendProgress);
+    sendProgress("Enabling SSH on the guest...");
+    await enableSshInGuest(cfg as KaliVmConfig);
+
+    // Record the live IP (DHCP, so it can change between boots) and drop
+    // any cached backend keyed to a stale one.
+    settings.kaliVm = { ...cfg, lastKnownIp: ip };
+    await writeSettings(settings);
+    kaliBackendCache = null;
+
+    sendProgress("Confirming SSH is reachable...");
+    const exec = await getKaliVmExecBackend();
+    const probe = await exec!.runCommand("echo ready", { timeoutMs: 15_000 });
+    const sshReady = probe.exitCode === 0 && probe.stdout.includes("ready");
+    return { state: "running", ip, sshReady, message: sshReady ? "Connected." : "VM is up, but SSH isn't responding yet." };
+  } catch (err) {
+    return { state: "error", message: err instanceof Error ? err.message : String(err) };
+  }
 });
 
 ipcMain.handle(IPC.setEmbeddingConfig, async (_e, config: EmbeddingConfig) => {

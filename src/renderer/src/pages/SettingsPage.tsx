@@ -1,5 +1,14 @@
-import { useEffect, useState } from "react";
-import type { SystemInfo, ModelProviderConfig, ModelBackendKind, EmbeddingConfig, IndexBuildResultDTO, AdvisorResultDTO } from "../../../shared/ipc";
+import { useEffect, useRef, useState } from "react";
+import type {
+  SystemInfo,
+  ModelProviderConfig,
+  ModelBackendKind,
+  EmbeddingConfig,
+  IndexBuildResultDTO,
+  AdvisorResultDTO,
+  KaliVmConfigDTO,
+  KaliVmStatusDTO,
+} from "../../../shared/ipc";
 import type { WifiAdapter } from "../../../main/wifiAdapters";
 
 const BACKEND_OPTIONS: { kind: ModelBackendKind; label: string; defaultUrl: string }[] = [
@@ -30,6 +39,20 @@ export function SettingsPage() {
   const [monitorStatus, setMonitorStatus] = useState("");
   const [tab, setTab] = useState<"general" | "model" | "system">("general");
 
+  const [kaliVmConfig, setKaliVmConfig] = useState<KaliVmConfigDTO | null>(null);
+  const [kaliVmEditing, setKaliVmEditing] = useState(false);
+  const [kaliVmVmxPath, setKaliVmVmxPath] = useState("");
+  const [kaliVmUsername, setKaliVmUsername] = useState("");
+  const [kaliVmPassword, setKaliVmPassword] = useState("");
+  const [kaliVmrunPath, setKaliVmrunPath] = useState("");
+  const [kaliVmAdvancedOpen, setKaliVmAdvancedOpen] = useState(false);
+  const [kaliVmSaveStatus, setKaliVmSaveStatus] = useState<string | null>(null);
+  const [kaliVmStatus, setKaliVmStatus] = useState<KaliVmStatusDTO | null>(null);
+  const [kaliVmStarting, setKaliVmStarting] = useState(false);
+  const [kaliVmProgress, setKaliVmProgress] = useState<string | null>(null);
+  const [kaliVmError, setKaliVmError] = useState<string | null>(null);
+  const kaliVmStartingRef = useRef(false);
+
   function refreshAdvisor() {
     window.blackout?.advisorRecommend().then(setAdvice).catch(() => setAdvice(null));
   }
@@ -54,7 +77,100 @@ export function SettingsPage() {
       .catch(() => {});
     refreshAdvisor();
     refreshWifiAdapters();
+    refreshKaliVmConfig();
+    window.blackout
+      ?.kaliVmStatus()
+      .then(setKaliVmStatus)
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = window.blackout?.onKaliVmProgress((message) => setKaliVmProgress(message));
+    return () => unsubscribe?.();
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (kaliVmStartingRef.current) return;
+      window.blackout
+        ?.kaliVmStatus()
+        .then(setKaliVmStatus)
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  function refreshKaliVmConfig() {
+    window.blackout
+      ?.kaliVmGetConfig()
+      .then((config) => {
+        setKaliVmConfig(config);
+        if (config) {
+          setKaliVmVmxPath(config.vmxPath);
+          setKaliVmUsername(config.guestUsername);
+          setKaliVmrunPath(config.vmrunPath ?? "");
+        } else {
+          setKaliVmEditing(true);
+        }
+      })
+      .catch(() => {});
+  }
+
+  async function pickKaliVmxFile() {
+    try {
+      const path = await window.blackout?.pickFile([{ name: "VMware VM", extensions: ["vmx"] }]);
+      if (path) setKaliVmVmxPath(path);
+    } catch (err) {
+      setKaliVmSaveStatus(`Couldn't open file picker: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function saveKaliVmConfig() {
+    setKaliVmSaveStatus("Saving…");
+    try {
+      await window.blackout?.kaliVmSetConfig({
+        vmxPath: kaliVmVmxPath,
+        guestUsername: kaliVmUsername || "kali",
+        guestPassword: kaliVmPassword || undefined,
+        vmrunPath: kaliVmrunPath || undefined,
+      });
+      setKaliVmPassword("");
+      setKaliVmSaveStatus(null);
+      setKaliVmEditing(false);
+      refreshKaliVmConfig();
+    } catch (err) {
+      setKaliVmSaveStatus(`Failed to save: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function startKaliVm() {
+    setKaliVmStarting(true);
+    kaliVmStartingRef.current = true;
+    setKaliVmError(null);
+    setKaliVmProgress("Starting the Kali VM…");
+    try {
+      const result = await window.blackout.kaliVmStart();
+      setKaliVmStatus(result);
+      if (result.state === "error") setKaliVmError(result.message ?? "Failed to start the VM.");
+    } catch (err) {
+      setKaliVmError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setKaliVmStarting(false);
+      kaliVmStartingRef.current = false;
+      setKaliVmProgress(null);
+    }
+  }
+
+  async function stopKaliVm() {
+    setKaliVmError(null);
+    try {
+      await window.blackout.kaliVmStop();
+      const result = await window.blackout.kaliVmStatus();
+      setKaliVmStatus(result);
+    } catch (err) {
+      setKaliVmError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   function refreshWifiAdapters() {
     window.blackout
@@ -256,6 +372,160 @@ export function SettingsPage() {
           <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: 10 }}>
             Note: starting monitor mode via airmon-ng often renames the interface (e.g. "wlan0" becomes
             "wlan0mon") — rescan and pick the new name afterward if that happens.
+          </div>
+        )}
+      </div>
+
+      <div className="bo-section">
+        <span className="bo-label">Kali VM</span>
+        <div style={{ color: "var(--text-2)", fontSize: 12, marginBottom: 12 }}>
+          Your Kali Linux VM runs the Wi-Fi attack tools and owns the physical adapter. Start it here instead
+          of opening VMware separately.
+        </div>
+
+        {kaliVmConfig && !kaliVmEditing ? (
+          <div className="bo-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <div>
+              <div className="bo-mono" style={{ fontSize: 12.5, color: "var(--text-0)", fontWeight: 600 }}>
+                {kaliVmConfig.vmxPath}
+              </div>
+              <div style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 2 }}>
+                User: <span className="bo-mono">{kaliVmConfig.guestUsername}</span>
+                {kaliVmConfig.vmrunPath ? (
+                  <>
+                    {" · "}vmrun: <span className="bo-mono">{kaliVmConfig.vmrunPath}</span>
+                  </>
+                ) : null}
+              </div>
+            </div>
+            <button onClick={() => setKaliVmEditing(true)} className="bo-btn" style={{ fontSize: 11.5 }}>
+              Edit
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              VM file (.vmx)
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                <input
+                  className="bo-input"
+                  value={kaliVmVmxPath}
+                  onChange={(e) => setKaliVmVmxPath(e.target.value)}
+                  placeholder="C:\\path\\to\\kali-linux.vmx"
+                  style={{ flex: 1, fontSize: 13 }}
+                />
+                <button onClick={pickKaliVmxFile} className="bo-btn" style={{ fontSize: 11.5 }}>
+                  Browse…
+                </button>
+              </div>
+            </label>
+
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              Guest username
+              <input
+                className="bo-input"
+                value={kaliVmUsername}
+                onChange={(e) => setKaliVmUsername(e.target.value)}
+                placeholder="kali"
+                style={{ marginTop: 4, fontSize: 13 }}
+              />
+            </label>
+
+            <label style={{ fontSize: 12, color: "var(--text-1)" }}>
+              Guest password
+              <input
+                className="bo-input"
+                type="password"
+                value={kaliVmPassword}
+                onChange={(e) => setKaliVmPassword(e.target.value)}
+                placeholder={kaliVmConfig?.hasPassword ? "unchanged" : "kali"}
+                style={{ marginTop: 4, fontSize: 13 }}
+              />
+            </label>
+
+            <div>
+              <button onClick={() => setKaliVmAdvancedOpen((v) => !v)} className="bo-btn bo-btn-ghost" style={{ fontSize: 11.5 }}>
+                {kaliVmAdvancedOpen ? "Hide advanced" : "Advanced"}
+              </button>
+              {kaliVmAdvancedOpen && (
+                <label style={{ fontSize: 12, color: "var(--text-1)", display: "block", marginTop: 8 }}>
+                  vmrun.exe path
+                  <input
+                    className="bo-input"
+                    value={kaliVmrunPath}
+                    onChange={(e) => setKaliVmrunPath(e.target.value)}
+                    placeholder="auto-detected"
+                    style={{ marginTop: 4, fontSize: 13 }}
+                  />
+                </label>
+              )}
+            </div>
+
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button onClick={saveKaliVmConfig} disabled={!kaliVmVmxPath} className="bo-btn bo-btn-primary" style={{ fontSize: 11.5 }}>
+                Save
+              </button>
+              {kaliVmConfig && (
+                <button onClick={() => setKaliVmEditing(false)} className="bo-btn bo-btn-ghost" style={{ fontSize: 11.5 }}>
+                  Cancel
+                </button>
+              )}
+            </div>
+            {kaliVmSaveStatus && <div style={{ fontSize: 11.5, color: "var(--text-2)" }}>{kaliVmSaveStatus}</div>}
+          </div>
+        )}
+
+        {kaliVmConfig && (
+          <div className="bo-card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div>
+              {(() => {
+                const state = kaliVmStatus?.state ?? "stopped";
+                if (kaliVmStarting) {
+                  return (
+                    <>
+                      <span className="bo-badge">Starting…</span>
+                      {kaliVmProgress && <div style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 6 }}>{kaliVmProgress}</div>}
+                    </>
+                  );
+                }
+                if (state === "error") {
+                  return (
+                    <>
+                      <span className="bo-badge" style={{ color: "var(--danger)" }}>Error</span>
+                      {(kaliVmError ?? kaliVmStatus?.message) && (
+                        <div style={{ color: "var(--danger)", fontSize: 11.5, marginTop: 6 }}>{kaliVmError ?? kaliVmStatus?.message}</div>
+                      )}
+                    </>
+                  );
+                }
+                if (state === "running") {
+                  if (kaliVmStatus?.sshReady === false) {
+                    return (
+                      <>
+                        <span className="bo-badge">SSH not ready</span>
+                        {kaliVmStatus.ip && <div style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 6 }}>IP: {kaliVmStatus.ip}</div>}
+                      </>
+                    );
+                  }
+                  return (
+                    <>
+                      <span className="bo-badge bo-badge-ok">Running</span>
+                      {kaliVmStatus?.ip && <div style={{ color: "var(--text-2)", fontSize: 11.5, marginTop: 6 }}>IP: {kaliVmStatus.ip}</div>}
+                    </>
+                  );
+                }
+                return <span className="bo-badge">Stopped</span>;
+              })()}
+            </div>
+            {kaliVmStatus?.state === "running" ? (
+              <button onClick={stopKaliVm} className="bo-btn" style={{ fontSize: 11.5 }}>
+                Stop VM
+              </button>
+            ) : (
+              <button onClick={startKaliVm} disabled={kaliVmStarting} className="bo-btn bo-btn-primary" style={{ fontSize: 11.5 }}>
+                {kaliVmStarting ? "Starting…" : "Start VM"}
+              </button>
+            )}
           </div>
         )}
       </div>

@@ -78,6 +78,31 @@ export interface PullModelResult {
   output: string;
 }
 
+export interface KaliVmConfigDTO {
+  vmxPath: string;
+  guestUsername: string;
+  /** Never sent back to the renderer once saved -- see getKaliVmConfig. */
+  hasPassword: boolean;
+  vmrunPath?: string;
+}
+
+export type KaliVmState = "stopped" | "starting" | "running" | "error";
+
+export interface KaliVmStatusDTO {
+  state: KaliVmState;
+  ip?: string;
+  sshReady?: boolean;
+  message?: string;
+}
+
+export interface WifiNetworkDTO {
+  bssid: string;
+  channel: number;
+  privacy: string;
+  powerDbm: number | null;
+  essid: string;
+}
+
 export const IPC = {
   getSystemInfo: "system:get-info",
   getSettings: "settings:get",
@@ -113,6 +138,15 @@ export const IPC = {
   updateAllTools: "kali:update-all",
   listWifiAdapters: "wifi:list-adapters",
   setMonitorMode: "wifi:set-monitor-mode",
+  wifiScan: "wifi:scan",
+
+  kaliVmGetConfig: "kalivm:get-config",
+  kaliVmSetConfig: "kalivm:set-config",
+  kaliVmStart: "kalivm:start",
+  kaliVmStop: "kalivm:stop",
+  kaliVmStatus: "kalivm:status",
+  kaliVmProgress: "kalivm:progress", // main -> renderer push, during start
+  pickFile: "system:pick-file",
 
   runRawCommand: "exec:run-raw-command",
 

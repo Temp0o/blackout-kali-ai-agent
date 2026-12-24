@@ -1,8 +1,34 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { KaliVmStatusDTO } from "../../../shared/ipc";
 import type { SystemInfo } from "../../../shared/ipc";
 import type { Skill, Target, ToolRecord } from "../../../shared/types";
 import { getState, subscribe } from "../agentStore";
 import { IconActivity, IconShield, IconSkill, IconTarget, IconTool } from "../components/icons";
+
+type PillTone = "ok" | "warn" | "danger" | "muted";
+
+interface WifiPipelineState {
+  tone: PillTone;
+  text: string;
+}
+
+function describeWifiPipeline(
+  configured: boolean | null,
+  status: KaliVmStatusDTO | null,
+  monitorIface: string | null,
+): WifiPipelineState {
+  if (configured === null || (configured && status === null)) return { tone: "muted", text: "Checking…" };
+  if (!configured) return { tone: "muted", text: "Kali VM — not set up" };
+  if (status?.state === "error") return { tone: "danger", text: `Kali VM — error${status.message ? `: ${status.message}` : ""}` };
+  if (status?.state === "stopped") return { tone: "muted", text: "Kali VM — stopped" };
+  if (status?.state === "starting") return { tone: "warn", text: "Kali VM — starting…" };
+  if (status?.state === "running" && !status.sshReady) return { tone: "warn", text: "Kali VM — connecting…" };
+  if (status?.state === "running" && status.sshReady) {
+    if (monitorIface) return { tone: "ok", text: `Wi-Fi adapter — ready (${monitorIface}, monitor mode)` };
+    return { tone: "warn", text: "Connected — adapter in managed mode" };
+  }
+  return { tone: "muted", text: "Kali VM — not set up" };
+}
 
 /**
  * A real overview built only from data the app already has (system probe,
@@ -21,7 +47,54 @@ export function DashboardPage() {
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [kaliConfigured, setKaliConfigured] = useState<boolean | null>(null);
+  const [kaliStatus, setKaliStatus] = useState<KaliVmStatusDTO | null>(null);
+  const [monitorIface, setMonitorIface] = useState<string | null>(null);
   const { steps } = useSyncExternalStore(subscribe, getState);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const pollWifiPipeline = () => {
+      window.blackout
+        ?.kaliVmGetConfig()
+        .then((config) => {
+          if (cancelled) return;
+          setKaliConfigured(!!config);
+          if (!config) {
+            setKaliStatus(null);
+            setMonitorIface(null);
+            return;
+          }
+          window.blackout
+            ?.kaliVmStatus()
+            .then((status) => {
+              if (cancelled) return;
+              setKaliStatus(status);
+              if (status.state === "running" && status.sshReady) {
+                window.blackout
+                  ?.listWifiAdapters()
+                  .then((adapters) => {
+                    if (cancelled) return;
+                    setMonitorIface(adapters.find((a) => a.mode === "monitor")?.iface ?? null);
+                  })
+                  .catch(() => !cancelled && setMonitorIface(null));
+              } else {
+                setMonitorIface(null);
+              }
+            })
+            .catch(() => !cancelled && setKaliStatus({ state: "error", message: "Status check failed" }));
+        })
+        .catch(() => !cancelled && setKaliConfigured(false));
+    };
+
+    pollWifiPipeline();
+    const interval = setInterval(pollWifiPipeline, 7000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     window.blackout
@@ -83,6 +156,7 @@ export function DashboardPage() {
           <StatusRow label="Model backend" ok={!!providerLabel} value={providerLabel ? `${providerLabel}${selectedModel ? ` · ${selectedModel}` : " · no model selected"}` : "Not configured"} />
           <StatusRow label="Embedding model" ok={!!embeddingModel} value={embeddingModel ?? "Not configured"} />
           <StatusRow label="Command approval" ok={requireApproval === true} value={requireApproval === null ? "Loading…" : requireApproval ? "Required before execution" : "Auto-run"} />
+          <PillStatusRow label="Wi-Fi hacking pipeline" {...describeWifiPipeline(kaliConfigured, kaliStatus, monitorIface)} />
         </div>
       </div>
 
@@ -152,6 +226,32 @@ function StatusRow({ label, ok, value }: { label: string; ok: boolean; value: st
       <span className={`bo-badge ${ok ? "bo-badge-ok" : ""}`}>
         <span className={`bo-dot ${ok ? "bo-dot-ok" : "bo-dot-muted"}`} />
         {ok ? "Ready" : "Not set"}
+      </span>
+    </div>
+  );
+}
+
+const PILL_BADGE_CLASS: Record<PillTone, string> = {
+  ok: "bo-badge-ok",
+  warn: "bo-badge-warn",
+  danger: "bo-badge-danger",
+  muted: "",
+};
+
+const PILL_DOT_CLASS: Record<PillTone, string> = {
+  ok: "bo-dot-ok",
+  warn: "bo-dot-warn",
+  danger: "bo-dot-danger",
+  muted: "bo-dot-muted",
+};
+
+function PillStatusRow({ label, tone, text }: { label: string; tone: PillTone; text: string }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "8px 10px", background: "var(--bg-canvas)", border: "1px solid var(--border)", borderRadius: "var(--radius-control)" }}>
+      <div style={{ fontWeight: 500, fontSize: 12.5, color: "var(--text-0)" }}>{label}</div>
+      <span className={`bo-badge ${PILL_BADGE_CLASS[tone]}`}>
+        <span className={`bo-dot ${PILL_DOT_CLASS[tone]}`} />
+        {text}
       </span>
     </div>
   );

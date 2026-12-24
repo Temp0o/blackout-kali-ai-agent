@@ -8,6 +8,9 @@ import {
   type IndexBuildResultDTO,
   type AdvisorResultDTO,
   type PullModelResult,
+  type KaliVmConfigDTO,
+  type KaliVmStatusDTO,
+  type WifiNetworkDTO,
 } from "../shared/ipc.js";
 import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord, Project } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
@@ -64,6 +67,21 @@ const api = {
   updateAllTools: (): Promise<string> => ipcRenderer.invoke(IPC.updateAllTools),
   listWifiAdapters: (): Promise<WifiAdapter[]> => ipcRenderer.invoke(IPC.listWifiAdapters),
   setMonitorMode: (iface: string, enable: boolean): Promise<string> => ipcRenderer.invoke(IPC.setMonitorMode, iface, enable),
+  wifiScan: (iface: string, seconds?: number): Promise<WifiNetworkDTO[]> => ipcRenderer.invoke(IPC.wifiScan, iface, seconds),
+
+  kaliVmGetConfig: (): Promise<KaliVmConfigDTO | null> => ipcRenderer.invoke(IPC.kaliVmGetConfig),
+  kaliVmSetConfig: (config: { vmxPath: string; guestUsername: string; guestPassword?: string; vmrunPath?: string }): Promise<void> =>
+    ipcRenderer.invoke(IPC.kaliVmSetConfig, config),
+  kaliVmStart: (): Promise<KaliVmStatusDTO> => ipcRenderer.invoke(IPC.kaliVmStart),
+  kaliVmStop: (): Promise<void> => ipcRenderer.invoke(IPC.kaliVmStop),
+  kaliVmStatus: (): Promise<KaliVmStatusDTO> => ipcRenderer.invoke(IPC.kaliVmStatus),
+  onKaliVmProgress: (listener: (message: string) => void): (() => void) => {
+    const handler = (_e: unknown, message: string) => listener(message);
+    ipcRenderer.on(IPC.kaliVmProgress, handler);
+    return () => ipcRenderer.removeListener(IPC.kaliVmProgress, handler);
+  },
+  pickFile: (filters?: { name: string; extensions: string[] }[]): Promise<string | null> =>
+    ipcRenderer.invoke(IPC.pickFile, filters),
 
   runRawCommand: (command: string, targetId?: string): Promise<CommandResult> =>
     ipcRenderer.invoke(IPC.runRawCommand, command, targetId),

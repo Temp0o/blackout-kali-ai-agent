@@ -16,6 +16,19 @@ export interface AppSettings {
    *  one specific interface, and most machines have more than one, so this
    *  is never guessed. Unset until the user picks one on the Settings page. */
   wifiInterface?: string;
+  /** One-button Kali VM control (Settings page) -- lets the whole "start the
+   *  VM, connect, scan Wi-Fi" flow happen from inside Blackout instead of
+   *  juggling VMware Workstation as a separate app. Unset until configured. */
+  kaliVm?: {
+    vmxPath: string;
+    guestUsername: string;
+    guestPassword: string;
+    vmrunPath?: string;
+    /** The VM's DHCP-assigned IP from the last successful start -- lets a
+     *  later command (Wi-Fi scan, agent run) reach it without re-running
+     *  the whole start flow. Refreshed every kaliVmStart. */
+    lastKnownIp?: string;
+  };
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
