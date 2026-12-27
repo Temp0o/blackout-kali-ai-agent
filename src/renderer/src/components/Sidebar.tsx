@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useSyncExternalStore } from "react";
 import { deleteConversation, getState, setActiveId, startNewConversation, subscribe } from "../agentStore";
 import {
+  IconAlert,
   IconChat,
   IconDashboard,
   IconFolder,
@@ -15,7 +16,16 @@ import {
   IconX,
 } from "./icons";
 
-export type TabId = "dashboard" | "chats" | "projects" | "tools" | "targets" | "skills" | "terminal" | "settings";
+export type TabId =
+  | "dashboard"
+  | "chats"
+  | "projects"
+  | "tools"
+  | "targets"
+  | "findings"
+  | "skills"
+  | "terminal"
+  | "settings";
 
 type Tab = {
   id: TabId;
@@ -37,6 +47,7 @@ const GROUPS: { label: string; tabs: Tab[] }[] = [
     label: "Capabilities",
     tabs: [
       { id: "tools", label: "Tools", icon: IconTool },
+      { id: "findings", label: "Findings", icon: IconAlert },
       { id: "skills", label: "Skills", icon: IconSkill },
       { id: "terminal", label: "Terminal", icon: IconTerminal },
     ],

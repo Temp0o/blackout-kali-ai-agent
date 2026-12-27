@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useSyncExternalStore } from "react";
 import { deleteConversation, getState, setActiveId, startNewConversation, subscribe } from "../agentStore";
-import { IconChat, IconDashboard, IconFolder, IconLogo, IconPlus, IconSettings, IconSkill, IconTarget, IconTerminal, IconTool, IconX, } from "./icons";
+import { IconAlert, IconChat, IconDashboard, IconFolder, IconLogo, IconPlus, IconSettings, IconSkill, IconTarget, IconTerminal, IconTool, IconX, } from "./icons";
 const GROUPS = [
     {
         label: "Workspace",
@@ -16,6 +16,7 @@ const GROUPS = [
         label: "Capabilities",
         tabs: [
             { id: "tools", label: "Tools", icon: IconTool },
+            { id: "findings", label: "Findings", icon: IconAlert },
             { id: "skills", label: "Skills", icon: IconSkill },
             { id: "terminal", label: "Terminal", icon: IconTerminal },
         ],

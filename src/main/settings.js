@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
         model: "nomic-embed-text",
     },
     requireApproval: true,
+    wifiScopeGuard: true,
 };
 function settingsPath() {
     // app.getPath is unavailable before app.whenReady() in some contexts; the

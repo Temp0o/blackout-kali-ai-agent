@@ -81,6 +81,22 @@ export interface Target {
   ssh?: TargetSshConfig;
 }
 
+export type FindingSeverity = "info" | "low" | "medium" | "high" | "critical";
+export type FindingStatus = "open" | "fixed" | "cannot-confirm";
+
+export interface Finding {
+  id: string;
+  targetId: string;
+  title: string;
+  /** The agent's FINAL answer / narrative, kept verbatim so later review
+   *  shows exactly what was claimed, not a paraphrase. */
+  detail: string;
+  severity?: FindingSeverity;
+  status: FindingStatus;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface Project {
   id: string;
   name: string;

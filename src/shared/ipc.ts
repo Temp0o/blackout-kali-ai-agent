@@ -108,6 +108,7 @@ export const IPC = {
   getSettings: "settings:get",
   setProviderConfig: "settings:set-provider",
   setRequireApproval: "settings:set-require-approval",
+  setWifiScopeGuard: "settings:set-wifi-scope-guard",
   setWifiInterface: "settings:set-wifi-interface",
   listBackendModels: "model:list",
 
@@ -121,6 +122,10 @@ export const IPC = {
   targetsList: "targets:list",
   targetsUpsert: "targets:upsert",
   targetsDelete: "targets:delete",
+
+  findingsList: "findings:list",
+  findingsUpsert: "findings:upsert",
+  findingsDelete: "findings:delete",
 
   projectsList: "projects:list",
   projectsUpsert: "projects:upsert",

@@ -12,7 +12,7 @@ import {
   type KaliVmStatusDTO,
   type WifiNetworkDTO,
 } from "../shared/ipc.js";
-import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord, Project } from "../shared/types.js";
+import type { ChatMessage, AgentStepEvent, Target, Skill, ToolRecord, Project, Finding } from "../shared/types.js";
 import type { AppSettings } from "../main/settings.js";
 import type { ModelRecommendation } from "../main/modelAdvisor.js";
 import type { ToolInstallStatus } from "../main/kaliTools.js";
@@ -27,6 +27,8 @@ const api = {
     ipcRenderer.invoke(IPC.setProviderConfig, config),
   setRequireApproval: (requireApproval: boolean): Promise<AppSettings> =>
     ipcRenderer.invoke(IPC.setRequireApproval, requireApproval),
+  setWifiScopeGuard: (wifiScopeGuard: boolean): Promise<AppSettings> =>
+    ipcRenderer.invoke(IPC.setWifiScopeGuard, wifiScopeGuard),
   setWifiInterface: (wifiInterface: string | undefined): Promise<AppSettings> =>
     ipcRenderer.invoke(IPC.setWifiInterface, wifiInterface),
   listBackendModels: (): Promise<string[]> => ipcRenderer.invoke(IPC.listBackendModels),
@@ -48,6 +50,12 @@ const api = {
   upsertTarget: (t: Partial<Target> & { name: string; scopeType?: Target["scopeType"]; scope: string; notes: string }): Promise<Target> =>
     ipcRenderer.invoke(IPC.targetsUpsert, t),
   deleteTarget: (id: string): Promise<void> => ipcRenderer.invoke(IPC.targetsDelete, id),
+
+  listFindings: (): Promise<Finding[]> => ipcRenderer.invoke(IPC.findingsList),
+  upsertFinding: (
+    f: Partial<Finding> & { targetId: string; title: string; detail: string },
+  ): Promise<Finding> => ipcRenderer.invoke(IPC.findingsUpsert, f),
+  deleteFinding: (id: string): Promise<void> => ipcRenderer.invoke(IPC.findingsDelete, id),
 
   listProjects: (): Promise<Project[]> => ipcRenderer.invoke(IPC.projectsList),
   upsertProject: (p: Partial<Project> & { name: string; description: string; targetIds: string[]; skillIds: string[] }): Promise<Project> =>

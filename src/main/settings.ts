@@ -11,6 +11,10 @@ export interface AppSettings {
   embedding: EmbeddingConfig;
   /** §6: pause before every execute_command for a human approve/deny step. Default true. */
   requireApproval: boolean;
+  /** Narrow Wi-Fi attack-target scope check (wifiScopeGuard.ts) -- blocks a
+   *  deauth/capture/crack command whose BSSID/SSID matches no saved Wi-Fi
+   *  Target. Off restores pure model-only judgment. Default true. */
+  wifiScopeGuard: boolean;
   /** The wireless interface (e.g. "wlan0", "wlan1mon") the agent and Terminal
    *  should use for Wi-Fi tooling -- aircrack-ng/hcxdumptool/etc. all need
    *  one specific interface, and most machines have more than one, so this
@@ -46,6 +50,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     model: "nomic-embed-text",
   },
   requireApproval: true,
+  wifiScopeGuard: true,
 };
 
 function settingsPath(): string {

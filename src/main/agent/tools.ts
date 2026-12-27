@@ -74,13 +74,15 @@ export const ragSearchTool: AgentTool = {
 };
 
 /**
- * Runs a shell command on the configured execution backend (§5). No scope
- * allowlist or destructive-command filter is layered on here by design —
- * per the project spec, the model's own judgment is the control, not an
- * app-level policy engine. The backend itself (local vs. SSH) is the only
- * thing standing between the agent and a real system, which is why *that*
- * boundary (what host it's pointed at) is the one place this app enforces
- * anything.
+ * Runs a shell command on the configured execution backend (§5). No
+ * destructive-command filter is layered on here by design — per the
+ * project spec, the model's own judgment is the control for command
+ * content in general, not an app-level policy engine. The one exception is
+ * narrower than a generic filter: loop.ts runs a toggle-able, opt-out check
+ * (wifiScopeGuard.ts) just for the small Wi-Fi attack command family
+ * (deauth, handshake capture/crack, WPS) against the saved Wi-Fi Targets
+ * list, since that's the one boundary the user has repeatedly cared about
+ * getting right. Everything else this tool runs is unfiltered.
  */
 export const executeCommandTool: AgentTool = {
   name: "execute_command",

@@ -32,6 +32,7 @@ export function SettingsPage() {
   const [pullStatus, setPullStatus] = useState<Record<string, string>>({});
   const [pullBusy, setPullBusy] = useState<string | null>(null);
   const [requireApproval, setRequireApprovalState] = useState(true);
+  const [wifiScopeGuard, setWifiScopeGuardState] = useState(true);
   const [wifiAdapters, setWifiAdapters] = useState<WifiAdapter[]>([]);
   const [wifiAdaptersError, setWifiAdaptersError] = useState<string | null>(null);
   const [wifiInterface, setWifiInterfaceState] = useState<string>("");
@@ -72,6 +73,7 @@ export function SettingsPage() {
         setProvider(s.provider);
         setEmbedding(s.embedding);
         setRequireApprovalState(s.requireApproval);
+        setWifiScopeGuardState(s.wifiScopeGuard);
         setWifiInterfaceState(s.wifiInterface ?? "");
       })
       .catch(() => {});
@@ -187,6 +189,11 @@ export function SettingsPage() {
     await window.blackout?.setRequireApproval(next);
   }
 
+  async function toggleWifiScopeGuard(next: boolean) {
+    setWifiScopeGuardState(next);
+    await window.blackout?.setWifiScopeGuard(next);
+  }
+
   async function saveWifiInterface(iface: string) {
     setWifiInterfaceState(iface);
     await window.blackout?.setWifiInterface(iface || undefined);
@@ -297,6 +304,18 @@ export function SettingsPage() {
           <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 2 }}>
             When on (default), the agent pauses and waits for you to approve or deny every command it wants to run
             on the target before it runs. Turn this off only for an already-scoped, unattended lab run.
+          </div>
+        </span>
+      </label>
+
+      <label className="bo-section" style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
+        <input type="checkbox" checked={wifiScopeGuard} onChange={(e) => toggleWifiScopeGuard(e.target.checked)} style={{ marginTop: 2 }} />
+        <span>
+          <div style={{ fontWeight: 600, fontSize: 13 }}>Block Wi-Fi attacks against an out-of-scope AP</div>
+          <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 2 }}>
+            When on (default), a deauth/handshake-capture/crack command is blocked before it even reaches the
+            approval step if its BSSID/SSID doesn't match a saved Wi-Fi Target. Every other command is
+            unaffected either way. Turn this off to go back to judging every command yourself.
           </div>
         </span>
       </label>

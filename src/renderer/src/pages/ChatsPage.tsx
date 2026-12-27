@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { AgentStepEvent, ChatMessage, Target } from "../../../shared/types";
+import type { AgentStepEvent, ChatMessage, FindingSeverity, Target } from "../../../shared/types";
 import { getState, newConversation, setActiveId, setConversations, subscribe, titleFor } from "../agentStore";
 import { IconLogo, IconPlay } from "../components/icons";
 
@@ -20,6 +20,12 @@ export function ChatsPage() {
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const [savingFindingAt, setSavingFindingAt] = useState<number | null>(null);
+  const [findingTitle, setFindingTitle] = useState("");
+  const [findingSeverity, setFindingSeverity] = useState<FindingSeverity>("info");
+  const [findingTargetId, setFindingTargetId] = useState("");
+  const [findingSaved, setFindingSaved] = useState<Set<number>>(new Set());
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const messages = active?.messages ?? [];
@@ -81,6 +87,26 @@ export function ChatsPage() {
     setPendingQuestion(null);
     setAnswer("");
     await sendWithHistory([...messages, { role: "user", content: text }]);
+  }
+
+  function startSaveFinding(index: number, content: string) {
+    setSavingFindingAt(index);
+    setFindingTitle(content.split("\n")[0].slice(0, 80));
+    setFindingSeverity("info");
+    setFindingTargetId(targetId || targets[0]?.id || "");
+  }
+
+  async function saveFinding(index: number, detail: string) {
+    if (!findingTargetId || !findingTitle.trim()) return;
+    await window.blackout.upsertFinding({
+      targetId: findingTargetId,
+      title: findingTitle.trim(),
+      detail,
+      severity: findingSeverity,
+      status: "open",
+    });
+    setSavingFindingAt(null);
+    setFindingSaved((prev) => new Set(prev).add(index));
   }
 
   return (
@@ -170,6 +196,64 @@ export function ChatsPage() {
                 >
                   {m.content}
                 </div>
+                {m.role === "assistant" && m.content.trim() && (
+                  <div style={{ marginTop: 8 }}>
+                    {findingSaved.has(i) ? (
+                      <span className="bo-badge bo-badge-ok" style={{ fontSize: 10.5 }}>Saved as finding</span>
+                    ) : savingFindingAt === i ? (
+                      <div className="bo-card" style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 460 }}>
+                        <input
+                          className="bo-input"
+                          value={findingTitle}
+                          onChange={(e) => setFindingTitle(e.target.value)}
+                          placeholder="Finding title"
+                          style={{ fontSize: 12.5 }}
+                        />
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <select className="bo-input" style={{ fontSize: 12, flex: 1 }} value={findingTargetId} onChange={(e) => setFindingTargetId(e.target.value)}>
+                            <option value="" disabled>
+                              Choose a target…
+                            </option>
+                            {targets.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.name}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            className="bo-input"
+                            style={{ fontSize: 12, width: 130 }}
+                            value={findingSeverity}
+                            onChange={(e) => setFindingSeverity(e.target.value as FindingSeverity)}
+                          >
+                            <option value="info">Info</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                          </select>
+                        </div>
+                        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                          <button onClick={() => setSavingFindingAt(null)} className="bo-btn bo-btn-ghost" style={{ fontSize: 12 }}>
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => saveFinding(i, m.content)}
+                            disabled={!findingTargetId || !findingTitle.trim()}
+                            className="bo-btn bo-btn-primary"
+                            style={{ fontSize: 12 }}
+                          >
+                            Save finding
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button onClick={() => startSaveFinding(i, m.content)} className="bo-btn bo-btn-ghost" style={{ fontSize: 11.5 }}>
+                        Save as finding
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ))}

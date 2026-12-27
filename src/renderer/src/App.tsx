@@ -7,6 +7,7 @@ import { ChatsPage } from "./pages/ChatsPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ToolsPage } from "./pages/ToolsPage";
 import { TargetsPage } from "./pages/TargetsPage";
+import { FindingsPage } from "./pages/FindingsPage";
 import { SkillsPage } from "./pages/SkillsPage";
 import { TerminalPage } from "./pages/TerminalPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -17,6 +18,7 @@ const PAGES: Partial<Record<TabId, () => JSX.Element>> = {
   chats: ChatsPage,
   tools: ToolsPage,
   targets: TargetsPage,
+  findings: FindingsPage,
   skills: SkillsPage,
   terminal: TerminalPage,
   settings: SettingsPage,

@@ -6,6 +6,7 @@ const LABELS = {
     chats: "Chat",
     projects: "Projects",
     targets: "Targets",
+    findings: "Findings",
     tools: "Tools",
     skills: "Skills",
     terminal: "Terminal",

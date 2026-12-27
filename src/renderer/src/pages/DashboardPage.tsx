@@ -1,9 +1,9 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { KaliVmStatusDTO } from "../../../shared/ipc";
 import type { SystemInfo } from "../../../shared/ipc";
-import type { Skill, Target, ToolRecord } from "../../../shared/types";
+import type { Finding, Skill, Target, ToolRecord } from "../../../shared/types";
 import { getState, subscribe } from "../agentStore";
-import { IconActivity, IconShield, IconSkill, IconTarget, IconTool } from "../components/icons";
+import { IconActivity, IconAlert, IconShield, IconSkill, IconTarget, IconTool } from "../components/icons";
 
 type PillTone = "ok" | "warn" | "danger" | "muted";
 
@@ -47,6 +47,7 @@ export function DashboardPage() {
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [findings, setFindings] = useState<Finding[]>([]);
   const [kaliConfigured, setKaliConfigured] = useState<boolean | null>(null);
   const [kaliStatus, setKaliStatus] = useState<KaliVmStatusDTO | null>(null);
   const [monitorIface, setMonitorIface] = useState<string | null>(null);
@@ -115,9 +116,11 @@ export function DashboardPage() {
     window.blackout?.ragSearch("").then(setTools).catch(() => setTools([]));
     window.blackout?.ragListCategories().then(setCategories).catch(() => setCategories([]));
     window.blackout?.listSkills().then(setSkills).catch(() => setSkills([]));
+    window.blackout?.listFindings().then(setFindings).catch(() => setFindings([]));
   }, []);
 
   const sshTargets = targets.filter((t) => t.ssh).length;
+  const openFindings = findings.filter((f) => f.status === "open").length;
 
   return (
     <div className="bo-page">
@@ -132,6 +135,7 @@ export function DashboardPage() {
         <Kpi icon={<IconTarget size={14} />} label="Targets" value={String(targets.length)} sub={`${sshTargets} with SSH configured`} />
         <Kpi icon={<IconTool size={14} />} label="Tools indexed" value={String(tools.length)} sub={`${categories.length} categories`} />
         <Kpi icon={<IconSkill size={14} />} label="Skills" value={String(skills.length)} sub={skills.length ? "Reusable playbooks" : "None yet"} />
+        <Kpi icon={<IconAlert size={14} />} label="Findings" value={String(findings.length)} sub={findings.length ? `${openFindings} open` : "None saved yet"} />
         {requireApproval === null ? (
           <div className="bo-section" style={{ marginBottom: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 7, color: "var(--text-2)", marginBottom: 10 }}>

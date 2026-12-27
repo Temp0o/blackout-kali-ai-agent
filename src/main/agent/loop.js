@@ -1,4 +1,5 @@
 import { defaultTools } from "./tools.js";
+import { checkWifiScope } from "./wifiScopeGuard.js";
 // A real multi-stage workflow (survey -> lock channel -> capture -> deauth
 // -> verify -> crack, each its own execute_command call, interleaved with
 // rag_search and thinking turns) routinely needs more than a handful of
@@ -167,6 +168,14 @@ export async function runAgent(opts) {
             emit({ kind: "error", summary: errorMsg });
             messages.push({ role: "tool", content: errorMsg });
             continue;
+        }
+        if ((opts.wifiScopeGuard ?? true) && tool.name === "execute_command") {
+            const scopeCheck = checkWifiScope(directive.args, opts.targets ?? []);
+            if (scopeCheck.blocked) {
+                emit({ kind: "error", summary: scopeCheck.reason });
+                messages.push({ role: "tool", content: scopeCheck.reason });
+                continue;
+            }
         }
         if ((opts.requireApproval ?? true) && tool.name === "execute_command") {
             const approved = await requestApproval(opts.runId, `${tool.name} ${directive.args}`.trim(), emit);

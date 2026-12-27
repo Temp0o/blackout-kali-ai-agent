@@ -17,6 +17,7 @@ import { LocalExecutionBackend } from "./exec/localExec.js";
 import { SshExecutionBackend } from "./exec/sshExec.js";
 import type { ExecutionBackend } from "./exec/types.js";
 import { listTargets, upsertTarget, deleteTarget } from "./targets.js";
+import { listFindings, upsertFinding, deleteFinding } from "./findings.js";
 import { listProjects, upsertProject, deleteProject } from "./projects.js";
 import { listSkills, readSkill, writeSkill } from "./skills/index.js";
 import { recommendModel } from "./modelAdvisor.js";
@@ -125,6 +126,13 @@ ipcMain.handle(IPC.setRequireApproval, async (_e, requireApproval: boolean) => {
   return settings;
 });
 
+ipcMain.handle(IPC.setWifiScopeGuard, async (_e, wifiScopeGuard: boolean) => {
+  const settings = await readSettings();
+  settings.wifiScopeGuard = wifiScopeGuard;
+  await writeSettings(settings);
+  return settings;
+});
+
 ipcMain.handle(IPC.setWifiInterface, async (_e, wifiInterface: string | undefined) => {
   const settings = await readSettings();
   settings.wifiInterface = wifiInterface;
@@ -155,6 +163,7 @@ ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId
     model,
     exec,
     requireApproval: settings.requireApproval,
+    wifiScopeGuard: settings.wifiScopeGuard,
     wifiInterface: settings.wifiInterface,
     targets,
     onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
@@ -166,6 +175,10 @@ ipcMain.handle(IPC.agentRespondApproval, (_e, requestId: string, approved: boole
 ipcMain.handle(IPC.targetsList, () => listTargets());
 ipcMain.handle(IPC.targetsUpsert, (_e, target) => upsertTarget(target));
 ipcMain.handle(IPC.targetsDelete, (_e, id: string) => deleteTarget(id));
+
+ipcMain.handle(IPC.findingsList, () => listFindings());
+ipcMain.handle(IPC.findingsUpsert, (_e, finding) => upsertFinding(finding));
+ipcMain.handle(IPC.findingsDelete, (_e, id: string) => deleteFinding(id));
 
 ipcMain.handle(IPC.projectsList, () => listProjects());
 ipcMain.handle(IPC.projectsUpsert, (_e, project) => upsertProject(project));

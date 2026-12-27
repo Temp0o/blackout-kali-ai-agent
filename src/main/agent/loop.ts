@@ -2,6 +2,7 @@ import type { ChatMessage, AgentStepEvent, Target } from "../../shared/types.js"
 import type { ModelProvider } from "../providers/types.js";
 import type { ExecutionBackend } from "../exec/types.js";
 import { defaultTools, type AgentTool } from "./tools.js";
+import { checkWifiScope } from "./wifiScopeGuard.js";
 
 // A real multi-stage workflow (survey -> lock channel -> capture -> deauth
 // -> verify -> crack, each its own execute_command call, interleaved with
@@ -127,6 +128,10 @@ export interface RunAgentOptions {
    *  for this) and reuse BSSID/channel already captured in a target's notes
    *  instead of asking the user to repeat them. */
   targets?: Target[];
+  /** Narrow Wi-Fi attack-target scope check (default true — see
+   *  wifiScopeGuard.ts). Off switches back to pure model-only judgment,
+   *  the project's original design. */
+  wifiScopeGuard?: boolean;
 }
 
 /**
@@ -210,6 +215,15 @@ export async function runAgent(opts: RunAgentOptions): Promise<string> {
       emit({ kind: "error", summary: errorMsg });
       messages.push({ role: "tool", content: errorMsg });
       continue;
+    }
+
+    if ((opts.wifiScopeGuard ?? true) && tool.name === "execute_command") {
+      const scopeCheck = checkWifiScope(directive.args, opts.targets ?? []);
+      if (scopeCheck.blocked) {
+        emit({ kind: "error", summary: scopeCheck.reason! });
+        messages.push({ role: "tool", content: scopeCheck.reason! });
+        continue;
+      }
     }
 
     if ((opts.requireApproval ?? true) && tool.name === "execute_command") {
