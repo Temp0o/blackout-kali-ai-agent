@@ -147,6 +147,7 @@ ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId
   const model = settings.provider.selectedModel ?? "";
   const runId = crypto.randomUUID();
   const exec = await resolveExecBackend(targetId);
+  const targets = await listTargets();
   return runAgent({
     runId,
     history,
@@ -155,6 +156,7 @@ ipcMain.handle(IPC.sendAgentMessage, async (_e, history: ChatMessage[], targetId
     exec,
     requireApproval: settings.requireApproval,
     wifiInterface: settings.wifiInterface,
+    targets,
     onStep: (event) => mainWindow?.webContents.send(IPC.agentStepEvent, event),
   });
 });

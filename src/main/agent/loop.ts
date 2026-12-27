@@ -1,4 +1,4 @@
-import type { ChatMessage, AgentStepEvent } from "../../shared/types.js";
+import type { ChatMessage, AgentStepEvent, Target } from "../../shared/types.js";
 import type { ModelProvider } from "../providers/types.js";
 import type { ExecutionBackend } from "../exec/types.js";
 import { defaultTools, type AgentTool } from "./tools.js";
@@ -38,18 +38,28 @@ function requestApproval(runId: string, summary: string, emit: (e: Omit<AgentSte
   return new Promise<boolean>((resolve) => pendingApprovals.set(requestId, resolve));
 }
 
-function systemPrompt(tools: AgentTool[], wifiInterface?: string): string {
+function systemPrompt(tools: AgentTool[], wifiInterface?: string, targets?: Target[]): string {
   const toolList = tools.map((t) => `- ${t.name}: ${t.description}`).join("\n");
   const wifiNote = wifiInterface
     ? `\n\nThe user has a wireless adapter configured for monitor-mode/injection work: interface \
 "${wifiInterface}". Use this exact interface name for any Wi-Fi tool that needs one (aircrack-ng \
 suite, hcxdumptool, reaver, etc.) instead of guessing one or asking the user which interface to use.`
     : "";
+  // Without this, "confirm it's in the Targets list" below is a check the
+  // model has no way to actually perform -- it never saw the list. Targets
+  // created via the Wi-Fi scan-and-select flow already carry BSSID/channel
+  // in their notes, so this also saves the user from re-typing them.
+  const targetsNote =
+    targets && targets.length > 0
+      ? `\n\nSaved targets (authorized scope for this engagement):\n${targets
+          .map((t) => `- "${t.name}" [${t.scopeType}] scope: ${t.scope}${t.notes ? ` -- notes: ${t.notes}` : ""}`)
+          .join("\n")}`
+      : "\n\nNo targets are saved yet. If the user names a target you don't recognize, ask them to add it on the Targets page (or, for Wi-Fi, scan and select it there) before proceeding.";
   return `You are Blackout, an agent that helps a penetration tester work through \
 authorized security-assessment tasks using the Kali Linux toolset, via chat and tool use.
 
 Available tools:
-${toolList}${wifiNote}
+${toolList}${wifiNote}${targetsNote}
 
 To use a tool, respond with EXACTLY one line of the form:
 ACTION: <tool_name> <args>
@@ -112,6 +122,11 @@ export interface RunAgentOptions {
   /** The configured wireless interface (Settings page), surfaced in the
    *  system prompt so the model doesn't have to guess or ask for it. */
   wifiInterface?: string;
+  /** The user's saved Targets, surfaced in the system prompt so the model
+   *  can actually check "is this in scope" (§ systemPrompt's own text asks
+   *  for this) and reuse BSSID/channel already captured in a target's notes
+   *  instead of asking the user to repeat them. */
+  targets?: Target[];
 }
 
 /**
@@ -123,7 +138,10 @@ export interface RunAgentOptions {
 export async function runAgent(opts: RunAgentOptions): Promise<string> {
   const tools = opts.tools ?? defaultTools;
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
-  const messages: ChatMessage[] = [{ role: "system", content: systemPrompt(tools, opts.wifiInterface) }, ...opts.history];
+  const messages: ChatMessage[] = [
+    { role: "system", content: systemPrompt(tools, opts.wifiInterface, opts.targets) },
+    ...opts.history,
+  ];
 
   // Fail-loop detector: MAX_STEPS alone treats a genuinely stuck run (same
   // action, same error, over and over) the same as a long-but-productive

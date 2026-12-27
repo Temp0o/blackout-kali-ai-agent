@@ -14,9 +14,13 @@ outside the written scope — an evil twin captures real client traffic/credenti
 1. **Identify the legitimate target SSID and channel** (from an authorized survey pass).
    - Confirm the SSID is a Target tagged with scope type "Wireless" before proceeding — an evil
      twin against the wrong network is a real-world incident, not just a failed test.
-   - `airodump-ng <mon-iface>` runs indefinitely and its live screen can't be read turn-by-turn —
-     bound it and read its written output instead: `timeout 20 airodump-ng -w survey <mon-iface>`
-     then `cat survey-01.csv` to confirm the SSID/BSSID/channel currently in use.
+   - `airodump-ng` is an ncurses tool that opens the terminal directly for its live screen — run
+     non-interactively it can hang indefinitely even inside `timeout` (confirmed elsewhere: the
+     same command sat with zero output for 50+ seconds without a real terminal attached). Always
+     background it and read the file it writes, never run it as a plain foreground call:
+     `nohup timeout 20 airodump-ng -w survey <mon-iface> > /dev/null 2>&1 & echo "survey pid $!"`,
+     `sleep 22`, `cat survey-01.csv`, `kill <pid> 2>/dev/null` — to confirm the SSID/BSSID/channel
+     currently in use.
 2. **Prepare a cloned AP configuration.**
    - Write a `hostapd.conf` with the target `ssid`, matching `channel`, and `interface` set to
      your AP-capable adapter (a second adapter if you're also running `airodump-ng`/deauth).

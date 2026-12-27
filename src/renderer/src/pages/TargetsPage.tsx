@@ -8,7 +8,7 @@ const SCOPE_TYPES: { value: TargetScopeType; label: string; placeholder: string 
   { value: "host-network", label: "Host / network", placeholder: "e.g. 10.0.0.0/24 or host.example.com" },
   { value: "web-app", label: "Web application", placeholder: "e.g. https://app.staging.example.com" },
   { value: "active-directory", label: "Active Directory", placeholder: "e.g. corp.local domain, DC hostname" },
-  { value: "wireless", label: "Wireless", placeholder: "e.g. SSID-X or a BSSID" },
+  { value: "wireless", label: "Wi-Fi", placeholder: "e.g. SSID-X or a BSSID" },
   { value: "cloud", label: "Cloud environment", placeholder: "e.g. AWS account ID, a subscription name" },
   { value: "other", label: "Other", placeholder: "Whatever identifies it" },
 ];

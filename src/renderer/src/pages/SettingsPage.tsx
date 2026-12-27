@@ -304,7 +304,7 @@ export function SettingsPage() {
       <div className="bo-section">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <span className="bo-label" style={{ marginBottom: 0 }}>
-            Wireless adapter
+            Wi-Fi adapter
           </span>
           <button onClick={refreshWifiAdapters} className="bo-btn" style={{ fontSize: 11.5, padding: "5px 10px" }}>
             Rescan

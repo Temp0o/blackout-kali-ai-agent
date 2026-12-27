@@ -1,0 +1,8 @@
+export class ProviderError extends Error {
+    cause;
+    constructor(message, cause) {
+        super(message);
+        this.cause = cause;
+        this.name = "ProviderError";
+    }
+}

@@ -86,7 +86,14 @@ export const executeCommandTool: AgentTool = {
   name: "execute_command",
   description: "Run a shell command on the configured target (local host or remote Kali box via SSH). Args: the literal command.",
   async run(args, ctx) {
-    const result = await ctx.exec.runCommand(args);
+    // A pty is requested unconditionally here, not opt-in like the Wi-Fi
+    // scan's own call: this tool runs arbitrary commands the model chooses,
+    // and ncurses-style tools (airodump-ng, msfconsole, etc.) hang forever
+    // without one -- the exact bug found and fixed in the dedicated Wi-Fi
+    // scan path (src/main/wifiAdapters.ts). A real operator at a terminal
+    // always has a tty, so this matches what the model's own mental model
+    // of "run a command on the target" actually assumes.
+    const result = await ctx.exec.runCommand(args, { pty: true });
     const parts = [
       `exit code: ${result.exitCode}${result.timedOut ? " (timed out)" : ""}`,
       result.stdout.trim() ? `stdout:\n${result.stdout.trim()}` : "",
