@@ -258,9 +258,16 @@ ipcMain.handle(IPC.pullOllamaModel, async (_e, model: string) => {
   return { ok, output: ok ? result.stdout : `${result.stdout}\n${result.stderr}${result.timedOut ? "\n(timed out)" : ""}` };
 });
 
-ipcMain.handle(IPC.scanTools, () => scanInstalledTools(execBackend));
-ipcMain.handle(IPC.installTools, (_e, packageNames: string[]) => installTools(execBackend, packageNames));
-ipcMain.handle(IPC.updateAllTools, () => updateAllTools(execBackend));
+// Tool names/commands here (command -v, apt-get) assume a Debian/Kali
+// shell -- hardcoded to execBackend (Windows PowerShell on this host) they
+// can never find anything, which is exactly why every tool showed
+// "missing" regardless of what's actually installed on the VM. Same fix as
+// listWifiAdapters/setMonitorMode above.
+ipcMain.handle(IPC.scanTools, async () => scanInstalledTools((await getKaliVmExecBackend()) ?? execBackend));
+ipcMain.handle(IPC.installTools, async (_e, packageNames: string[]) =>
+  installTools((await getKaliVmExecBackend()) ?? execBackend, packageNames),
+);
+ipcMain.handle(IPC.updateAllTools, async () => updateAllTools((await getKaliVmExecBackend()) ?? execBackend));
 // Wi-Fi tooling always runs on the Kali VM backend when one is configured --
 // the physical adapter and its drivers live there, never on the Windows
 // host directly, so falling back to the local backend would always show

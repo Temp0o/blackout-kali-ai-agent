@@ -30,15 +30,21 @@ export async function scanInstalledTools(exec: ExecutionBackend): Promise<ToolIn
   return names.map((name) => ({ name, installed: found.get(name) ?? false }));
 }
 
+// sudo: apt-get needs root, and the Kali VM's user is a plain non-root
+// account over SSH (same reason the Wi-Fi tooling needed it -- see
+// wifiAdapters.ts). DEBIAN_FRONTEND=noninteractive stops a config-file-
+// conflict prompt from hanging an unattended install of up to ~267
+// packages with no TTY to answer it.
 export async function installTools(exec: ExecutionBackend, packageNames: string[]): Promise<string> {
   if (packageNames.length === 0) return "Nothing to install.";
-  const cmd = `apt-get update && apt-get install -y ${packageNames.map(shellSafe).join(" ")}`;
+  const cmd = `export DEBIAN_FRONTEND=noninteractive; sudo -E apt-get update && sudo -E apt-get install -y ${packageNames.map(shellSafe).join(" ")}`;
   const result = await exec.runCommand(cmd, { timeoutMs: 10 * 60 * 1000 });
   return `exit ${result.exitCode}\n${result.stdout}\n${result.stderr}`.trim();
 }
 
 export async function updateAllTools(exec: ExecutionBackend): Promise<string> {
-  const result = await exec.runCommand("apt-get update && apt-get upgrade -y", { timeoutMs: 20 * 60 * 1000 });
+  const cmd = "export DEBIAN_FRONTEND=noninteractive; sudo -E apt-get update && sudo -E apt-get upgrade -y";
+  const result = await exec.runCommand(cmd, { timeoutMs: 20 * 60 * 1000 });
   return `exit ${result.exitCode}\n${result.stdout}\n${result.stderr}`.trim();
 }
 
